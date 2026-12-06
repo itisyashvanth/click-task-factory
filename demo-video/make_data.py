@@ -42,7 +42,7 @@ data = {
     "example_f2p": next((b["f2p"] for b in built if hard and b["name"] == hard[0]),
                         tasks[0]["fail_to_pass"]),
     "rejected_example": "command-aliases",
-    "github": "github.com/itisyashvanth/click-task-factory",
+    "github": "github.com/itisyashvanth/snypscore",
 }
 # The task shown up close: its real instruction and hidden test names.
 name = data["example_task"]

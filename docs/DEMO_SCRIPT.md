@@ -7,7 +7,7 @@ segment if time is short (same pipeline, cached model answers), and say so on ca
 | Time | Show | Say |
 |---|---|---|
 | 0:00 | README "The problem we solve" table | "Coding agents are judged on benchmarks, and good tasks are scarce: a human needs hours per task, and model-written tasks can be broken, unfair, weak, gameable or badly calibrated. This table is the whole project: each of those five faults, and the check that catches it." |
-| 0:20 | README diagram | "This is a task factory. It reads pallets/click at release 8.5.1 and produces Harbor tasks automatically. The model proposes; Docker and deterministic checks decide what ships." |
+| 0:20 | README diagram | "This is SnypScore, a task factory. It reads pallets/click at release 8.5.1 and produces Harbor tasks automatically. The model proposes; Docker and deterministic checks decide what ships." |
 | 0:30 | `make doctor` | "Docker, Harbor 0.25, git and the model backend are checked first." |
 | 0:45 | `cat config/factory.toml` | "One repo, one pinned commit. Note the annotated-tag trap: we record the commit, cf19179e…, not the tag object." |
 | 1:00 | `python -m taskfactory prepare` | "The task environment is built from upstream at that exact commit. All 2,434 existing click tests pass in Docker with networking off." |

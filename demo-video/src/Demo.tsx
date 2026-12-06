@@ -403,7 +403,7 @@ const Intro: React.FC = () => {
     <AbsoluteFill style={{ fontFamily: SANS, color: C.text, justifyContent: "center", alignItems: "center", transform: `scale(${zoom})` }}>
       <div style={{ display: "flex", alignItems: "center", gap: 36, opacity: lp, transform: `translateY(${-170 - (1 - lp) * 40}px) scale(${0.6 + 0.4 * lp})` }}>
         <Logo size={130} />
-        <div style={{ fontSize: 92, fontWeight: 800, letterSpacing: -2 }}>Coding Task Factory</div>
+        <div style={{ fontSize: 92, fontWeight: 800, letterSpacing: -2 }}>SnypScore</div>
       </div>
       <div style={{ position: "absolute", top: 520, fontSize: 64, fontWeight: 600, color: C.muted }}>
         <Pop at={at("i2")}>The model proposes.</Pop>
@@ -796,7 +796,7 @@ const Close: React.FC = () => {
     <AbsoluteFill style={{ fontFamily: SANS, color: C.text, justifyContent: "center", alignItems: "center" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 28, opacity: lp, transform: `translateY(${-150 + (1 - lp) * 30}px) scale(${0.8 + 0.2 * lp})` }}>
         <Logo size={96} />
-        <div style={{ fontSize: 64, fontWeight: 800 }}>Coding Task Factory</div>
+        <div style={{ fontSize: 64, fontWeight: 800 }}>SnypScore</div>
       </div>
       <div style={{ position: "absolute", top: 450, fontSize: 112, fontWeight: 800, letterSpacing: -3 }}>
         <Pop at={at("z2")}>Benchmarks you can</Pop>{" "}

@@ -159,3 +159,17 @@
 16:48:29 INFO      model claude-opus-5-5 (claude-code): 88220 in / 30973 out tokens, 231s
 16:49:49 INFO      model claude-opus-5-5 (claude-code): 87336 in / 10711 out tokens, 80s
 16:49:52 WARNING   testgen: usage limit reached; waiting 112 min for the reset (TF_WAIT_ON_LIMIT=0 to fail instead)
+19:12:49 INFO      model claude-opus-5-5 (claude-code): 23158 in / 31590 out tokens, 244s
+19:13:02 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+19:16:24 INFO      model claude-haiku-5-5 (claude-code): 174506 in / 54443 out tokens, 202s
+19:20:45 INFO      model claude-haiku-5-5 (claude-code): 399027 in / 69974 out tokens, 256s
+19:22:37 INFO      model claude-haiku-5-5 (claude-code): 87231 in / 28427 out tokens, 107s
+19:39:44 WARNING   harden-target attempt 1 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+19:47:18 INFO      model claude-opus-5-5 (claude-code): 219150 in / 58916 out tokens, 454s
+19:48:42 INFO      model claude-haiku-5-5 (claude-code): 92667 in / 19041 out tokens, 84s
+19:59:47 INFO      model claude-opus-5-5 (claude-code): 303779 in / 94612 out tokens, 665s
+20:00:52 INFO      model claude-haiku-5-5 (claude-code): 95675 in / 14914 out tokens, 65s
+20:14:52 INFO      model claude-opus-5-5 (claude-code): 414930 in / 124665 out tokens, 840s
+20:16:34 INFO      model claude-opus-5-5 (claude-code): 93519 in / 13143 out tokens, 102s
+20:24:13 INFO      model claude-opus-5-5 (claude-code): 60078 in / 60008 out tokens, 459s
+20:24:25 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]

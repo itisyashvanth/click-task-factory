@@ -1,4 +1,4 @@
-# Technical report: Coding Task Factory (Innodata AI Hackathon, Track 1)
+# Technical report: SnypScore (Innodata AI Hackathon, Track 1)
 
 > Results quoted here come from `validation/summary.json` and `validation/REPORT.md`,
 > which the pipeline generates. Section 8 is filled from the final run; anything not yet

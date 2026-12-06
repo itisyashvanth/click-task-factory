@@ -16,7 +16,7 @@
   "example_task": "deprecated-option-names",
   "example_f2p": 17,
   "rejected_example": "command-aliases",
-  "github": "github.com/itisyashvanth/click-task-factory",
+  "github": "github.com/itisyashvanth/snypscore",
   "example_title": "Deprecated alternative option names with usage-time warnings",
   "example_excerpt": [
     "A common CLI migration is renaming an option, for example `--old-name` to `--new-name`, while existing scripts keep working. Click's `deprecated=` argument marks the whole option as deprecated, so it can't say \"this spelling is deprecated, use that one instead\".",

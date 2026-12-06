@@ -20,7 +20,7 @@
       { "id": "f6", "gap": 0.45, "text": "And then the score means nothing." }
     ]},
     { "id": "intro", "lead": 0.7, "tail": 1.0, "min": 5.5, "cues": [
-      { "id": "i1", "text": "So we built the Coding Task Factory." },
+      { "id": "i1", "text": "So we built SnypScore.", "say": "So we built Snipe Score." },
       { "id": "i2", "gap": 0.35, "text": "The model proposes." },
       { "id": "i3", "gap": 0.3, "text": "Execution decides." }
     ]},
@@ -64,7 +64,7 @@
       { "id": "b3", "gap": 0.1, "text": "ranked with confidence intervals, and every submitted run is re-graded from scratch." }
     ]},
     { "id": "close", "lead": 0.5, "tail": 2.2, "min": 5.5, "cues": [
-      { "id": "z1", "text": "Coding Task Factory." },
+      { "id": "z1", "text": "SnypScore.", "say": "Snipe Score." },
       { "id": "z2", "gap": 0.35, "text": "Benchmarks you can trust." }
     ]}
   ]

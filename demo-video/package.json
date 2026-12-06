@@ -1,12 +1,12 @@
 {
   "name": "coding-task-factory-demo",
   "version": "1.0.0",
-  "description": "60-second product video for the Coding Task Factory (Remotion)",
+  "description": "Product video for SnypScore (Remotion)",
   "scripts": {
     "data": "python3 make_data.py",
     "audio": "node gen_audio.js",
     "studio": "remotion studio src/index.ts",
-    "render": "npm run data && npm run voice && npm run audio && remotion render src/index.ts Demo out/coding-task-factory-demo.mp4 --codec=h264 --crf=18 --audio-codec=aac",
+    "render": "npm run data && npm run voice && npm run audio && remotion render src/index.ts Demo out/snypscore-demo.mp4 --codec=h264 --crf=18 --audio-codec=aac",
     "voice": "node build_timeline.js"
   },
   "author": "",

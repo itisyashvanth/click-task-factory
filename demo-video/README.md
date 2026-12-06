@@ -1,12 +1,12 @@
 # Demo video
 
-A product video (about 2½ minutes) for the Coding Task Factory, built with
+A product video (about 2½ minutes) for SnypScore, built with
 [Remotion](https://www.remotion.dev) (React motion graphics): narration with subtitles,
 kinetic text, UI cards and a soundtrack synthesized from the same timeline.
 
 ```bash
 npm install
-npm run render     # -> out/coding-task-factory-demo.mp4
+npm run render     # -> out/snypscore-demo.mp4
 npm run studio     # live preview with a timeline scrubber
 ```
 

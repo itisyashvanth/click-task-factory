@@ -1,33 +1,121 @@
-# Coding Task Factory: Innodata AI Hackathon, Track 1
+# SnypScore
 
-An automated pipeline that reads **pallets/click** at release **8.5.1**
-(commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`) and produces validated
-**Harbor 0.25.x** feature-development task packages. It doesn't hand-write tasks.
+**Benchmark tasks for AI coding agents, generated from real code and proven by execution.**
+Innodata AI Hackathon, Track 1.
 
-## The problem we solve
+Team: Makkena Venkat Praheesh · N. Sanjana Reddy · Namitesh Naidu · Sai Yashvanth Kanakam
 
-**Coding agents are judged on benchmarks, and good benchmark tasks are scarce.** A useful
-task needs a realistic request, a reference solution, and tests that are both *correct*
-(they pass with a right answer and fail without one) and *fair* (they check only what the
-request actually says). Writing such tasks by hand takes an expert hours per task, so
-benchmarks stay small, go stale, and leak into training data.
+SnypScore reads a real open-source project, **pallets/click** at release **8.5.1**
+(commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`), and produces ready-to-run
+**Harbor 0.25.x** feature-development tasks. No task is written by hand, and no task ships
+until running code has proven it sound.
 
-Feature work (adding new behaviour, which is most of real development) is the hardest to
-source: unlike bug fixes, there is no commit history or issue to mine for it. Asking a
-model to write the tasks instead is fast, but the output can't be trusted as-is. These
-are the five ways a generated task goes wrong, and the check that catches each one here:
+## Why we built it
 
-| A generated task can be... | ...which makes the score meaningless because | Caught by |
+Coding agents are judged by benchmark tasks, and the score is only as good as the tasks.
+A useful task needs a realistic request, a reference solution, and tests that are both
+**correct** (they pass with a right answer and fail without one) and **fair** (they check
+only what the request says).
+
+* **Good tasks are scarce.** Writing one by hand takes an expert hours, so benchmarks stay
+  small, go stale, and leak into training data until the scores stop meaning much.
+* **Feature work is the hardest to source.** Most real development is adding new behaviour,
+  but unlike bug fixes there is no issue or commit history to mine for it.
+* **Generated tasks can't be trusted as they are.** Asking a language model to write tasks
+  is fast, but a generated task can go wrong in five ways, and any one of them makes the
+  score meaningless:
+
+| A generated task can be... | ...so the score means nothing because | How SnypScore catches it |
 |---|---|---|
-| **Broken**: the reference doesn't pass, or the tests pass without any change | the task measures nothing | Docker runs: tests must fail on the base code, pass with the reference 3/3 times, and keep all 2,434 existing click tests green; Harbor nop = 0.0, oracle = 1.0 |
-| **Unfair**: tests demand details the instruction never states | agents fail for guessing wrong, not for coding wrong | tests written without seeing the reference; fairness review; every test a blind solver fails must map to a numbered requirement, or the task is quarantined |
-| **Weak**: tests miss wrong implementations | agents pass without solving it | mutation testing of the reference, cross-task matrix |
-| **Gameable**: the grader can be tricked | a cheating agent scores 1.0 | grader audit on every task (sabotaged tests, planted `conftest.py`, in-process pytest attack), hidden canary tests, `taskfactory verify` |
-| **Uncalibrated**: all trivially easy or all impossible | the benchmark can't separate weak and strong agents | measured difficulty ladder: 3 blind solves each by a weak and a strong model, hardened toward hard with stated requirements |
+| **Broken**: the reference doesn't pass, or the tests pass without any change | the task measures nothing | Docker runs: tests must fail on the original code, pass with the reference 3 times out of 3, and keep all 2,434 existing click tests passing; Harbor nop = 0.0, oracle = 1.0 |
+| **Unfair**: tests demand details the instruction never states | agents fail for guessing wrong, not for coding wrong | tests are written without seeing the reference; a fairness review; every test a blind solver fails must map to a numbered requirement, or the task is quarantined |
+| **Weak**: tests miss wrong implementations | agents pass without solving it | mutation testing: small bugs are planted in the reference and the tests must catch them; a cross-task matrix |
+| **Gameable**: the grader can be tricked | a cheating agent scores 1.0 | a 9-check grader audit on every task (sabotaged tests, planted `conftest.py`, an in-process pytest attack), hidden canary tests, and `taskfactory verify` |
+| **Uncalibrated**: everything trivially easy or impossible | the benchmark can't separate weak and strong agents | measured difficulty: 3 blind attempts each by a weak and a strong model |
 
-**What this repository is:** a factory that turns one pinned open-source repository into
-feature-development tasks that pass all five checks, with every model response cached so
-anyone can replay and audit it. The model proposes; execution decides what ships.
+**The reason behind SnypScore:** let a model do the fast part, proposing features, writing
+instructions, solutions and tests, and let execution decide what ships. Every model
+response is cached, so anyone can replay and audit the whole run.
+
+## How it works, with a real case
+
+Here is one task SnypScore built, **"deprecated option names"**, followed from start to finish.
+
+**1. Pick real code.** The pipeline clones click at the pinned commit and runs its own test
+suite in Docker. Those 2,434 existing tests become the safety net: no task may break them.
+
+**2. Propose a feature.** Claude Opus 5.5 reads click's source and proposes new features. Ideas click
+already has are thrown out (for example *command aliases* was rejected for that reason).
+This one survived: let an option keep accepting old spellings such as `--old-name` while
+warning that they are deprecated, and hide them from help, completion and "Did you mean"
+suggestions.
+
+**3. Write and review the instructions.** The model writes `instruction.md`, the only file
+an agent will ever see, plus a numbered list of 30 requirements. Claude Haiku 5.5, as a second model, reviews
+the instructions for anything vague or missing before tests are written.
+
+**4. Build the answer key.** Claude Opus 5.5 implements the feature in `src/click/core.py` and
+`src/click/parser.py`. The change is applied as search/replace edits and saved with
+`git diff` as `solution.patch`, never typed as a diff.
+
+**5. Write hidden tests, blind.** A separate Claude Opus 5.5 call writes `test_feature.py`
+from the instructions alone, without ever seeing the answer key: 17 tests, each mapped to the
+requirements it checks.
+
+**6. Let Docker decide.** In a network-isolated container:
+
+* all 17 tests **fail** on the original click and **pass** with the answer key, 3 runs out of 3;
+* all 2,434 existing click tests still pass.
+
+Then mutation testing, the fairness review and the 9-check grader audit run on it. A task
+that fails any check is repaired or dropped; it never ships.
+
+**7. Measure the difficulty.** A weak model (Claude Haiku 5.5) and a strong model (Claude Opus 5.5)
+each try the task 3 times from the instructions alone. The weak model solved about 6% of the tests; the strong model didn't
+solve it reliably. The rule is: the weak model solves it, **easy**; only the strong one,
+**medium**; neither, **hard**. So this task is labelled **hard**.
+
+**8. Package it.** The result is a standard Harbor task:
+
+```
+deprecated-option-names/
+├── instruction.md          what the agent sees
+├── task.toml               metadata, pinned commit, difficulty
+├── environment/Dockerfile  pinned image with click at the base commit
+├── solution/solve.sh       applies the answer key (solution.patch)
+└── tests/test.sh           the grader: hidden tests + click's existing tests
+```
+
+**How an agent is scored on it.** The agent reads `instruction.md` and edits click inside
+Docker. Its changes are captured as a diff and graded in a fresh container. The score is the
+share of the 17 hidden tests it passes, from 0 to 1. If it breaks any existing click test,
+or tampers with the grader (a hidden canary test passes, or test-runner internals are
+touched), it scores 0.
+
+The whole pipeline:
+
+```
+analyze ─► ideate ─► gates ─► spec ─► critique ─► implement ─┐
+ (AST)     (model)  (bug-fix,  (model)  (model)     (model,    │
+                     novelty,                        git diff) │
+                     diversity)                                ▼
+report ◄─ matrix ◄─ mutation ◄─ harbor nop/oracle ◄─ package ◄─ fairness ◄─ validate/repair ◄─ tests
+                                                                 (model)     (Docker, --network none)  (model, blind to patch)
+```
+
+## Tech stack
+
+| Part | What we use |
+|---|---|
+| Language | Python 3.13 for the pipeline; tasks run on `python:3.12-slim` |
+| Isolation | Docker, with pinned image digests and no network during grading |
+| Task format | Harbor 0.25 |
+| Testing | pytest, mutation testing, coverage |
+| Solutions | git: reference solutions are real `git diff` patches |
+| Structured model output | Pydantic schemas validate every model response |
+| Models | Claude Opus 5.5 (ideas, instructions, answer keys, tests, repair, fairness review; strong blind solver) and Claude Haiku 5.5 (instruction review; weak blind solver), called through the headless Claude Code CLI or the Anthropic SDK; every response cached for replay |
+| Development assistant | Claude Code helped write the pipeline code |
+| Demo video | Remotion (React/TypeScript) and Kokoro text-to-speech |
 
 ## For judges: where everything is
 
@@ -77,8 +165,8 @@ report ◄─ matrix ◄─ mutation ◄─ harbor nop/oracle ◄─ package ◄
 ## Setup
 
 ```bash
-git clone https://github.com/itisyashvanth/click-task-factory.git
-cd click-task-factory
+git clone https://github.com/itisyashvanth/snypscore.git
+cd snypscore
 make setup          # creates .venv and installs requirements.txt
 cp .env.example .env
 make doctor         # checks Docker, Harbor 0.25, git, model backend
