@@ -1,0 +1,104 @@
+{
+  "idea": {
+    "id": "result-assert-exit-code",
+    "title": "Result.assert_exit_code helper for CliRunner tests",
+    "kind": "testing_utilities",
+    "summary": "Adds `Result.assert_exit_code(expected=0)`. It returns the Result when the exit code matches. Otherwise it raises AssertionError with a readable message that includes the captured output, chained to the command's exception if one was raised.",
+    "motivation": "`assert result.exit_code == 0` hides why a test failed: the output and traceback are lost. Users end up writing helper functions in every test suite to print `result.output` and re-raise `result.exception`.",
+    "api_sketch": "def assert_exit_code(self, expected: int = 0) -> Result\n\nresult = runner.invoke(cli, [\"--bad\"]).assert_exit_code(2)\n\nOn mismatch raises AssertionError whose str() is exactly:\n\"Expected exit code {expected}, got {exit_code}.\\nOutput:\\n{self.output}\"\n- If self.exception is set and is not a SystemExit, the AssertionError's __cause__ is self.exception.\n- If the output is empty, the 'Output:' block reads '(no output)'.\n- Returns self on success so calls can be chained.",
+    "primary_module": "src/click/testing.py",
+    "new_public_names": [
+      "assert_exit_code"
+    ],
+    "is_bug_fix": false,
+    "complexity": 2
+  },
+  "ok": true,
+  "error": "",
+  "seconds": 177.1,
+  "attempts": [
+    {
+      "step": "critique-1",
+      "ok": true,
+      "is_bug_fix": false,
+      "issues": [
+        "Non-blocking: the mandated `.. versionadded:: 8.5.0` conflicts with the repo state. The source is at 8.5.1, and the `isolated_filesystem` deprecation note already cites 8.5.0 as a released version. The docstring version should be the next release, not 8.5.0. This does not change runtime behaviour.",
+        "Non-blocking: `expected` is annotated `int`, but the spec does not say what happens for non-int arguments such as `\"0\"`, `None` or `True`. Comparison semantics and how `{expected}` renders in the message are therefore unspecified (for example, `True == 1`). Tests are unlikely to exercise this, but two implementations could differ.",
+        "Non-blocking: only `__cause__` is pinned. `__context__` and `__suppress_context__` are not specified. If `assert_exit_code` is called inside an active `except` block, an implementation using `raise ... from None` differs from a plain `raise` in traceback output, even though `__cause__` is None in both cases."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/testing.py"
+      ]
+    },
+    {
+      "step": "validate-1",
+      "ok": true,
+      "problems": [],
+      "f2p": 15
+    },
+    {
+      "step": "polish",
+      "maintainability_before": 0.9,
+      "lint_new": 1,
+      "type_errors_new": 0,
+      "complex": [],
+      "ok": true,
+      "maintainability_after": 1.0,
+      "valid": true,
+      "lost_tests": [],
+      "problems": []
+    },
+    {
+      "step": "strengthen",
+      "coverage_before": 1.0,
+      "uncovered": 0,
+      "ok": true,
+      "note": "nothing uncovered"
+    },
+    {
+      "step": "fact-check-paths",
+      "ok": true,
+      "unknown_paths": []
+    },
+    {
+      "step": "fairness",
+      "fair": true,
+      "missing": []
+    },
+    {
+      "step": "map-tests",
+      "ok": true,
+      "unmapped_tests": [],
+      "behaviours_without_tests": []
+    }
+  ],
+  "fairness": {
+    "fair": true,
+    "unjustified_assertions": [],
+    "missing_from_instruction": []
+  },
+  "fail_to_pass": [
+    "test_feature.py::test_chaining_output_after_invoke",
+    "test_feature.py::test_ctx_exit_and_sys_exit_int_not_chained",
+    "test_feature.py::test_default_expected_zero_succeeds_including_sys_exit_zero",
+    "test_feature.py::test_default_raises_on_nonzero_with_exact_message",
+    "test_feature.py::test_matching_exit_code_wins_over_exception",
+    "test_feature.py::test_no_output_placeholder",
+    "test_feature.py::test_raises_under_python_optimize",
+    "test_feature.py::test_stderr_output_included",
+    "test_feature.py::test_success_returns_same_result_and_unchanged",
+    "test_feature.py::test_sys_exit_string_message_not_chained",
+    "test_feature.py::test_trailing_newline_kept_in_message",
+    "test_feature.py::test_unhandled_exception_is_chained",
+    "test_feature.py::test_usage_error_unknown_option",
+    "test_feature.py::test_whitespace_only_output_not_treated_as_empty",
+    "test_feature.py::test_works_on_directly_constructed_result"
+  ],
+  "files_changed": [
+    "src/click/testing.py"
+  ]
+}

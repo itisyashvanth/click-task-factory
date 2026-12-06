@@ -1,0 +1,56 @@
+...............FF                                                        [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_693 ____________________________
+
+    def test_option_default_693():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-6939acd67b'
+E       AssertionError: assert 'cli' == 'tf-6939acd67b'
+E         
+E         - tf-6939acd67b
+E         + cli
+
+test_6939acd67b.py:285: AssertionError
+____________________________ test_command_name_939 _____________________________
+
+    def test_command_name_939():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-6939acd67b'
+E       AssertionError: assert 'cli' == 'tf-6939acd67b'
+E         
+E         - tf-6939acd67b
+E         + cli
+
+test_6939acd67b.py:296: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_6939acd67b.py::test_success_returns_same_result_and_unchanged
+PASSED test_6939acd67b.py::test_default_expected_zero_succeeds_including_sys_exit_zero
+PASSED test_6939acd67b.py::test_default_raises_on_nonzero_with_exact_message
+PASSED test_6939acd67b.py::test_no_output_placeholder
+PASSED test_6939acd67b.py::test_trailing_newline_kept_in_message
+PASSED test_6939acd67b.py::test_whitespace_only_output_not_treated_as_empty
+PASSED test_6939acd67b.py::test_stderr_output_included
+PASSED test_6939acd67b.py::test_usage_error_unknown_option
+PASSED test_6939acd67b.py::test_unhandled_exception_is_chained
+PASSED test_6939acd67b.py::test_matching_exit_code_wins_over_exception
+PASSED test_6939acd67b.py::test_ctx_exit_and_sys_exit_int_not_chained
+PASSED test_6939acd67b.py::test_sys_exit_string_message_not_chained
+PASSED test_6939acd67b.py::test_works_on_directly_constructed_result
+PASSED test_6939acd67b.py::test_chaining_output_after_invoke
+PASSED test_6939acd67b.py::test_raises_under_python_optimize
+FAILED test_6939acd67b.py::test_option_default_693 - AssertionError: assert '...
+FAILED test_6939acd67b.py::test_command_name_939 - AssertionError: assert 'cl...
+2 failed, 15 passed in 0.21s

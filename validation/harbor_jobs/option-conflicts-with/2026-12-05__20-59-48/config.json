@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-05__20-59-48",
+    "jobs_dir": "~/innodata-hackathon/validation/harbor_jobs/option-conflicts-with",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "~/innodata-hackathon/tasks/click-8.5.1/option-conflicts-with"
+        }
+    ]
+}

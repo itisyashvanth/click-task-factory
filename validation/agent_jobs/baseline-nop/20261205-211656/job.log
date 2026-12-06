@@ -1,0 +1,30 @@
+Agent 'nop' does not declare an options_model; leftover kwargs are ignored
+Agent 'nop' does not declare an options_model; leftover kwargs are ignored
+Agent 'nop' does not declare an options_model; leftover kwargs are ignored
+Agent 'nop' does not declare an options_model; leftover kwargs are ignored
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1
+Collecting main service artifacts
+Running collect hook in service 'main': "mkdir -p /logs/artifacts && cd /app && git add -A -- . ':(exclude)*.pyc' ':(exclude)**/__pycache__/**' ':(exclude).pytest_cache/**' && git diff --cached --binary HEAD > /logs/artifacts/agent.patch && git reset -q"
+Collecting main service artifacts
+Running collect hook in service 'main': "mkdir -p /logs/artifacts && cd /app && git add -A -- . ':(exclude)*.pyc' ':(exclude)**/__pycache__/**' ':(exclude).pytest_cache/**' && git diff --cached --binary HEAD > /logs/artifacts/agent.patch && git reset -q"
+Collecting main service artifacts
+Running collect hook in service 'main': "mkdir -p /logs/artifacts && cd /app && git add -A -- . ':(exclude)*.pyc' ':(exclude)**/__pycache__/**' ':(exclude).pytest_cache/**' && git diff --cached --binary HEAD > /logs/artifacts/agent.patch && git reset -q"
+Collecting main service artifacts
+Running collect hook in service 'main': "mkdir -p /logs/artifacts && cd /app && git add -A -- . ':(exclude)*.pyc' ':(exclude)**/__pycache__/**' ':(exclude).pytest_cache/**' && git diff --cached --binary HEAD > /logs/artifacts/agent.patch && git reset -q"
+Collect hook in service 'main' completed
+Collect hook in service 'main' completed
+Collect hook in service 'main' completed
+Collect hook in service 'main' completed
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1
+Agent 'nop' does not declare an options_model; leftover kwargs are ignored
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1
+Collecting main service artifacts
+Running collect hook in service 'main': "mkdir -p /logs/artifacts && cd /app && git add -A -- . ':(exclude)*.pyc' ':(exclude)**/__pycache__/**' ':(exclude).pytest_cache/**' && git diff --cached --binary HEAD > /logs/artifacts/agent.patch && git reset -q"
+Collect hook in service 'main' completed
+Skipping image OS validation for hb__3583ed76237f5dc34707db784e0b2d69: docker inspect returned 1

@@ -1,0 +1,71 @@
+19:22:54 INFO    base suite at cf19179e8e2f: {'passed': 2434, 'xfailed': 1, 'skipped': 24}
+19:25:03 INFO      model claude-opus-5-5 (claude-code): 24316 in / 13844 out tokens, 130s
+19:25:03 WARNING   ideate attempt 1 failed: ideate: response failed schema validation: 12 validation errors for IdeaList
+ideas.0.title
+  Field required [type=missing, input_value={'id': 'command-aliases',... False, 'complexity': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.1.title
+  F
+19:26:59 INFO      model claude-opus-5-5 (claude-code): 24316 in / 12672 out tokens, 116s
+19:26:59 WARNING   ideate attempt 2 failed: ideate: response failed schema validation: 12 validation errors for IdeaList
+ideas.0.title
+  Field required [type=missing, input_value={'id': 'command-aliases',... False, 'complexity': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.1.title
+  F
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "~/innodata-hackathon/taskfactory/__main__.py", line 5, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "~/innodata-hackathon/taskfactory/cli.py", line 82, in main
+    built = pipeline.generate(cfg, llm, rdir)
+  File "~/innodata-hackathon/taskfactory/pipeline.py", line 53, in generate
+    ideas = generate_ideas(cfg, llm, analysis)
+  File "~/innodata-hackathon/taskfactory/ideate.py", line 36, in generate_ideas
+    res = llm.structured(
+        stage="ideate", model=cfg.main_model, system=prompts.SYSTEM_ENGINEER,
+        user=user, output=IdeaList, effort=cfg.main_effort, max_tokens=16000,
+    )
+  File "~/innodata-hackathon/taskfactory/llm.py", line 127, in structured
+    raise last  # type: ignore[misc]
+    ^^^^^^^^^^
+taskfactory.llm.LLMError: ideate: response failed schema validation: 12 validation errors for IdeaList
+ideas.0.title
+  Field required [type=missing, input_value={'id': 'command-aliases',... False, 'complexity': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.1.title
+  Field required [type=missing, input_value={'id': 'abbreviated-long-... False, 'complexity': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.2.title
+  Field required [type=missing, input_value={'id': 'option-conflicts-... False, 'complexity': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.3.title
+  Field required [type=missing, input_value={'id': 'bytesize-param-ty... False, 'complexity': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.4.title
+  Field required [type=missing, input_value={'id': 'path-allowed-exte... False, 'complexity': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.5.title
+  Field required [type=missing, input_value={'id': 'prompt-max-attemp... False, 'complexity': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.6.title
+  Field required [type=missing, input_value={'id': 'option-help-group... False, 'complexity': 3}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.7.title
+  Field required [type=missing, input_value={'id': 'context-show-envv... False, 'complexity': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.8.title
+  Field required [type=missing, input_value={'id': 'result-check-exit... False, 'complexity': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.9.title
+  Field required [type=missing, input_value={'id': 'exception-exit-co... False, 'complexity': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.10.title
+  Field required [type=missing, input_value={'id': 'formatter-column-... False, 'complexity': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+ideas.11.title
+  Field required [type=missing, input_value={'id': 'style-hyperlink',... False, 'complexity': 2}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/2.14/v/missing
+EXIT 1

@@ -1,0 +1,22 @@
+20:11:28 INFO    base suite at cf19179e8e2f: {'passed': 2434, 'xfailed': 1, 'skipped': 24}
+20:11:29 INFO    ideas: 11 generated, 10 eligible, 5 selected
+20:11:29 INFO    === building option-conflicts-with (parameter_validation)
+20:11:42 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+20:14:24 INFO      model claude-opus-5-5 (claude-code): 22400 in / 21256 out tokens, 161s
+20:14:36 INFO    validation: ok=True f2p=19 p2p=2434 problems=[]
+20:14:37 INFO      strengthen: coverage 0.9412 -> 0.9853, f2p 16 -> 19, kept
+20:15:13 INFO      model claude-opus-5-5 (claude-code): 23277 in / 3522 out tokens, 36s
+20:15:13 INFO    === building byte-size-type (type_conversion)
+20:15:25 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+20:15:26 INFO    === building option-abbreviation (command_dispatch)
+20:16:54 INFO      model claude-opus-5-5 (claude-code): 11446 in / 9700 out tokens, 88s
+20:17:34 INFO      model claude-haiku-5-5 (claude-code): 13560 in / 8232 out tokens, 40s
+20:18:18 INFO      model claude-opus-5-5 (claude-code): 15394 in / 6039 out tokens, 44s
+20:19:19 INFO      model claude-haiku-5-5 (claude-code): 14259 in / 13464 out tokens, 62s
+20:20:29 INFO      model claude-opus-5-5 (claude-code): 16634 in / 8989 out tokens, 70s
+20:21:25 INFO      model claude-opus-5-5 (claude-code): 64424 in / 6570 out tokens, 56s
+20:23:54 INFO      model claude-opus-5-5 (claude-code): 8606 in / 18825 out tokens, 149s
+20:24:06 INFO    validation: ok=False f2p=14 p2p=2434 problems=['2 feature test(s) fail even with the reference patch']
+20:25:42 INFO      model claude-opus-5-5 (claude-code): 74983 in / 13908 out tokens, 96s
+20:25:54 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+20:26:23 INFO      model claude-opus-5-5 (claude-code): 13990 in / 2589 out tokens, 28s

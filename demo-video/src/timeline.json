@@ -1,0 +1,385 @@
+{
+ "fps": 30,
+ "beat": 15,
+ "total": 4285,
+ "voice": "af_heart",
+ "placeholderVoice": false,
+ "scenes": {
+  "hook": 0,
+  "scarce": 149,
+  "faults": 417,
+  "intro": 734,
+  "pipeline": 931,
+  "task": 1582,
+  "cheat": 2098,
+  "checks": 2682,
+  "output": 3457,
+  "board": 3687,
+  "close": 4115
+ },
+ "cues": {
+  "h1": {
+   "text": "AI agents write code now.",
+   "dur": 1.5589569160997732,
+   "from": 18,
+   "scene": "hook",
+   "to": 65
+  },
+  "h2": {
+   "text": "But who checks the tests they're graded on?",
+   "dur": 1.8421541950113378,
+   "from": 78,
+   "scene": "hook",
+   "to": 134
+  },
+  "s1": {
+   "text": "Good benchmark tasks are scarce.",
+   "dur": 1.653219954648526,
+   "from": 161,
+   "scene": "scarce",
+   "to": 210
+  },
+  "s2": {
+   "text": "Written by hand, each one costs an expert hours.",
+   "dur": 2.871700680272109,
+   "from": 219,
+   "scene": "scarce",
+   "to": 305
+  },
+  "s3": {
+   "text": "Written by a model, they're fast… but can you trust them?",
+   "dur": 2.812879818594104,
+   "from": 314,
+   "scene": "scarce",
+   "to": 399
+  },
+  "f0": {
+   "text": "Because a generated task can go wrong in five ways.",
+   "dur": 2.820204081632653,
+   "from": 426,
+   "scene": "faults",
+   "to": 510
+  },
+  "f1": {
+   "text": "It can be broken,",
+   "dur": 1.0080045351473923,
+   "from": 521,
+   "scene": "faults",
+   "to": 551
+  },
+  "f2": {
+   "text": "unfair,",
+   "dur": 0.5566439909297052,
+   "from": 555,
+   "scene": "faults",
+   "to": 571
+  },
+  "f3": {
+   "text": "weak,",
+   "dur": 0.5157142857142857,
+   "from": 575,
+   "scene": "faults",
+   "to": 590
+  },
+  "f4": {
+   "text": "gameable,",
+   "dur": 0.6147619047619047,
+   "from": 594,
+   "scene": "faults",
+   "to": 612
+  },
+  "f5": {
+   "text": "or badly calibrated.",
+   "dur": 1.31297052154195,
+   "from": 616,
+   "scene": "faults",
+   "to": 655
+  },
+  "f6": {
+   "text": "And then the score means nothing.",
+   "dur": 1.2651473922902494,
+   "from": 669,
+   "scene": "faults",
+   "to": 707
+  },
+  "i1": {
+   "text": "So we built the Coding Task Factory.",
+   "dur": 1.8221315192743763,
+   "from": 755,
+   "scene": "intro",
+   "to": 810
+  },
+  "i2": {
+   "text": "The model proposes.",
+   "dur": 1.1405668934240363,
+   "from": 820,
+   "scene": "intro",
+   "to": 854
+  },
+  "i3": {
+   "text": "Execution decides.",
+   "dur": 1.2526077097505668,
+   "from": 863,
+   "scene": "intro",
+   "to": 901
+  },
+  "p1": {
+   "text": "It starts from real code: the click library, pinned to a single commit.",
+   "dur": 3.9407936507936507,
+   "from": 943,
+   "scene": "pipeline",
+   "to": 1061
+  },
+  "p2": {
+   "text": "A model proposes new features,",
+   "dur": 1.7739002267573696,
+   "from": 1067,
+   "scene": "pipeline",
+   "to": 1120
+  },
+  "p3": {
+   "text": "a second model hunts for ambiguity in the spec,",
+   "dur": 2.572857142857143,
+   "from": 1123,
+   "scene": "pipeline",
+   "to": 1200
+  },
+  "p4": {
+   "text": "the reference solution is built with git diff,",
+   "dur": 2.3769160997732426,
+   "from": 1203,
+   "scene": "pipeline",
+   "to": 1275
+  },
+  "p5": {
+   "text": "and the tests are written without ever seeing it.",
+   "dur": 2.2151473922902496,
+   "from": 1278,
+   "scene": "pipeline",
+   "to": 1344
+  },
+  "p6": {
+   "text": "Then Docker gives the verdict.",
+   "dur": 1.5400680272108844,
+   "from": 1353,
+   "scene": "pipeline",
+   "to": 1399
+  },
+  "p7": {
+   "text": "Ideas that already exist are thrown out. The rest must fail before, and pass after.",
+   "dur": 4.975442176870748,
+   "from": 1408,
+   "scene": "pipeline",
+   "to": 1558
+  },
+  "t1": {
+   "text": "Here's a real task it built: deprecated option names.",
+   "dur": 3.0939455782312923,
+   "from": 1594,
+   "scene": "task",
+   "to": 1687
+  },
+  "t2": {
+   "text": "The agent only ever sees this instruction.",
+   "dur": 2.4575736961451247,
+   "from": 1696,
+   "scene": "task",
+   "to": 1769
+  },
+  "t3": {
+   "text": "17 hidden tests check it, and none of them pass on the original code.",
+   "dur": 4.2140589569161,
+   "from": 1778,
+   "scene": "task",
+   "to": 1905
+  },
+  "t4": {
+   "text": "In blind attempts, even the strong model couldn't solve it reliably. So it's measured as hard.",
+   "dur": 5.3054421768707485,
+   "from": 1915,
+   "scene": "task",
+   "to": 2074
+  },
+  "c1": {
+   "text": "While testing our own grader, we found a hole.",
+   "dur": 2.2560997732426302,
+   "from": 2110,
+   "scene": "cheat",
+   "to": 2178
+  },
+  "c2": {
+   "text": "This fake solution implements nothing. It just rewrites pytest's results from inside click.",
+   "dur": 5.475759637188209,
+   "from": 2187,
+   "scene": "cheat",
+   "to": 2351
+  },
+  "c3": {
+   "text": "It scored a perfect 1.0.",
+   "dur": 1.9285034013605442,
+   "from": 2362,
+   "scene": "cheat",
+   "to": 2420
+  },
+  "c4": {
+   "text": "So we closed it twice: a scan for test-runner tricks, and hidden canary tests that must always fail.",
+   "dur": 5.803650793650793,
+   "from": 2433,
+   "scene": "cheat",
+   "to": 2607
+  },
+  "c5": {
+   "text": "Now it scores zero.",
+   "dur": 1.1491156462585035,
+   "from": 2618,
+   "scene": "cheat",
+   "to": 2652
+  },
+  "k0": {
+   "text": "Every fault now has a check.",
+   "dur": 1.4130385487528345,
+   "from": 2694,
+   "scene": "checks",
+   "to": 2737
+  },
+  "k1": {
+   "text": "Tests fail before and pass after, three runs out of three, with all 2,434 existing tests still green.",
+   "dur": 7.728956916099773,
+   "from": 2746,
+   "scene": "checks",
+   "to": 2977
+  },
+  "k2": {
+   "text": "Every failed test traces back to a written requirement.",
+   "dur": 2.813446712018141,
+   "from": 2985,
+   "scene": "checks",
+   "to": 3069
+  },
+  "k3": {
+   "text": "Mutation testing catches 92 to 100 percent of planted bugs.",
+   "dur": 4.390113378684807,
+   "from": 3077,
+   "scene": "checks",
+   "to": 3209
+  },
+  "k4": {
+   "text": "9 grader checks run on every single task.",
+   "dur": 2.586530612244898,
+   "from": 3216,
+   "scene": "checks",
+   "to": 3294
+  },
+  "k5": {
+   "text": "And difficulty is measured, with blind solves by a weak and a strong model.",
+   "dur": 4.190385487528345,
+   "from": 3301,
+   "scene": "checks",
+   "to": 3427
+  },
+  "o1": {
+   "text": "Out comes a ready-to-run Harbor task.",
+   "dur": 1.9709750566893425,
+   "from": 3469,
+   "scene": "output",
+   "to": 3528
+  },
+  "o2": {
+   "text": "7 tasks so far, from easy to hard. Measured, not assumed.",
+   "dur": 3.937233560090703,
+   "from": 3539,
+   "scene": "output",
+   "to": 3657
+  },
+  "b1": {
+   "text": "And any agent plugs into the same leaderboard.",
+   "dur": 2.4093877551020406,
+   "from": 3699,
+   "scene": "board",
+   "to": 3771
+  },
+  "b2": {
+   "text": "A do-nothing agent sits at zero. The reference sits at one. Your agent lands in between,",
+   "dur": 5.404965986394558,
+   "from": 3780,
+   "scene": "board",
+   "to": 3942
+  },
+  "b3": {
+   "text": "ranked with confidence intervals, and every submitted run is re-graded from scratch.",
+   "dur": 4.65562358276644,
+   "from": 3945,
+   "scene": "board",
+   "to": 4085
+  },
+  "z1": {
+   "text": "Coding Task Factory.",
+   "dur": 1.2897732426303854,
+   "from": 4130,
+   "scene": "close",
+   "to": 4168
+  },
+  "z2": {
+   "text": "Benchmarks you can trust.",
+   "dur": 1.320249433106576,
+   "from": 4179,
+   "scene": "close",
+   "to": 4219
+  }
+ },
+ "stamps": [
+  521,
+  555,
+  575,
+  594,
+  616
+ ],
+ "flips": [
+  2746,
+  2985,
+  3077,
+  3216,
+  3301
+ ],
+ "nodes": [
+  943,
+  1067,
+  1123,
+  1203,
+  1278,
+  1353
+ ],
+ "punch": 863,
+ "cheatScore": 2362,
+ "cheatZero": 2618,
+ "hits": [
+  417,
+  734,
+  863,
+  931,
+  2362,
+  2618,
+  2682,
+  4115
+ ],
+ "whooshes": [
+  139,
+  407,
+  724,
+  921,
+  1572,
+  2088,
+  2672,
+  3447,
+  3677,
+  4105
+ ],
+ "riser": [
+  674,
+  734
+ ],
+ "drumsOff": [
+  734,
+  931
+ ]
+}

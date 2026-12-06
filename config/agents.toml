@@ -1,0 +1,65 @@
+# Agents to evaluate with `python -m taskfactory agents` (one [[agent]] block per agent).
+#
+#   name          a label for the leaderboard (unique; letters, digits, - and _)
+#   harbor_agent  a Harbor built-in agent (claude-code, codex, aider, gemini-cli, goose,
+#                 openhands, cursor-cli, swe-agent, ... see `harbor run --help`),
+#                 your own agent class as an import path "my_package.module:MyAgent",
+#                 or an Agent Client Protocol agent "acp:<agent>"
+#   model         passed to Harbor as -m (optional)
+#   kwargs        Harbor --agent-kwarg key=value options (optional)
+#   requires_env  environment variables the agent needs; "A|B" means either one.
+#                 An agent whose credentials are missing is skipped and listed as
+#                 skipped, never scored as a failure. Values are read from the
+#                 environment or .env, never from this file.
+#
+# Fairness: every agent gets the same tasks, instruction, attempts, budgets and
+# verifier. Per-agent attempts are refused; results produced under different
+# conditions (other task files, Harbor version, attempts or budgets) are listed
+# separately and never ranked against each other.
+#
+# Baselines: with include_baselines = true the leaderboard also runs Harbor's `nop`
+# agent (does nothing, the floor: must score 0) and `oracle` (applies the reference
+# solution, the ceiling: must score 1). They cost no model calls and show that the
+# scale is calibrated.
+
+[defaults]
+attempts = 3            # k: gives pass@k, pass^k and run-to-run spread
+concurrency = 4         # trials Harbor runs at the same time (-n)
+include_baselines = true
+timeout_hours = 6       # per agent, all tasks and attempts
+
+[[agent]]
+name = "claude-code-opus"
+harbor_agent = "claude-code"
+model = "anthropic/claude-opus-5-5"
+requires_env = ["CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY"]
+
+[[agent]]
+name = "claude-code-haiku"
+harbor_agent = "claude-code"
+model = "anthropic/claude-haiku-5-5"
+requires_env = ["CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY"]
+
+# More examples: uncomment and adjust. Add as many agents as you like.
+#
+# [[agent]]
+# name = "codex"
+# harbor_agent = "codex"
+# model = "openai/<model>"
+# requires_env = ["OPENAI_API_KEY"]
+#
+# [[agent]]
+# name = "aider"
+# harbor_agent = "aider"
+# model = "anthropic/claude-sonnet-5-5"
+# requires_env = ["ANTHROPIC_API_KEY"]
+#
+# [[agent]]
+# name = "example-explorer"             # a working example of your own agent class:
+# harbor_agent = "example_agents.explorer:ExplorerAgent"   # see example_agents/explorer.py
+#
+# [[agent]]
+# name = "our-reviewer-agent"           # your own agent (a Harbor agent class)
+# harbor_agent = "my_agents.reviewer:ReviewerAgent"
+# kwargs = ["max_turns=50"]
+# requires_env = ["MY_AGENT_API_KEY"]

@@ -1,0 +1,32 @@
+{
+  "byte-size-type": {
+    "valid": 13,
+    "killed": 13,
+    "kill_rate": 1.0,
+    "feature_kill_rate": 1.0
+  },
+  "option-abbreviation": {
+    "valid": 10,
+    "killed": 10,
+    "kill_rate": 1.0,
+    "feature_kill_rate": 1.0
+  },
+  "option-conflicts-with": {
+    "valid": 12,
+    "killed": 11,
+    "kill_rate": 0.917,
+    "feature_kill_rate": 0.917
+  },
+  "prompt-max-attempts": {
+    "valid": 14,
+    "killed": 13,
+    "kill_rate": 0.929,
+    "feature_kill_rate": 0.929
+  },
+  "result-assert-exit-code": {
+    "valid": 12,
+    "killed": 12,
+    "kill_rate": 1.0,
+    "feature_kill_rate": 1.0
+  }
+}

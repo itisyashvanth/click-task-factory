@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-05__21-01-00",
+    "jobs_dir": "~/innodata-hackathon/validation/harbor_jobs/result-assert-exit-code",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "~/innodata-hackathon/tasks/click-8.5.1/result-assert-exit-code"
+        }
+    ]
+}

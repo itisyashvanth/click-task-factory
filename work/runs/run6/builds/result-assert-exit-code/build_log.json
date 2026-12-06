@@ -1,0 +1,248 @@
+{
+  "idea": {
+    "id": "result-assert-exit-code",
+    "title": "Result.assert_exit_code helper for CliRunner tests",
+    "kind": "testing_utilities",
+    "summary": "Adds `Result.assert_exit_code(expected=0)`. It returns the Result when the exit code matches. Otherwise it raises AssertionError with a readable message that includes the captured output, chained to the command's exception if one was raised.",
+    "motivation": "`assert result.exit_code == 0` hides why a test failed: the output and traceback are lost. Users end up writing helper functions in every test suite to print `result.output` and re-raise `result.exception`.",
+    "api_sketch": "def assert_exit_code(self, expected: int = 0) -> Result\n\nresult = runner.invoke(cli, [\"--bad\"]).assert_exit_code(2)\n\nOn mismatch raises AssertionError whose str() is exactly:\n\"Expected exit code {expected}, got {exit_code}.\\nOutput:\\n{self.output}\"\n- If self.exception is set and is not a SystemExit, the AssertionError's __cause__ is self.exception.\n- If the output is empty, the 'Output:' block reads '(no output)'.\n- Returns self on success so calls can be chained.",
+    "primary_module": "src/click/testing.py",
+    "new_public_names": [
+      "assert_exit_code"
+    ],
+    "is_bug_fix": false,
+    "complexity": 2
+  },
+  "ok": true,
+  "error": "",
+  "seconds": 4155.6,
+  "attempts": [
+    {
+      "step": "critique-1",
+      "ok": true,
+      "is_bug_fix": false,
+      "issues": [
+        "Non-blocking: the mandated `.. versionadded:: 8.5.0` conflicts with the repo state. The source is at 8.5.1, and the `isolated_filesystem` deprecation note already cites 8.5.0 as a released version. The docstring version should be the next release, not 8.5.0. This does not change runtime behaviour.",
+        "Non-blocking: `expected` is annotated `int`, but the spec does not say what happens for non-int arguments such as `\"0\"`, `None` or `True`. Comparison semantics and how `{expected}` renders in the message are therefore unspecified (for example, `True == 1`). Tests are unlikely to exercise this, but two implementations could differ.",
+        "Non-blocking: only `__cause__` is pinned. `__context__` and `__suppress_context__` are not specified. If `assert_exit_code` is called inside an active `except` block, an implementation using `raise ... from None` differs from a plain `raise` in traceback output, even though `__cause__` is None in both cases."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/testing.py"
+      ]
+    },
+    {
+      "step": "validate-1",
+      "ok": true,
+      "problems": [],
+      "f2p": 15
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 15,
+      "feature_total": 15,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 29
+    },
+    {
+      "step": "harden1-critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Iterability of `expected` is undefined. The spec says any non-int, non-iterable value is rejected, but does not say how iterability is detected. `isinstance(x, cabc.Iterable)` and an attempted `iter(x)` disagree for objects that only implement `__getitem__`. An implementation using one check accepts or rejects such objects differently from one using the other.",
+        "The `{exit_code}` placeholder is not normalised the way `{expected}` is. Requirement 4 says expected codes are rendered as `str(int(code))`, but the format string uses `{self.exit_code}` directly. For a `Result` built through the constructor with an `enum.IntEnum` (or other int subclass) as `exit_code`, the rendering depends on the Python version: Python 3.11+ prints the integer, while earlier versions print the member name such as `Color.RED`. The spec should say whether `exit_code` is rendered with `str(int(...))` too.",
+        "The `runner` argument of the constructor is not constrained. `Result.output` reads `self.runner.charset`, so a directly built `Result` with `runner=None` (or any object without `charset`) raises `AttributeError` on the mismatch and `match` paths. Requirement 9 requires these paths to work on directly built results, but the spec does not say what `runner` must be or what should happen if it is missing.",
+        "Exceptions raised while consuming an iterable `expected` are unspecified. For example, a generator that raises `RuntimeError` mid-iteration. Should that error propagate unchanged, or be wrapped? The spec only covers TypeError for bad members and ValueError for an empty iterable.",
+        "Range checking of exit codes is implicit, not stated. Negative values and values above 255 are not mentioned. The validation rules as written accept them, but a test could reasonably expect `ValueError` for out-of-range codes. The spec should state explicitly that only the listed rules apply.",
+        "The docstring requirement `.. versionadded:: 8.5.0` conflicts with the source. The source is at 8.5.1 and already contains `.. deprecated:: 8.5.0` notes, so a method added after 8.5.1 would not be versioned 8.5.0. This is not a runtime behaviour issue, but the required version is inconsistent with the release being targeted."
+      ]
+    },
+    {
+      "step": "harden1-critique-2",
+      "ok": true,
+      "is_bug_fix": false,
+      "issues": []
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/testing.py"
+      ]
+    },
+    {
+      "step": "harden1-validate-1",
+      "ok": true,
+      "problems": [],
+      "f2p": 16
+    },
+    {
+      "step": "harden-1",
+      "ok": true,
+      "f2p": 16
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 92
+    },
+    {
+      "step": "harden2-critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Edge-case bullet for ANSI matching contradicts itself. It says `assert_exit_code(match=\"ok\")` on styled output 'fails', then says '\"ok\" is a substring of the styled text, so it passes'. The expected outcome of this call is therefore unclear and must be rewritten as one stated result.",
+        "Requirement 9 says the selected stream is read 'at most as often as needed'. This does not say how many reads are allowed, so an implementation that reads the property twice (once for the match check and once for the message) and one that reads it once are both compatible. If tests count property accesses, for example with mocks, they could disagree. The exact read count should be specified, or the wording should say it is unobservable."
+      ]
+    },
+    {
+      "step": "harden2-critique-2",
+      "ok": true,
+      "is_bug_fix": false,
+      "issues": [
+        "Docstring error list is incomplete. The instruction requires documenting the errors that can be raised (AssertionError, TypeError, ValueError), but requirement 9 also lets the AttributeError from the existing stream properties propagate when runner is None or lacks charset. Implementers may document it differently. This is non-blocking because the runtime behaviour is fully specified."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/testing.py"
+      ]
+    },
+    {
+      "step": "harden2-validate-1",
+      "ok": true,
+      "problems": [],
+      "f2p": 14
+    },
+    {
+      "step": "harden-2",
+      "ok": true,
+      "f2p": 14
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 14,
+      "feature_total": 14,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 158
+    },
+    {
+      "step": "difficulty",
+      "label": "easy",
+      "inconclusive": false,
+      "weak_solve_rate": 1.0,
+      "strong_solve_rate": null
+    },
+    {
+      "step": "polish",
+      "maintainability_before": 0.9,
+      "lint_new": 0,
+      "type_errors_new": 0,
+      "complex": [
+        "src/click/testing.py:Result.assert_exit_code (cc None -> 24)"
+      ],
+      "ok": true,
+      "maintainability_after": 1.0,
+      "valid": true,
+      "lost_tests": [],
+      "problems": []
+    },
+    {
+      "step": "strengthen",
+      "coverage_before": 1.0,
+      "uncovered": 0,
+      "ok": true,
+      "note": "nothing uncovered"
+    },
+    {
+      "step": "fact-check-paths",
+      "ok": true,
+      "unknown_paths": []
+    },
+    {
+      "step": "fairness",
+      "fair": true,
+      "missing": []
+    },
+    {
+      "step": "map-tests",
+      "ok": true,
+      "unmapped_tests": [],
+      "behaviours_without_tests": []
+    }
+  ],
+  "fairness": {
+    "fair": true,
+    "unjustified_assertions": [],
+    "missing_from_instruction": []
+  },
+  "difficulty": "easy",
+  "fail_to_pass": [
+    "test_feature.py::test_cause_chaining_and_matching_code_with_exception",
+    "test_feature.py::test_direct_result_with_runner_none",
+    "test_feature.py::test_errors_raised_under_python_optimize",
+    "test_feature.py::test_expected_validation",
+    "test_feature.py::test_keyword_only_parameters",
+    "test_feature.py::test_match_behaviour",
+    "test_feature.py::test_multiple_expected_codes",
+    "test_feature.py::test_show_traceback",
+    "test_feature.py::test_single_code_message_exact",
+    "test_feature.py::test_stream_property_read_counts",
+    "test_feature.py::test_stream_selection",
+    "test_feature.py::test_strip_ansi",
+    "test_feature.py::test_success_returns_self_default_zero_and_chaining",
+    "test_feature.py::test_usage_error"
+  ],
+  "files_changed": [
+    "src/click/testing.py"
+  ]
+}

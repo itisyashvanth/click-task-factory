@@ -1,0 +1,295 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..a074bfe 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -37,6 +37,7 @@ from .globals import pop_context
+ from .globals import push_context
+ from .parser import _OptionParser
+ from .parser import _split_opt
++from .termui import _check_max_attempts
+ from .termui import confirm
+ from .termui import prompt
+ from .termui import style
+@@ -280,6 +281,14 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param prompt_max_attempts: The default maximum number of invalid
++        answers for option prompts in this context and its children.
++        If not set, it is read from the ``<PREFIX>_PROMPT_MAX_ATTEMPTS``
++        environment variable when an ``auto_envvar_prefix`` is in
++        effect, and otherwise inherited from the parent context.
++
++    .. versionchanged:: 8.6.0
++        Added the ``prompt_max_attempts`` parameter.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +345,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    prompt_max_attempts: int | None
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,7 +370,9 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        prompt_max_attempts: int | None = None,
+     ) -> None:
++        _check_max_attempts(prompt_max_attempts, "prompt_max_attempts")
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+         #: the :class:`Command` for this context.
+@@ -495,6 +507,37 @@ class Context:
+ 
+         self.auto_envvar_prefix = auto_envvar_prefix
+ 
++        if prompt_max_attempts is None and self.auto_envvar_prefix is not None:
++            envvar_name = f"{self.auto_envvar_prefix}_PROMPT_MAX_ATTEMPTS"
++            raw = os.environ.get(envvar_name)
++
++            if raw:
++                stripped = raw.strip()
++
++                if (
++                    stripped
++                    and stripped.isascii()
++                    and stripped.isdigit()
++                    and int(stripped) >= 1
++                ):
++                    prompt_max_attempts = int(stripped)
++                elif not (
++                    resilient_parsing
++                    or (parent is not None and parent.resilient_parsing)
++                ):
++                    raise ClickException(
++                        _(
++                            "Invalid value for environment variable {name!r}:"
++                            " {value!r} is not a positive integer."
++                        ).format(name=envvar_name, value=raw)
++                    )
++
++        if prompt_max_attempts is None and parent is not None:
++            prompt_max_attempts = parent.prompt_max_attempts
++
++        #: Default maximum number of invalid answers for option prompts.
++        self.prompt_max_attempts = prompt_max_attempts
++
+         if color is None and parent is not None:
+             color = parent.color
+ 
+@@ -2933,6 +2976,12 @@ class Option(Parameter):
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
+     :param attrs: Other command arguments described in :class:`Parameter`.
++    :param prompt_max_attempts: The maximum number of invalid answers to
++        the prompt before :exc:`Abort` is raised. If ``None``, the
++        context's :attr:`Context.prompt_max_attempts` is used.
++
++    .. versionchanged:: 8.6.0
++        Added the ``prompt_max_attempts`` parameter.
+ 
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+@@ -2965,6 +3014,7 @@ class Option(Parameter):
+     prompt: str | None
+     confirmation_prompt: bool | str
+     prompt_required: bool
++    prompt_max_attempts: int | None
+     hide_input: bool
+     hidden: bool
+ 
+@@ -2999,8 +3049,10 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        prompt_max_attempts: int | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        _check_max_attempts(prompt_max_attempts, "prompt_max_attempts")
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3053,6 +3105,7 @@ class Option(Parameter):
+         self.show_default = show_default
+         self.show_choices = show_choices
+         self.show_envvar = show_envvar
++        self.prompt_max_attempts = prompt_max_attempts
+ 
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+@@ -3511,6 +3564,12 @@ class Option(Parameter):
+         """
+         assert self.prompt is not None
+ 
++        max_attempts = (
++            self.prompt_max_attempts
++            if self.prompt_max_attempts is not None
++            else ctx.prompt_max_attempts
++        )
++
+         # Calculate the default before prompting anything to lock in the value before
+         # attempting any user interaction.
+         default = self.get_default(ctx)
+@@ -3531,7 +3590,7 @@ class Option(Parameter):
+             # get [Y/n] or [y/N] depending on the truthy value of the default.
+             else:
+                 default = bool(default)
+-            return confirm(self.prompt, default)
++            return confirm(self.prompt, default, max_attempts=max_attempts)
+ 
+         # If show_default is given, provide this to `prompt` as well,
+         # otherwise we use `prompt`'s default behavior
+@@ -3549,6 +3608,7 @@ class Option(Parameter):
+             show_choices=self.show_choices,
+             confirmation_prompt=self.confirmation_prompt,
+             value_proc=lambda x: self.process_value(ctx, x),
++            max_attempts=max_attempts,
+             **prompt_kwargs,
+         )
+ 
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..520cab8 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -76,6 +76,16 @@ def _mask_hidden_input(message: str, value: str) -> str:
+     return message
+ 
+ 
++def _check_max_attempts(value: object, name: str) -> None:
++    """Validate a ``max_attempts``-style value. ``None`` disables the limit."""
++    if value is None:
++        return
++    if not isinstance(value, int) or isinstance(value, bool):
++        raise TypeError(f"{name} must be an integer or None.")
++    if value < 1:
++        raise ValueError(f"{name} must be at least 1.")
++
++
+ def hidden_prompt_func(prompt: str) -> str:
+     import getpass
+ 
+@@ -147,6 +157,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
+ ) -> str: ...
+ 
+ 
+@@ -162,6 +173,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
+ ) -> V: ...
+ 
+ 
+@@ -176,6 +188,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.
+@@ -205,6 +218,11 @@ def prompt(
+                          For example if type is a Choice of either day or week,
+                          show_choices is true and text is "Group by" then the
+                          prompt will be "Group by (day, week): ".
++    :param max_attempts: The maximum number of invalid answers before
++        :exc:`Abort` is raised. ``None`` (the default) means no limit.
++
++    .. versionchanged:: 8.6.0
++        Added the ``max_attempts`` parameter.
+ 
+     .. versionchanged:: 8.5.0
+         Generically typed: the return type is narrowed by ``type``,
+@@ -231,6 +249,7 @@ def prompt(
+         Added the `err` parameter.
+ 
+     """
++    _check_max_attempts(max_attempts, "max_attempts")
+ 
+     def prompt_func(text: str) -> str:
+         f = hidden_prompt_func if hide_input else visible_prompt_func
+@@ -257,6 +276,8 @@ def prompt(
+ 
+         confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)
+ 
++    failures = 0
++
+     while True:
+         while True:
+             value = prompt_func(prompt)
+@@ -273,6 +294,9 @@ def prompt(
+         except UsageError as e:
+             message = _mask_hidden_input(e.message, value) if hide_input else e.message
+             echo(_("Error: {message}").format(message=message), err=err)
++            failures += 1
++            if max_attempts is not None and failures >= max_attempts:
++                raise Abort() from None
+             continue
+         if not confirmation_prompt:
+             return result
+@@ -284,6 +308,9 @@ def prompt(
+         if value == value2:
+             return result
+         echo(_("Error: The two entered values do not match."), err=err)
++        failures += 1
++        if max_attempts is not None and failures >= max_attempts:
++            raise Abort()
+ 
+ 
+ def confirm(
+@@ -293,6 +320,7 @@ def confirm(
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    max_attempts: int | None = None,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -308,6 +336,11 @@ def confirm(
+     :param show_default: shows or hides the default value in the prompt.
+     :param err: if set to true the file defaults to ``stderr`` instead of
+                 ``stdout``, the same as with echo.
++    :param max_attempts: The maximum number of invalid answers before
++        :exc:`Abort` is raised. ``None`` (the default) means no limit.
++
++    .. versionchanged:: 8.6.0
++        Added the ``max_attempts`` parameter.
+ 
+     .. versionchanged:: 8.3.1
+         A space is no longer appended to the prompt.
+@@ -318,6 +351,8 @@ def confirm(
+     .. versionadded:: 4.0
+         Added the ``err`` parameter.
+     """
++    _check_max_attempts(max_attempts, "max_attempts")
++
+     prompt = _build_prompt(
+         text,
+         prompt_suffix,
+@@ -325,6 +360,8 @@ def confirm(
+         "y/n" if default is None else ("Y/n" if default else "y/N"),
+     )
+ 
++    failures = 0
++
+     while True:
+         try:
+             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+@@ -338,6 +375,9 @@ def confirm(
+             rv = default
+         else:
+             echo(_("Error: invalid input"), err=err)
++            failures += 1
++            if max_attempts is not None and failures >= max_attempts:
++                raise Abort()
+             continue
+         break
+     if abort and not rv:

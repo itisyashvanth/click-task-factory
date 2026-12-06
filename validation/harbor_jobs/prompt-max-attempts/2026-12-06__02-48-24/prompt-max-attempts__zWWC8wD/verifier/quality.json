@@ -1,0 +1,11 @@
+{
+ "lint_new": 0,
+ "lint_new_by_code": {},
+ "type_errors_new": 0,
+ "functions_touched": 14,
+ "max_cc_touched": 28,
+ "mean_cc_touched": 6.64,
+ "complex_functions_introduced": [],
+ "added_lines": 226,
+ "maintainability": 1.0
+}

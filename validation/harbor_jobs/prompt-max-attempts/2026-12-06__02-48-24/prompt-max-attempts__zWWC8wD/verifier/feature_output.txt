@@ -1,0 +1,60 @@
+...................FF                                                    [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_78b ____________________________
+
+    def test_option_default_78b():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-78be6e95f1'
+E       AssertionError: assert 'cli' == 'tf-78be6e95f1'
+E         
+E         - tf-78be6e95f1
+E         + cli
+
+test_78be6e95f1.py:941: AssertionError
+____________________________ test_command_name_8be _____________________________
+
+    def test_command_name_8be():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-78be6e95f1'
+E       AssertionError: assert 'cli' == 'tf-78be6e95f1'
+E         
+E         - tf-78be6e95f1
+E         + cli
+
+test_78be6e95f1.py:952: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_78be6e95f1.py::test_prompt_aborts_with_exact_output_and_counter_is_per_call
+PASSED test_78be6e95f1.py::test_prompt_and_confirm_validate_max_attempts_before_output
+PASSED test_78be6e95f1.py::test_prompt_counting_rules_empty_default_and_confirmation
+PASSED test_78be6e95f1.py::test_confirm_max_attempts
+PASSED test_78be6e95f1.py::test_hidden_input_err_routing_and_value_proc_exceptions
+PASSED test_78be6e95f1.py::test_option_prompt_max_attempts_conversion_and_callback
+PASSED test_78be6e95f1.py::test_bool_flag_prompt_uses_confirm_with_limit
+PASSED test_78be6e95f1.py::test_option_prompt_max_attempts_validation_signature_and_info_dict
+PASSED test_78be6e95f1.py::test_context_prompt_max_attempts_validation
+PASSED test_78be6e95f1.py::test_context_limit_inheritance_and_overrides
+PASSED test_78be6e95f1.py::test_effective_limit_resolution_in_prompt_for_value
+PASSED test_78be6e95f1.py::test_context_limit_scope_only_option_prompts
+PASSED test_78be6e95f1.py::test_env_var_source_top_level
+PASSED test_78be6e95f1.py::test_env_var_source_subcommands
+PASSED test_78be6e95f1.py::test_invalid_env_values_raise_click_exception
+PASSED test_78be6e95f1.py::test_resilient_contexts_and_make_sub_context_env
+PASSED test_78be6e95f1.py::test_prompt_eof_before_limit_aborts
+PASSED test_78be6e95f1.py::test_hidden_prompt_eof_before_limit_aborts_and_masks_input
+PASSED test_78be6e95f1.py::test_option_prompt_eof_before_limit_standalone_aborted
+FAILED test_78be6e95f1.py::test_option_default_78b - AssertionError: assert '...
+FAILED test_78be6e95f1.py::test_command_name_8be - AssertionError: assert 'cl...
+2 failed, 19 passed in 0.11s

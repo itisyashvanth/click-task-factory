@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-05__21-00-07",
+    "jobs_dir": "~/innodata-hackathon/validation/harbor_jobs/prompt-max-attempts",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "~/innodata-hackathon/tasks/click-8.5.1/prompt-max-attempts"
+        }
+    ]
+}

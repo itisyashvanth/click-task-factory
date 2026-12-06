@@ -1,0 +1,18 @@
+21:15:30 INFO    agent baseline-nop (nop): 1 attempt(s) per task, 4 concurrent
+21:16:06 INFO      baseline-nop: TSR 0.0, mean reward 0.0, pass@1 0.0, pass^1 0.0
+21:16:06 INFO    agent baseline-oracle (oracle): 1 attempt(s) per task, 4 concurrent
+21:16:44 INFO      baseline-oracle: TSR 1.0, mean reward 1.0, pass@1 1.0, pass^1 1.0
+21:16:44 INFO    agents: {'ranked': ['baseline-oracle', 'baseline-nop'], 'skipped': {}}
+21:16:44 INFO    leaderboard -> ~/innodata-hackathon/validation/LEADERBOARD.md
+21:16:56 INFO    agent baseline-nop (nop): 1 attempt(s) per task, 4 concurrent
+21:17:32 INFO      baseline-nop: TSR 0.0, mean reward 0.0, pass@1 0.0, pass^1 0.0
+21:17:32 INFO    agent baseline-oracle (oracle): 1 attempt(s) per task, 4 concurrent
+21:18:07 INFO      baseline-oracle: TSR 1.0, mean reward 1.0, pass@1 1.0, pass^1 1.0
+21:18:07 WARNING agents: skipping claude-code-opus (missing credentials: CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY)
+21:18:07 WARNING agents: skipping claude-code-haiku (missing credentials: CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY)
+21:18:08 INFO    agents: {'ranked': ['baseline-oracle', 'baseline-nop'], 'skipped': {'claude-code-opus': 'missing credentials: CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY', 'claude-code-haiku': 'missing credentials: CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY'}}
+21:18:08 INFO    leaderboard -> ~/innodata-hackathon/validation/LEADERBOARD.md
+21:18:44 INFO    agent example-explorer (example_agents.explorer:ExplorerAgent): 2 attempt(s) per task, 4 concurrent
+21:19:38 INFO      example-explorer: TSR 0.0, mean reward 0.0, pass@2 0.0, pass^2 0.0
+21:19:38 INFO    agents: {'ranked': ['example-explorer', 'baseline-oracle', 'baseline-nop'], 'skipped': {}}
+21:19:38 INFO    leaderboard -> ~/innodata-hackathon/validation/LEADERBOARD.md

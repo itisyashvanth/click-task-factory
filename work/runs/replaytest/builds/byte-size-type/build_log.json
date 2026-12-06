@@ -1,0 +1,133 @@
+{
+  "idea": {
+    "id": "byte-size-type",
+    "title": "ByteSize parameter type for human-readable sizes",
+    "kind": "type_conversion",
+    "summary": "Adds `click.ByteSize`, a ParamType that turns strings like '512', '10K', '1.5MB' or '2GiB' into an integer number of bytes. It understands decimal (1000-based) and binary (1024-based) units, rejects negative or non-integral results, and can be bounded by min/max.",
+    "motivation": "Cache sizes, upload limits and buffer sizes are common CLI options. Every project re-implements size parsing, each with its own quirks and error messages.",
+    "api_sketch": "class ByteSize(ParamType[int]):\n    name = \"byte_size\"\n    def __init__(self, min: int | None = None, max: int | None = None) -> None\n\n@click.option(\"--limit\", type=click.ByteSize())\n\nGrammar (case-insensitive, surrounding whitespace and whitespace between number and unit allowed):\n  NUMBER [UNIT]; NUMBER is digits with optional '.digits'.\n  UNIT: B=1, K/KB=10**3, M/MB=10**6, G/GB=10**9, T/TB=10**12, KiB=2**10, MiB=2**20, GiB=2**30, TiB=2**40.\n\n'10K' -> 10000, '2GiB' -> 2147483648, '1.5KiB' -> 1536, 1024 (int) -> 1024\n'0.5B' -> Error: Invalid value for '--limit': '0.5B' is not a whole number of bytes.\n'ten'  -> Error: Invalid value for '--limit': 'ten' is not a valid byte size.\nmin/max violations -> \"{value!r} is smaller than the minimum size of {min} bytes.\" / \"{value!r} is larger than the maximum size of {max} bytes.\"\nget_metavar returns \"SIZE\"; to_info_dict includes min and max. Exported from click/__init__.py.",
+    "primary_module": "src/click/types.py",
+    "new_public_names": [
+      "ByteSize"
+    ],
+    "is_bug_fix": false,
+    "complexity": 3
+  },
+  "ok": true,
+  "error": "",
+  "seconds": 31.7,
+  "attempts": [
+    {
+      "step": "critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Whitespace is not defined. The grammar allows 'whitespace' before the number, between number and unit, and after the value, but does not say which characters count: only U+0020, or also \\t, \\n, \\r, \\v, \\f, and Unicode whitespace such as U+00A0 or U+3000. Engineers using str.strip() and engineers using a regex \\s or ASCII-only sets would accept different inputs.",
+        "Case-insensitive matching is not scoped to ASCII. The spec says units match 'case-insensitively' but does not say whether this uses str.lower()/casefold() or ASCII-only folding. Under Unicode folding, for example U+212A KELVIN SIGN (which folds to 'k') would make '\u212ab' valid, while under ASCII-only matching it is invalid. The spec should state which rule applies.",
+        "Negative int precedence is unspecified. Requirement 5 says a negative int such as -1 is rejected with the 'not a valid byte size' message, but it does not say whether this rule applies when min is negative (for example ByteSize(min=-10) with input -1). Also unclear is whether the rejection happens before or after the min/max checks, and what message applies when it is rejected by the min check instead.",
+        "Exact arithmetic precision is not specified. Requirement 3 asks for exact results with 'decimal or rational arithmetic', but a decimal.Decimal under the default context has 28 significant digits and rounds silently, so an input like '1000000000000000000000000000000TiB' or a long fractional input would give different results depending on the implementation. The spec should say arbitrary precision is required (for example Fraction), or that the input may be rounded and how.",
+        "'None-like sentinels' in requirement 6 is vague. The spec does not define which objects count, and it is unclear whether int subclasses such as IntEnum or numpy integers are treated as int (requirement 5) or rejected (requirement 6). Two engineers could implement different isinstance checks.",
+        "Requirement 7 says the grammar-failure message applies to 'empty string, whitespace only, negative sign, and so on', but it is unclear whether a string that fails to match only because of Unicode digits (for example Arabic-Indic digits) should use the same message. The spec says ASCII digits, so this is probably rejected with the grammar message, but it should be stated explicitly, since int() would accept such digits."
+      ]
+    },
+    {
+      "step": "critique-2",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Requirement 3 says ByteSize imposes no digit-length limit, but also says a digit string that Python refuses to convert (because of sys.get_int_max_str_digits()) must be reported as 'not a valid byte size'. Whether that happens depends on the implementation. An implementation that parses digits with pure int arithmetic or its own scaling never hits the limit, while one that calls int() or Fraction() on the string does. For example, a 5000-digit value could be accepted by one correct implementation and rejected by another. The spec does not say which behaviour is required.",
+        "The int-string-conversion limit is also environment-dependent. It varies by Python version (3.10.7+/3.11+ and later patch releases), and by PYTHONINTMAXSTRDIGITS or sys.set_int_max_str_digits(). So the expected result for very long digit strings is platform- or version-specific, and the benchmark cannot pin it down as written. The spec needs to either require exact arithmetic without that limit, or fix one precise threshold and rule."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/__init__.py",
+        "src/click/types.py"
+      ]
+    },
+    {
+      "step": "validate-1",
+      "ok": true,
+      "problems": [],
+      "f2p": 16
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "reward": 1.0,
+      "error": null
+    },
+    {
+      "step": "difficulty",
+      "label": "easy",
+      "inconclusive": false,
+      "weak": 1.0,
+      "strong": null
+    },
+    {
+      "step": "polish",
+      "maintainability_before": 0.9,
+      "lint_new": 0,
+      "type_errors_new": 1,
+      "complex": [],
+      "ok": false,
+      "maintainability_after": 0.9,
+      "valid": true,
+      "lost_tests": [],
+      "problems": []
+    },
+    {
+      "step": "strengthen",
+      "coverage_before": 1.0,
+      "uncovered": 0,
+      "ok": true,
+      "note": "nothing uncovered"
+    },
+    {
+      "step": "fact-check-paths",
+      "ok": true,
+      "unknown_paths": []
+    },
+    {
+      "step": "fairness",
+      "fair": true,
+      "missing": []
+    },
+    {
+      "step": "map-tests",
+      "ok": true,
+      "unmapped_tests": [],
+      "behaviours_without_tests": []
+    }
+  ],
+  "fairness": {
+    "fair": true,
+    "unjustified_assertions": [],
+    "missing_from_instruction": []
+  },
+  "difficulty": "easy",
+  "fail_to_pass": [
+    "test_feature.py::test_backward_compatibility",
+    "test_feature.py::test_check_order",
+    "test_feature.py::test_command_error_formatting",
+    "test_feature.py::test_defaults_envvar_and_multiple",
+    "test_feature.py::test_import_and_constructor",
+    "test_feature.py::test_info_dict_repr_and_shell_complete",
+    "test_feature.py::test_integer_input_and_negative_int",
+    "test_feature.py::test_invalid_grammar_strings",
+    "test_feature.py::test_long_digit_strings_independent_of_int_limit",
+    "test_feature.py::test_max_bound",
+    "test_feature.py::test_metavar_and_help",
+    "test_feature.py::test_min_bound",
+    "test_feature.py::test_non_ascii_whitespace_digits_and_letters_invalid",
+    "test_feature.py::test_other_non_string_input_rejected",
+    "test_feature.py::test_valid_string_conversions",
+    "test_feature.py::test_whole_number_and_exact_arithmetic"
+  ],
+  "files_changed": [
+    "src/click/__init__.py",
+    "src/click/types.py"
+  ]
+}

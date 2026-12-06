@@ -1,0 +1,215 @@
+{
+  "behaviours": [
+    {
+      "id": "B1",
+      "description": "prompt() and confirm() with max_attempts=None keep re-prompting indefinitely, unchanged, regardless of any Context limit or environment variable."
+    },
+    {
+      "id": "B2",
+      "description": "prompt() and confirm() raise ValueError('max_attempts must be at least 1.') for an int max_attempts < 1, before any output."
+    },
+    {
+      "id": "B3",
+      "description": "prompt('Port', type=int, max_attempts=2) with input 'abc\\nxyz\\n' prints exactly \"Port: abc\\nError: 'abc' is not a valid integer.\\nPort: xyz\\nError: 'xyz' is not a valid integer.\\n\" then raises click.Abort without a third prompt."
+    },
+    {
+      "id": "B4",
+      "description": "A valid answer on or before the last allowed attempt is returned normally ('abc\\n42\\n' with max_attempts=2 returns 42)."
+    },
+    {
+      "id": "B5",
+      "description": "A confirmation mismatch counts as one failed attempt; with max_attempts=1 'Error: The two entered values do not match.' is printed once, then Abort."
+    },
+    {
+      "id": "B6",
+      "description": "Empty input to prompt with no default is silently re-prompted and does not count."
+    },
+    {
+      "id": "B7",
+      "description": "Input that confirm() rejects prints 'Error: invalid input' and counts, including empty input with default=None; reaching the limit raises Abort."
+    },
+    {
+      "id": "B8",
+      "description": "confirm(abort=True) with a valid negative answer still raises Abort; valid answers never count."
+    },
+    {
+      "id": "B9",
+      "description": "Option/click.option prompt_max_attempts limits non-bool-flag prompts via prompt(..., max_attempts=effective) with the existing value_proc; conversion failures and callback UsageErrors print 'Error: <e.message>' (bare message) and count; at the limit standalone mode shows 'Aborted!' with exit code 1 and the callback is not run; the default is None."
+    },
+    {
+      "id": "B10",
+      "description": "Boolean-flag prompts use confirm(..., max_attempts=effective); non-yes/no answers print 'Error: invalid input' and count; at the limit 'Aborted!' and exit code 1; a valid y/n within the limit is accepted."
+    },
+    {
+      "id": "B11",
+      "description": "Option with an int prompt_max_attempts < 1 raises ValueError('prompt_max_attempts must be at least 1.'), regardless of prompt."
+    },
+    {
+      "id": "B12",
+      "description": "Option.to_info_dict() and Context.to_info_dict() have no prompt_max_attempts key and their output is unchanged whenever they return."
+    },
+    {
+      "id": "B13",
+      "description": "Hidden-input masking and err=True routing of error lines are preserved."
+    },
+    {
+      "id": "B14",
+      "description": "The attempt counter is per call; conversion failures and confirmation mismatches share one counter."
+    },
+    {
+      "id": "B15",
+      "description": "prompt()/confirm() raise TypeError('max_attempts must be an integer or None.') for bool, float, str or other non-int values, before any output; the type check precedes the range check; int subclasses other than bool are accepted."
+    },
+    {
+      "id": "B16",
+      "description": "Option raises TypeError('prompt_max_attempts must be an integer or None.') for non-int (or bool) values, regardless of prompt."
+    },
+    {
+      "id": "B17",
+      "description": "Option validation is the first statement of Option.__init__ (it wins over the count/is_flag error); max_attempts validation precedes convert_type/_build_prompt."
+    },
+    {
+      "id": "B18",
+      "description": "Docstrings of prompt, confirm, Option and Context document the new parameter with a '.. versionchanged:: 8.6.0' note directly above the first existing directive."
+    },
+    {
+      "id": "B19",
+      "description": "Non-UsageError exceptions from value_proc or callbacks propagate unchanged and do not count."
+    },
+    {
+      "id": "B20",
+      "description": "Context.__init__ takes a last parameter prompt_max_attempts; its first statement validates the argument with the prompt_max_attempts TypeError/ValueError, even under resilient_parsing, and the error wins over other argument errors; plain exceptions propagate out of main."
+    },
+    {
+      "id": "B21",
+      "description": "Context.prompt_max_attempts inherits from the parent when the argument is None and no environment value applies; explicit child values win; works with context_settings, main(**extra) (which overrides the top-level context_settings), Group subcommands (chain and non-chain) and ctx.invoke/_make_sub_context."
+    },
+    {
+      "id": "B22",
+      "description": "prompt_for_value uses the option limit if not None, else ctx.prompt_max_attempts read at prompt time, for both the confirm and prompt paths; the option value wins even if larger; the option attribute is not modified; invalid values assigned to ctx later surface as the max_attempts errors."
+    },
+    {
+      "id": "B23",
+      "description": "The context limit applies only to option prompts (including prompt_required=False); direct click.prompt/confirm calls stay unlimited, and termui reads neither the context nor the environment."
+    },
+    {
+      "id": "B24",
+      "description": "When the prompt_max_attempts argument is None and the resolved auto_envvar_prefix is not None (including the empty string, which reads '_PROMPT_MAX_ATTEMPTS'), Context reads '<PREFIX>_PROMPT_MAX_ATTEMPTS' once at creation; an unset or empty value means not set; a set value overrides the parent; an explicit argument (context_settings/main extra) wins and skips the environment entirely; each subcommand reads its own normalised prefix (e.g. MYAPP_SUB_..., MY_APP_ADD_USER_...) and otherwise inherits; with a None prefix the environment is not consulted."
+    },
+    {
+      "id": "B25",
+      "description": "Environment values are stripped and must be ASCII digits only with value >= 1 (' 3 ' -> 3); otherwise click.ClickException(\"Invalid value for environment variable '<NAME>': <repr of unstripped raw> is not a positive integer.\") is raised from Context.__init__ (e.g. '   ' -> \"'   ' is not a positive integer.\"): standalone mode prints 'Error: ...' on stderr with exit code 1 (no Aborted!, no usage), it also applies to --help, and in non-standalone mode the exception propagates."
+    },
+    {
+      "id": "B26",
+      "description": "A context is resilient if its resilient_parsing argument is True or its parent's resilient_parsing is True at construction; in a resilient context an invalid environment value is ignored (inherit or None) while a valid one is still used; self.resilient_parsing still comes only from the argument; an invalid prompt_max_attempts argument still raises."
+    },
+    {
+      "id": "B27",
+      "description": "prompt_max_attempts is the last named parameter of Option.__init__, directly after deprecated and before **attrs; all existing Option.__init__ positional slots (param_decls ... deprecated) are unchanged, so existing positional Option(...) calls bind exactly as before, and prompt_max_attempts is not forwarded to Parameter.__init__."
+    },
+    {
+      "id": "B28",
+      "description": "Contexts created by _make_sub_context (Context.invoke(Command)/forward and Group.to_info_dict) read and validate their own environment variable the same way: an invalid value in a non-resilient context raises ClickException from ctx.invoke (before the other command's callback) or from to_info_dict (no partial dict); under a resilient parent it is ignored; a valid value is used; without a prefix the environment is not read."
+    }
+  ],
+  "tests": {
+    "test_feature.py::test_prompt_aborts_with_exact_output_and_counter_is_per_call": [
+      "B14",
+      "B15",
+      "B3",
+      "B4"
+    ],
+    "test_feature.py::test_prompt_and_confirm_validate_max_attempts_before_output": [
+      "B15",
+      "B17",
+      "B18",
+      "B2"
+    ],
+    "test_feature.py::test_prompt_counting_rules_empty_default_and_confirmation": [
+      "B14",
+      "B4",
+      "B5",
+      "B6"
+    ],
+    "test_feature.py::test_confirm_max_attempts": [
+      "B4",
+      "B7",
+      "B8"
+    ],
+    "test_feature.py::test_hidden_input_err_routing_and_value_proc_exceptions": [
+      "B13",
+      "B19"
+    ],
+    "test_feature.py::test_option_prompt_max_attempts_conversion_and_callback": [
+      "B19",
+      "B4",
+      "B9"
+    ],
+    "test_feature.py::test_bool_flag_prompt_uses_confirm_with_limit": [
+      "B10",
+      "B21",
+      "B22"
+    ],
+    "test_feature.py::test_option_prompt_max_attempts_validation_signature_and_info_dict": [
+      "B11",
+      "B12",
+      "B16",
+      "B17",
+      "B18",
+      "B27",
+      "B9"
+    ],
+    "test_feature.py::test_context_prompt_max_attempts_validation": [
+      "B12",
+      "B18",
+      "B20",
+      "B24"
+    ],
+    "test_feature.py::test_context_limit_inheritance_and_overrides": [
+      "B21",
+      "B22"
+    ],
+    "test_feature.py::test_effective_limit_resolution_in_prompt_for_value": [
+      "B22"
+    ],
+    "test_feature.py::test_context_limit_scope_only_option_prompts": [
+      "B1",
+      "B23",
+      "B24"
+    ],
+    "test_feature.py::test_env_var_source_top_level": [
+      "B22",
+      "B24",
+      "B25"
+    ],
+    "test_feature.py::test_env_var_source_subcommands": [
+      "B21",
+      "B24"
+    ],
+    "test_feature.py::test_invalid_env_values_raise_click_exception": [
+      "B24",
+      "B25",
+      "B28"
+    ],
+    "test_feature.py::test_resilient_contexts_and_make_sub_context_env": [
+      "B12",
+      "B20",
+      "B21",
+      "B25",
+      "B26",
+      "B28"
+    ],
+    "test_feature.py::test_prompt_eof_before_limit_aborts": [
+      "B14",
+      "B3"
+    ],
+    "test_feature.py::test_hidden_prompt_eof_before_limit_aborts_and_masks_input": [
+      "B13"
+    ],
+    "test_feature.py::test_option_prompt_eof_before_limit_standalone_aborted": [
+      "B9"
+    ]
+  },
+  "behaviours_without_tests": []
+}

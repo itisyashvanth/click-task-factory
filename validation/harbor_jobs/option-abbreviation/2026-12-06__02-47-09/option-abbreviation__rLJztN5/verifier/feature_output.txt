@@ -1,0 +1,57 @@
+................FF                                                       [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_41a ____________________________
+
+    def test_option_default_41a():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-41a748343d'
+E       AssertionError: assert 'cli' == 'tf-41a748343d'
+E         
+E         - tf-41a748343d
+E         + cli
+
+test_41a748343d.py:585: AssertionError
+____________________________ test_command_name_1a7 _____________________________
+
+    def test_command_name_1a7():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-41a748343d'
+E       AssertionError: assert 'cli' == 'tf-41a748343d'
+E         
+E         - tf-41a748343d
+E         + cli
+
+test_41a748343d.py:596: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_41a748343d.py::test_context_setting_resolution_and_info_dict
+PASSED test_41a748343d.py::test_off_by_default_and_no_match_unchanged
+PASSED test_41a748343d.py::test_unique_prefix_resolves_with_values
+PASSED test_41a748343d.py::test_exact_match_wins_over_prefix
+PASSED test_41a748343d.py::test_ambiguous_prefix_runner_output
+PASSED test_41a748343d.py::test_ambiguous_exception_attributes_one_entry_per_option
+PASSED test_41a748343d.py::test_aliases_resolve_and_error_names
+PASSED test_41a748343d.py::test_boolean_flag_sides_are_distinct_options
+PASSED test_41a748343d.py::test_token_normalize_func_applied_before_matching
+PASSED test_41a748343d.py::test_only_two_char_prefix_long_options_abbreviate
+PASSED test_41a748343d.py::test_ignore_unknown_passthrough_and_resilient_parsing
+PASSED test_41a748343d.py::test_actions_work_with_abbreviations
+PASSED test_41a748343d.py::test_builtin_and_hidden_options_are_candidates
+PASSED test_41a748343d.py::test_subcommands_inherit_and_override
+PASSED test_41a748343d.py::test_option_parser_attribute
+PASSED test_41a748343d.py::test_docstring_and_changelog
+FAILED test_41a748343d.py::test_option_default_41a - AssertionError: assert '...
+FAILED test_41a748343d.py::test_command_name_1a7 - AssertionError: assert 'cl...
+2 failed, 16 passed in 0.08s

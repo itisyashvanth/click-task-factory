@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "~/innodata-hackathon/tasks/click-8.5.1/prompt-max-attempts"
+    },
+    "trial_name": "prompt-max-attempts__2zpU9Hw",
+    "trials_dir": "~/innodata-hackathon/validation/harbor_jobs/prompt-max-attempts/2026-12-05__21-00-25",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "147bbed2-0402-4fb0-b2d8-13dc15c55b09"
+}

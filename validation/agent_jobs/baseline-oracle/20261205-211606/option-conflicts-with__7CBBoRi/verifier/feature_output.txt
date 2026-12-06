@@ -1,0 +1,57 @@
+................FF                                                       [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_e3a ____________________________
+
+    def test_option_default_e3a():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-e3a77c26d5'
+E       AssertionError: assert 'cli' == 'tf-e3a77c26d5'
+E         
+E         - tf-e3a77c26d5
+E         + cli
+
+test_e3a77c26d5.py:825: AssertionError
+____________________________ test_command_name_3a7 _____________________________
+
+    def test_command_name_3a7():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-e3a77c26d5'
+E       AssertionError: assert 'cli' == 'tf-e3a77c26d5'
+E         
+E         - tf-e3a77c26d5
+E         + cli
+
+test_e3a77c26d5.py:836: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_e3a77c26d5.py::test_conflicts_with_normalisation
+PASSED test_e3a77c26d5.py::test_conflicts_with_construction_errors
+PASSED test_e3a77c26d5.py::test_conflict_on_command_line_is_usage_error
+PASSED test_e3a77c26d5.py::test_provided_only_from_commandline_or_environment
+PASSED test_e3a77c26d5.py::test_declaration_order_determines_reported_pair
+PASSED test_e3a77c26d5.py::test_display_names_and_kind
+PASSED test_e3a77c26d5.py::test_secondary_multiple_count_and_hidden_options_count_as_provided
+PASSED test_e3a77c26d5.py::test_unknown_name_raises_value_error
+PASSED test_e3a77c26d5.py::test_unknown_name_precedence
+PASSED test_e3a77c26d5.py::test_eager_and_processing_errors_take_precedence
+PASSED test_e3a77c26d5.py::test_resilient_parsing_skips_check
+PASSED test_e3a77c26d5.py::test_to_info_dict_and_help_unchanged
+PASSED test_e3a77c26d5.py::test_group_and_subcommand_scope
+PASSED test_e3a77c26d5.py::test_no_error_when_not_both_provided
+PASSED test_e3a77c26d5.py::test_feature_switch_representatives
+PASSED test_e3a77c26d5.py::test_expose_value_false_parameters
+FAILED test_e3a77c26d5.py::test_option_default_e3a - AssertionError: assert '...
+FAILED test_e3a77c26d5.py::test_command_name_3a7 - AssertionError: assert 'cl...
+2 failed, 16 passed in 0.22s

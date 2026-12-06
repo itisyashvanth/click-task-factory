@@ -1,0 +1,57 @@
+................FF                                                       [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_9ce ____________________________
+
+    def test_option_default_9ce():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-9ce3edaa77'
+E       AssertionError: assert 'cli' == 'tf-9ce3edaa77'
+E         
+E         - tf-9ce3edaa77
+E         + cli
+
+test_9ce3edaa77.py:448: AssertionError
+____________________________ test_command_name_ce3 _____________________________
+
+    def test_command_name_ce3():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-9ce3edaa77'
+E       AssertionError: assert 'cli' == 'tf-9ce3edaa77'
+E         
+E         - tf-9ce3edaa77
+E         + cli
+
+test_9ce3edaa77.py:459: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_9ce3edaa77.py::test_import_and_constructor
+PASSED test_9ce3edaa77.py::test_valid_string_conversions
+PASSED test_9ce3edaa77.py::test_non_ascii_whitespace_digits_and_letters_invalid
+PASSED test_9ce3edaa77.py::test_invalid_grammar_strings
+PASSED test_9ce3edaa77.py::test_whole_number_and_exact_arithmetic
+PASSED test_9ce3edaa77.py::test_long_digit_strings_independent_of_int_limit
+PASSED test_9ce3edaa77.py::test_integer_input_and_negative_int
+PASSED test_9ce3edaa77.py::test_other_non_string_input_rejected
+PASSED test_9ce3edaa77.py::test_min_bound
+PASSED test_9ce3edaa77.py::test_max_bound
+PASSED test_9ce3edaa77.py::test_check_order
+PASSED test_9ce3edaa77.py::test_command_error_formatting
+PASSED test_9ce3edaa77.py::test_metavar_and_help
+PASSED test_9ce3edaa77.py::test_info_dict_repr_and_shell_complete
+PASSED test_9ce3edaa77.py::test_defaults_envvar_and_multiple
+PASSED test_9ce3edaa77.py::test_backward_compatibility
+FAILED test_9ce3edaa77.py::test_option_default_9ce - AssertionError: assert '...
+FAILED test_9ce3edaa77.py::test_command_name_ce3 - AssertionError: assert 'cl...
+2 failed, 16 passed in 0.07s

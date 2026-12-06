@@ -1,0 +1,37 @@
+[
+  {
+    "name": "option-conflicts-with",
+    "dir": "~/innodata-hackathon/tasks/click-8.5.1/option-conflicts-with",
+    "kind": "parameter_validation",
+    "f2p": 16,
+    "p2p": 2434
+  },
+  {
+    "name": "byte-size-type",
+    "dir": "~/innodata-hackathon/tasks/click-8.5.1/byte-size-type",
+    "kind": "type_conversion",
+    "f2p": 16,
+    "p2p": 2434
+  },
+  {
+    "name": "option-abbreviation",
+    "dir": "~/innodata-hackathon/tasks/click-8.5.1/option-abbreviation",
+    "kind": "command_dispatch",
+    "f2p": 16,
+    "p2p": 2434
+  },
+  {
+    "name": "prompt-max-attempts",
+    "dir": "~/innodata-hackathon/tasks/click-8.5.1/prompt-max-attempts",
+    "kind": "interactive_io",
+    "f2p": 19,
+    "p2p": 2434
+  },
+  {
+    "name": "result-assert-exit-code",
+    "dir": "~/innodata-hackathon/tasks/click-8.5.1/result-assert-exit-code",
+    "kind": "testing_utilities",
+    "f2p": 15,
+    "p2p": 2434
+  }
+]

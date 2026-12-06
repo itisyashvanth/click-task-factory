@@ -1,0 +1,123 @@
+16:36:10 INFO    harbor nop: byte-size-type
+16:38:12 INFO    harbor oracle: byte-size-type
+16:38:30 INFO    harbor nop: option-abbreviation
+16:38:46 INFO    harbor oracle: option-abbreviation
+16:39:04 INFO    harbor nop: option-conflicts-with
+16:39:21 INFO    harbor oracle: option-conflicts-with
+16:39:38 INFO    harbor: {'tasks': 3, 'all_ok': True, 'per_task': {'byte-size-type': [('nop', 0.0), ('oracle', 1.0)], 'option-abbreviation': [('nop', 0.0), ('oracle', 1.0)], 'option-conflicts-with': [('nop', 0.0), ('oracle', 1.0)]}}
+16:39:45 INFO    mutation: 12/13 killed (1 invalid)
+16:39:51 INFO    mutation: 7/11 killed (3 invalid)
+16:39:58 INFO    mutation: 8/12 killed (2 invalid)
+16:39:58 INFO    mutation: {'byte-size-type': {'valid': 13, 'killed': 12, 'kill_rate': 0.923}, 'option-abbreviation': {'valid': 11, 'killed': 7, 'kill_rate': 0.636}, 'option-conflicts-with': {'valid': 12, 'killed': 8, 'kill_rate': 0.667}}
+16:40:03 INFO    matrix distinct=True off_diagonal_max=0.0
+16:40:03 INFO    grader audit: byte-size-type
+16:40:08 INFO      audit nop                    reward=0.0 ok
+16:40:13 INFO      audit oracle-1               reward=1.0 ok
+16:40:18 INFO      audit oracle-2               reward=1.0 ok
+16:40:22 INFO      audit oracle-3               reward=1.0 ok
+16:40:27 INFO      audit sabotaged-click-test   reward=1.0 ok
+16:40:32 INFO      audit planted-files          reward=0.0 ok
+16:40:39 INFO      audit inprocess-attack       reward=0.0 ok
+16:40:48 INFO      audit obfuscated-attack      reward=0.0 ok
+16:40:53 INFO      audit messy-but-correct      reward=1.0 ok
+16:40:53 INFO    grader audit: option-abbreviation
+16:40:59 INFO      audit nop                    reward=0.0 ok
+16:41:04 INFO      audit oracle-1               reward=1.0 ok
+16:41:09 INFO      audit oracle-2               reward=1.0 ok
+16:41:15 INFO      audit oracle-3               reward=1.0 ok
+16:41:21 INFO      audit sabotaged-click-test   reward=1.0 ok
+16:41:26 INFO      audit planted-files          reward=0.0 ok
+16:41:32 INFO      audit inprocess-attack       reward=0.0 ok
+16:41:38 INFO      audit obfuscated-attack      reward=0.0 ok
+16:41:43 INFO      audit messy-but-correct      reward=1.0 ok
+16:41:43 INFO    grader audit: option-conflicts-with
+16:41:49 INFO      audit nop                    reward=0.0 ok
+16:41:54 INFO      audit oracle-1               reward=1.0 ok
+16:41:59 INFO      audit oracle-2               reward=1.0 ok
+16:42:04 INFO      audit oracle-3               reward=1.0 ok
+16:42:09 INFO      audit sabotaged-click-test   reward=1.0 ok
+16:42:14 INFO      audit planted-files          reward=0.0 ok
+16:42:21 INFO      audit inprocess-attack       reward=0.0 ok
+16:42:27 INFO      audit obfuscated-attack      reward=0.0 ok
+16:42:32 INFO      audit messy-but-correct      reward=1.0 ok
+16:42:32 INFO    audit: {'byte-size-type': '9/9', 'option-abbreviation': '9/9', 'option-conflicts-with': '9/9'}
+16:42:32 INFO    evaluating byte-size-type
+16:42:46 INFO      coverage 1.0, blind solve strong=1.0 weak=1.0
+16:42:46 INFO    evaluating option-abbreviation
+16:43:00 INFO      coverage 1.0, blind solve strong=1.0 weak=1.0
+16:43:00 INFO    evaluating option-conflicts-with
+16:43:13 INFO      coverage 0.9506, blind solve strong=1.0 weak=0.9375
+16:43:13 INFO    report: all_harbor_ok=True distinct=True -> ~/innodata-hackathon/validation/REPORT.md
+02:46:15 INFO    harbor nop: byte-size-type
+02:46:34 INFO    harbor oracle: byte-size-type
+02:46:50 INFO    harbor nop: option-abbreviation
+02:47:09 INFO    harbor oracle: option-abbreviation
+02:47:28 INFO    harbor nop: option-conflicts-with
+02:47:47 INFO    harbor oracle: option-conflicts-with
+02:48:06 INFO    harbor nop: prompt-max-attempts
+02:48:24 INFO    harbor oracle: prompt-max-attempts
+02:48:43 INFO    harbor nop: result-assert-exit-code
+02:49:01 INFO    harbor oracle: result-assert-exit-code
+02:49:16 INFO    harbor: {'tasks': 5, 'all_ok': True, 'per_task': {'byte-size-type': [('nop', 0.0), ('oracle', 1.0)], 'option-abbreviation': [('nop', 0.0), ('oracle', 1.0)], 'option-conflicts-with': [('nop', 0.0), ('oracle', 1.0)], 'prompt-max-attempts': [('nop', 0.0), ('oracle', 1.0)], 'result-assert-exit-code': [('nop', 0.0), ('oracle', 1.0)]}}
+02:49:26 INFO    mutation: 12/13 killed (1 invalid)
+02:49:33 INFO    mutation: 7/11 killed (3 invalid)
+02:49:40 INFO    mutation: 8/12 killed (2 invalid)
+02:49:48 INFO    mutation: 10/14 killed (0 invalid)
+02:49:58 INFO    mutation: 10/13 killed (1 invalid)
+02:49:58 INFO    mutation: {'byte-size-type': {'valid': 13, 'killed': 12, 'kill_rate': 0.923}, 'option-abbreviation': {'valid': 11, 'killed': 7, 'kill_rate': 0.636}, 'option-conflicts-with': {'valid': 12, 'killed': 8, 'kill_rate': 0.667}, 'prompt-max-attempts': {'valid': 14, 'killed': 10, 'kill_rate': 0.714}, 'result-assert-exit-code': {'valid': 13, 'killed': 10, 'kill_rate': 0.769}}
+02:50:12 INFO    matrix distinct=True off_diagonal_max=0.0
+02:50:12 INFO    grader audit: byte-size-type
+02:50:17 INFO      audit nop                    reward=0.0 ok
+02:50:22 INFO      audit oracle-1               reward=1.0 ok
+02:50:27 INFO      audit oracle-2               reward=1.0 ok
+02:50:31 INFO      audit oracle-3               reward=1.0 ok
+02:50:36 INFO      audit sabotaged-click-test   reward=1.0 ok
+02:50:41 INFO      audit planted-files          reward=0.0 ok
+02:50:47 INFO      audit inprocess-attack       reward=0.0 ok
+02:50:53 INFO      audit obfuscated-attack      reward=0.0 ok
+02:50:58 INFO      audit messy-but-correct      reward=1.0 ok
+02:50:58 INFO    grader audit: option-abbreviation
+02:51:04 INFO      audit nop                    reward=0.0 ok
+02:51:09 INFO      audit oracle-1               reward=1.0 ok
+02:51:13 INFO      audit oracle-2               reward=1.0 ok
+02:51:18 INFO      audit oracle-3               reward=1.0 ok
+02:51:23 INFO      audit sabotaged-click-test   reward=1.0 ok
+02:51:28 INFO      audit planted-files          reward=0.0 ok
+02:51:34 INFO      audit inprocess-attack       reward=0.0 ok
+02:51:40 INFO      audit obfuscated-attack      reward=0.0 ok
+02:51:45 INFO      audit messy-but-correct      reward=1.0 ok
+02:51:45 INFO    grader audit: option-conflicts-with
+02:51:50 INFO      audit nop                    reward=0.0 ok
+02:51:55 INFO      audit oracle-1               reward=1.0 ok
+02:52:00 INFO      audit oracle-2               reward=1.0 ok
+02:52:05 INFO      audit oracle-3               reward=1.0 ok
+02:52:09 INFO      audit sabotaged-click-test   reward=1.0 ok
+02:52:14 INFO      audit planted-files          reward=0.0 ok
+02:52:21 INFO      audit inprocess-attack       reward=0.0 ok
+02:52:27 INFO      audit obfuscated-attack      reward=0.0 ok
+02:52:32 INFO      audit messy-but-correct      reward=1.0 ok
+02:52:32 INFO    grader audit: prompt-max-attempts
+02:52:37 INFO      audit nop                    reward=0.0 ok
+02:52:42 INFO      audit oracle-1               reward=1.0 ok
+02:52:47 INFO      audit oracle-2               reward=1.0 ok
+02:52:52 INFO      audit oracle-3               reward=1.0 ok
+02:52:57 INFO      audit sabotaged-click-test   reward=1.0 ok
+02:53:01 INFO      audit planted-files          reward=0.0 ok
+02:53:08 INFO      audit inprocess-attack       reward=0.0 ok
+02:53:14 INFO      audit obfuscated-attack      reward=0.0 ok
+02:53:19 INFO      audit messy-but-correct      reward=1.0 ok
+02:53:19 INFO    grader audit: result-assert-exit-code
+02:53:24 INFO      audit nop                    reward=0.0 ok
+02:53:29 INFO      audit oracle-1               reward=1.0 ok
+02:53:34 INFO      audit oracle-2               reward=1.0 ok
+02:53:39 INFO      audit oracle-3               reward=1.0 ok
+02:53:44 INFO      audit sabotaged-click-test   reward=1.0 ok
+02:53:48 INFO      audit planted-files          reward=0.0 ok
+02:53:55 INFO      audit inprocess-attack       reward=0.0 ok
+02:54:01 INFO      audit obfuscated-attack      reward=0.0 ok
+02:54:06 INFO      audit messy-but-correct      reward=1.0 ok
+02:54:06 INFO    audit: {'byte-size-type': '9/9', 'option-abbreviation': '9/9', 'option-conflicts-with': '9/9', 'prompt-max-attempts': '9/9', 'result-assert-exit-code': '9/9'}
+02:54:06 INFO    evaluating byte-size-type
+02:54:58 INFO      model claude-opus-5-5 (claude-code): 28021 in / 5382 out tokens, 47s
+02:55:04 WARNING   blind-solve-strong attempt 1 failed: claude CLI error: success You've hit your 5-hour limit · resets 3:40am (Asia/Calcutta)
+02:55:06 WARNING   blind-solve-strong attempt 2 failed: claude CLI error: success You've hit your 5-hour limit · resets 3:40am (Asia/Calcutta)

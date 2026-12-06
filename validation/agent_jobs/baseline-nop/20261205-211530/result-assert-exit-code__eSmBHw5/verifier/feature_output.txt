@@ -1,0 +1,320 @@
+FFFFFFFFFFFFFFFFF                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_success_returns_same_result_and_unchanged ________________
+
+    def test_success_returns_same_result_and_unchanged():
+        @click.command()
+        def cli():
+            click.echo("hi")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+        before = (result.exit_code, result.exception, result.output, result.return_value)
+>       returned = result.assert_exit_code(0)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:23: AttributeError
+_________ test_default_expected_zero_succeeds_including_sys_exit_zero __________
+
+    def test_default_expected_zero_succeeds_including_sys_exit_zero():
+        @click.command()
+        def ok():
+            click.echo("fine")
+    
+        @click.command()
+        def exits_zero():
+            sys.exit(0)
+    
+        @click.command()
+        @click.pass_context
+        def ctx_exits_zero(ctx):
+            ctx.exit(0)
+    
+        runner = CliRunner()
+        for cmd in (ok, exits_zero, ctx_exits_zero):
+            result = runner.invoke(cmd)
+            assert result.exit_code == 0
+>           assert result.assert_exit_code() is result
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:49: AttributeError
+______________ test_default_raises_on_nonzero_with_exact_message _______________
+
+    def test_default_raises_on_nonzero_with_exact_message():
+        @click.command()
+        @click.pass_context
+        def cli(ctx):
+            click.echo("partial")
+            ctx.exit(2)
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 2
+        with pytest.raises(AssertionError) as excinfo:
+>           result.assert_exit_code()
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:62: AttributeError
+__________________________ test_no_output_placeholder __________________________
+
+    def test_no_output_placeholder():
+        @click.command()
+        def cli():
+            pass
+    
+        result = CliRunner().invoke(cli)
+        assert result.output == ""
+>       assert result.assert_exit_code() is result
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:73: AttributeError
+____________________ test_trailing_newline_kept_in_message _____________________
+
+    def test_trailing_newline_kept_in_message():
+        @click.command()
+        def cli():
+            click.echo("hello")
+    
+        result = CliRunner().invoke(cli)
+        with pytest.raises(AssertionError) as excinfo:
+>           result.assert_exit_code(2)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:87: AttributeError
+_______________ test_whitespace_only_output_not_treated_as_empty _______________
+
+    def test_whitespace_only_output_not_treated_as_empty():
+        @click.command()
+        def cli():
+            click.echo("")
+    
+        result = CliRunner().invoke(cli)
+        assert result.output == "\n"
+        with pytest.raises(AssertionError) as excinfo:
+>           result.assert_exit_code(5)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:99: AttributeError
+_________________________ test_stderr_output_included __________________________
+
+    def test_stderr_output_included():
+        @click.command()
+        @click.pass_context
+        def cli(ctx):
+            click.echo("to-stdout")
+            click.echo("to-stderr", err=True)
+            ctx.exit(4)
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 4
+        with pytest.raises(AssertionError) as excinfo:
+>           result.assert_exit_code()
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:115: AttributeError
+_______________________ test_usage_error_unknown_option ________________________
+
+    def test_usage_error_unknown_option():
+        @click.command()
+        def cli():
+            click.echo("never")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--bad"])
+        assert result.exit_code == 2
+>       assert result.assert_exit_code(2) is result
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:130: AttributeError
+_____________________ test_unhandled_exception_is_chained ______________________
+
+    def test_unhandled_exception_is_chained():
+        @click.command()
+        def cli():
+            click.echo("before")
+            raise ValueError("boom")
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 1
+        assert isinstance(result.exception, ValueError)
+        with pytest.raises(AssertionError) as excinfo:
+>           result.assert_exit_code()
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:153: AttributeError
+_________________ test_matching_exit_code_wins_over_exception __________________
+
+    def test_matching_exit_code_wins_over_exception():
+        @click.command()
+        def cli():
+            raise RuntimeError("bad")
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 1
+        assert result.exception is not None
+>       assert result.assert_exit_code(1) is result
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:169: AttributeError
+__________________ test_ctx_exit_and_sys_exit_int_not_chained __________________
+
+    def test_ctx_exit_and_sys_exit_int_not_chained():
+        @click.command()
+        @click.pass_context
+        def ctx_cli(ctx):
+            ctx.exit(3)
+    
+        @click.command()
+        def sys_cli():
+            sys.exit(5)
+    
+        runner = CliRunner()
+        r1 = runner.invoke(ctx_cli)
+        assert r1.exit_code == 3
+        with pytest.raises(AssertionError) as excinfo:
+>           r1.assert_exit_code()
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:186: AttributeError
+___________________ test_sys_exit_string_message_not_chained ___________________
+
+    def test_sys_exit_string_message_not_chained():
+        @click.command()
+        def cli():
+            sys.exit("some message")
+    
+        result = CliRunner().invoke(cli)
+        assert result.exit_code == 1
+        assert isinstance(result.exception, SystemExit)
+        with pytest.raises(AssertionError) as excinfo:
+>           result.assert_exit_code(0)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:209: AttributeError
+__________________ test_works_on_directly_constructed_result ___________________
+
+    def test_works_on_directly_constructed_result():
+        from click.testing import Result
+    
+        runner = CliRunner()
+        r = Result(runner, b"out\n", b"", b"out\n", None, 3, None)
+>       assert r.assert_exit_code(3) is r
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:221: AttributeError
+______________________ test_chaining_output_after_invoke _______________________
+
+    def test_chaining_output_after_invoke():
+        @click.command()
+        def cli():
+            click.echo("chained")
+    
+>       output = CliRunner().invoke(cli).assert_exit_code().output
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_a7643cd071.py:246: AttributeError
+______________________ test_raises_under_python_optimize _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_raises_under_python_optim0')
+
+    def test_raises_under_python_optimize(tmp_path):
+        script = tmp_path / "check_optimize.py"
+        script.write_text(
+            "from click.testing import CliRunner, Result\n"
+            "r = Result(CliRunner(), b'', b'', b'', None, 2, None)\n"
+            "try:\n"
+            "    r.assert_exit_code(0)\n"
+            "except AssertionError as e:\n"
+            "    print('RAISED:' + repr(str(e)))\n"
+            "else:\n"
+            "    print('NOT RAISED')\n"
+        )
+        click_parent = os.path.dirname(os.path.dirname(os.path.abspath(click.__file__)))
+        env = dict(os.environ)
+        paths = [click_parent] + [p for p in sys.path if p]
+        env["PYTHONPATH"] = os.pathsep.join(paths)
+        proc = subprocess.run(
+            [sys.executable, "-O", str(script)],
+            capture_output=True,
+            text=True,
+            env=env,
+            cwd=str(tmp_path),
+        )
+        expected = "RAISED:" + repr("Expected exit code 0, got 2.\nOutput:\n(no output)")
+>       assert expected in proc.stdout, proc.stdout + proc.stderr
+E       AssertionError: Traceback (most recent call last):
+E           File "/tmp/pytest-of-root/pytest-1/test_raises_under_python_optim0/check_optimize.py", line 4, in <module>
+E             r.assert_exit_code(0)
+E             ^^^^^^^^^^^^^^^^^^
+E         AttributeError: 'Result' object has no attribute 'assert_exit_code'
+E         
+E       assert "RAISED:'Expected exit code 0, got 2.\\nOutput:\\n(no output)'" in ''
+E        +  where '' = CompletedProcess(args=['/usr/local/bin/python', '-O', '/tmp/pytest-of-root/pytest-1/test_raises_under_python_optim0/ch...ssert_exit_code(0)\n    ^^^^^^^^^^^^^^^^^^\nAttributeError: \'Result\' object has no attribute \'assert_exit_code\'\n').stdout
+
+test_a7643cd071.py:274: AssertionError
+___________________________ test_option_default_a76 ____________________________
+
+    def test_option_default_a76():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-a7643cd071'
+E       AssertionError: assert 'cli' == 'tf-a7643cd071'
+E         
+E         - tf-a7643cd071
+E         + cli
+
+test_a7643cd071.py:285: AssertionError
+____________________________ test_command_name_764 _____________________________
+
+    def test_command_name_764():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-a7643cd071'
+E       AssertionError: assert 'cli' == 'tf-a7643cd071'
+E         
+E         - tf-a7643cd071
+E         + cli
+
+test_a7643cd071.py:296: AssertionError
+=========================== short test summary info ============================
+FAILED test_a7643cd071.py::test_success_returns_same_result_and_unchanged - A...
+FAILED test_a7643cd071.py::test_default_expected_zero_succeeds_including_sys_exit_zero
+FAILED test_a7643cd071.py::test_default_raises_on_nonzero_with_exact_message
+FAILED test_a7643cd071.py::test_no_output_placeholder - AttributeError: 'Resu...
+FAILED test_a7643cd071.py::test_trailing_newline_kept_in_message - AttributeE...
+FAILED test_a7643cd071.py::test_whitespace_only_output_not_treated_as_empty
+FAILED test_a7643cd071.py::test_stderr_output_included - AttributeError: 'Res...
+FAILED test_a7643cd071.py::test_usage_error_unknown_option - AttributeError: ...
+FAILED test_a7643cd071.py::test_unhandled_exception_is_chained - AttributeErr...
+FAILED test_a7643cd071.py::test_matching_exit_code_wins_over_exception - Attr...
+FAILED test_a7643cd071.py::test_ctx_exit_and_sys_exit_int_not_chained - Attri...
+FAILED test_a7643cd071.py::test_sys_exit_string_message_not_chained - Attribu...
+FAILED test_a7643cd071.py::test_works_on_directly_constructed_result - Attrib...
+FAILED test_a7643cd071.py::test_chaining_output_after_invoke - AttributeError...
+FAILED test_a7643cd071.py::test_raises_under_python_optimize - AssertionError...
+FAILED test_a7643cd071.py::test_option_default_a76 - AssertionError: assert '...
+FAILED test_a7643cd071.py::test_command_name_764 - AssertionError: assert 'cl...
+17 failed in 0.24s

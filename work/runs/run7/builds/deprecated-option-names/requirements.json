@@ -1,0 +1,234 @@
+{
+  "behaviours": [
+    {
+      "id": "B1",
+      "description": "Option.deprecated_opts is stored as a new list in iteration order ([] when omitted/None); tuples and one-shot generators are accepted (iter() once, consumed once before per-entry checks); entries never appear in opts/secondary_opts; the parameter is keyword-only."
+    },
+    {
+      "id": "B2",
+      "description": "Bare str raises the single-string TypeError; a TypeError from the single iter() call becomes 'deprecated_opts must be a sequence of option strings, not {type}.'; exceptions while consuming propagate unchanged; non-str entries raise 'deprecated_opts entries must be strings, not {type}.'."
+    },
+    {
+      "id": "B3",
+      "description": "Entries containing '/' raise 'deprecated_opts entries cannot declare secondary names.'."
+    },
+    {
+      "id": "B4",
+      "description": "Entries containing '=' or whitespace raise \"deprecated_opts entry {name!r} must not contain '=' or whitespace.\"."
+    },
+    {
+      "id": "B5",
+      "description": "Empty or alphanumeric-first entries raise the 'must start with a prefix character.' error; prefix-only entries raise the 'must have a name after the prefix.' error; '+' and '_' prefixes are accepted."
+    },
+    {
+      "id": "B6",
+      "description": "Entries repeating a primary, secondary or earlier deprecated name raise \"{name!r} is already declared for this option.\"; per-entry checks run in the documented order."
+    },
+    {
+      "id": "B7",
+      "description": "deprecated_opts validation runs after all existing construction checks active in the current mode; existing errors propagate unchanged and deprecated_opts is not inspected."
+    },
+    {
+      "id": "B8",
+      "description": "Deprecated entries do not take part in name inference."
+    },
+    {
+      "id": "B9",
+      "description": "_OptionParser.add_option has a trailing deprecated_opts parameter; each normalised deprecated string gets the same start-character check as _Option (ValueError 'Invalid start character for option ({option})' with the normalised string, opts checked first, raised before any parser state changes; entries are never skipped; no other validation in the parser); deprecated strings are stored outside _short_opt/_long_opt; parse_args returns a 3-tuple; deprecated_opts_used holds (obj, declared) once per distinct normalised string in processing order (including occurrences whose value is FLAG_NEEDS_VALUE) and is reset per parse."
+    },
+    {
+      "id": "B10",
+      "description": "Deprecated long/short names parse in all forms (separate, '=', attached, grouped); uncommon prefixes are added to the declaring parser's _opt_prefixes with the usual positional side effect; other parsers unaffected; ctx._opt_prefixes update and copy are unchanged."
+    },
+    {
+      "id": "B11",
+      "description": "Deprecated names work for flags, boolean flags (primary effect), count, multiple, nargs>1 and optional-value options; values combine with normal names; the parameter source equals what the primary name gives (COMMANDLINE for command-line values and flag activation, PROMPT when the deprecated name used without a value triggers a prompt)."
+    },
+    {
+      "id": "B12",
+      "description": "Warning is echo(style(message, fg='red'), err=True) with message 'DeprecationWarning: The option {name!r} is deprecated. Use {replacement!r} instead.' using the declared string and opts[0]."
+    },
+    {
+      "id": "B13",
+      "description": "Per parse, at most one warning per distinct (normalised) deprecated string, in processing order; this is a ceiling that requirements 8, 17, 20 and 21 can reduce (e.g. a second parse in the same tree prints nothing); normal names alone produce none."
+    },
+    {
+      "id": "B14",
+      "description": "Warnings are printed right after the parser returns (after record replacement and the rejection check) and before parameter processing (so before any prompt); none if the parser raises; existing parser errors unchanged; later errors in the same call (BadParameter, MissingParameter, 'Got unexpected extra argument') do not suppress them and appear after them; group warnings persist when the subcommand fails."
+    },
+    {
+      "id": "B15",
+      "description": "Resilient parsing prints no warning and raises no rejection error."
+    },
+    {
+      "id": "B16",
+      "description": "Deprecated names are absent from help records, help output, usage and option-name completion; NoSuchOption possibilities is the unchanged _long_opt dict."
+    },
+    {
+      "id": "B17",
+      "description": "to_info_dict includes 'deprecated_opts' only when non-empty."
+    },
+    {
+      "id": "B18",
+      "description": "With deprecated= also set, both messages print in unspecified order."
+    },
+    {
+      "id": "B19",
+      "description": "Normal names beat colliding deprecated strings; among colliding deprecated strings the later registration wins."
+    },
+    {
+      "id": "B20",
+      "description": "Defaults/envvars never trigger warnings; tokens after '--' are never matched in that parse; the unchanged group re-parse in resolve_command follows all rules (warn, record, reject) before NoSuchCommand."
+    },
+    {
+      "id": "B21",
+      "description": "Context.warn_deprecated_opts: bool(arg) else parent's else True; settable via context_settings/main; subcommand settings override; when False no per-name warnings, everything else (values, sources, prompting, record, rejection, deprecated= message) unchanged."
+    },
+    {
+      "id": "B22",
+      "description": "Context.get_deprecated_opts_used(name) returns a fresh list of declared strings used at that level, replaced after each successful parser return before processing (and before rejection), unchanged if the parser raises, not cleared by later errors, never inherited."
+    },
+    {
+      "id": "B23",
+      "description": "get_help_option_names also drops names in deprecated_opts of the command's Options; help option cache logic unchanged."
+    },
+    {
+      "id": "B24",
+      "description": "Non-empty deprecated_opts with empty Option.opts raises the 'requires the option to declare at least one primary option name.' TypeError after per-entry checks."
+    },
+    {
+      "id": "B25",
+      "description": "deprecated_opts validation is not gated by __debug__."
+    },
+    {
+      "id": "B26",
+      "description": "Within one invocation tree (contexts sharing a root context), the warning for a given (Option object, declared string) pair is printed at most once; only actually printed warnings are marked (and stay marked if a later error occurs); state lives with the root context, not on Command/Option/parser or globals. So group re-parse duplicates and repeated chained subcommands warn once, while separate root invocations warn again."
+    },
+    {
+      "id": "B27",
+      "description": "Context.reject_deprecated_opts (bool(arg) else parent's else False, settable via context_settings/main, overridable per subcommand): after a successful, non-resilient parse with non-empty deprecated_opts_used, raises BadOptionUsage(declared, \"Option {name!r} is no longer supported. Use {replacement!r} instead.\", ctx=ctx) for the first entry, after replacing the record and before any warning or parameter processing (so no --help, callbacks, prompts, deprecated= message or extra-argument check); exit code 2; parser errors take precedence; applies to the group re-parse."
+    },
+    {
+      "id": "B28",
+      "description": "Context.get_deprecated_opts_used(name, *, inherit=False): with inherit=True walks ctx then ancestors and returns the record of the first context whose command.params declares a parameter named name (possibly [], shadowing ancestors even if unused), or [] if none; siblings are never consulted."
+    },
+    {
+      "id": "B29",
+      "description": "Prompting through a deprecated name is identical to the primary name in every case (Option.consume_value unchanged): a value given on the command line never prompts (source COMMANDLINE); with prompt=... and prompt_required=False, using the deprecated name without a value (end of args or option-like next token) yields FLAG_NEEDS_VALUE and prompts (source PROMPT), with the warning printed to stderr before the prompt, no prompt under resilient parsing (flag_activation_value) and no prompt when rejected; with prompt_required=True a missing value gives the existing 'requires an argument' error; prompting when the option is absent is unchanged."
+    },
+    {
+      "id": "B30",
+      "description": "Nothing new is exported from the package: src/click/__init__.py (the top-level module under the repository's src/ layout) is not modified; only src/click/parser.py and src/click/core.py change."
+    }
+  ],
+  "tests": {
+    "test_feature.py::test_option_attribute_storage_inference_and_info_dict": [
+      "B1",
+      "B17",
+      "B8"
+    ],
+    "test_feature.py::test_validation_errors": [
+      "B2",
+      "B3",
+      "B4",
+      "B5",
+      "B6"
+    ],
+    "test_feature.py::test_validation_order_and_primary_name_requirement": [
+      "B24",
+      "B6",
+      "B7"
+    ],
+    "test_feature.py::test_validation_runs_under_python_O": [
+      "B1",
+      "B2",
+      "B24",
+      "B25",
+      "B5",
+      "B6"
+    ],
+    "test_feature.py::test_parser_internals_storage_recording_and_collisions": [
+      "B10",
+      "B16",
+      "B19",
+      "B9"
+    ],
+    "test_feature.py::test_parsing_forms_values_sources_and_prefixes": [
+      "B10",
+      "B11"
+    ],
+    "test_feature.py::test_warning_text_styling_order_and_count": [
+      "B12",
+      "B13",
+      "B14"
+    ],
+    "test_feature.py::test_warning_timing_with_later_errors_and_parser_errors": [
+      "B12",
+      "B13",
+      "B14",
+      "B16"
+    ],
+    "test_feature.py::test_hidden_from_help_completion_suggestions_and_resilient": [
+      "B11",
+      "B12",
+      "B14",
+      "B15",
+      "B16",
+      "B22",
+      "B27"
+    ],
+    "test_feature.py::test_deprecated_param_envvar_defaults_and_double_dash": [
+      "B12",
+      "B18",
+      "B20",
+      "B22"
+    ],
+    "test_feature.py::test_group_reparse_and_warn_once_per_tree": [
+      "B14",
+      "B15",
+      "B20",
+      "B21",
+      "B22",
+      "B26"
+    ],
+    "test_feature.py::test_warn_deprecated_opts_context_setting": [
+      "B18",
+      "B21",
+      "B22",
+      "B27"
+    ],
+    "test_feature.py::test_get_deprecated_opts_used_record": [
+      "B11",
+      "B22"
+    ],
+    "test_feature.py::test_help_option_names_exclude_deprecated": [
+      "B11",
+      "B12",
+      "B16",
+      "B23"
+    ],
+    "test_feature.py::test_reject_deprecated_opts": [
+      "B12",
+      "B14",
+      "B20",
+      "B22",
+      "B27"
+    ],
+    "test_feature.py::test_get_deprecated_opts_used_inherit": [
+      "B22",
+      "B28"
+    ],
+    "test_feature.py::test_prompting_through_deprecated_name": [
+      "B11",
+      "B12",
+      "B14",
+      "B15",
+      "B22",
+      "B27",
+      "B29"
+    ]
+  },
+  "behaviours_without_tests": [
+    "B30"
+  ]
+}

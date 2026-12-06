@@ -1,0 +1,177 @@
+{
+  "idea": {
+    "id": "option-conflicts-with",
+    "title": "Declare mutually exclusive options with conflicts_with",
+    "kind": "parameter_validation",
+    "summary": "Parameters accept `conflicts_with`, a sequence of other parameter names. If a parameter and any parameter it conflicts with both get their value from the command line or the environment, Click raises a UsageError before the callback runs. Values that come from defaults or the default_map never cause a conflict.",
+    "motivation": "\"--json and --yaml can't be used together\" is one of the most requested validations. Users currently hand-write callbacks that depend on processing order and print inconsistent error messages.",
+    "api_sketch": "@click.command()\n@click.option(\"--json\", \"as_json\", is_flag=True, conflicts_with=[\"as_yaml\"])\n@click.option(\"--yaml\", \"as_yaml\", is_flag=True)\ndef cli(as_json, as_yaml): ...\n\n$ cli --json --yaml\nError: Option '--json' cannot be used together with '--yaml'.\n\nParameter(..., conflicts_with: Sequence[str] | None = None)\nparam.conflicts_with -> tuple[str, ...]\n\n- Checked in Command.parse_args after all parameters are processed, iterating params in declaration order; the first conflicting pair found is reported.\n- A source counts as 'provided' when ctx.get_parameter_source(name) is COMMANDLINE or ENVIRONMENT.\n- Names in the message use the parameter's human-readable form: the first option declaration for options (e.g. '--json') and the metavar/upper name for arguments (e.g. 'SRC').\n- Unknown names in conflicts_with raise ValueError(f\"Unknown parameter name {name!r} in conflicts_with.\") at parse time.\n- to_info_dict includes \"conflicts_with\": list.",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "conflicts_with"
+    ],
+    "is_bug_fix": false,
+    "complexity": 3
+  },
+  "ok": true,
+  "error": "",
+  "seconds": 337.0,
+  "attempts": [
+    {
+      "step": "critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "The edge case 'An entry written as an option string (conflicts_with=[\"--yaml\"]) ... raises ValueError ... at parse time, even for cli with no arguments' is not true for every command. In the source, Command.parse_args raises NoArgsIsHelpError before any parsing when `not args and self.no_args_is_help`, and Group defaults no_args_is_help to `not invoke_without_command`, so a group with no arguments never reaches the unknown-name check. The instruction should say whether NoArgsIsHelpError takes precedence over the ValueError, or restrict the example to a command with no_args_is_help=False.",
+        "The normalisation of `conflicts_with` is underspecified for non-str entries and for non-list iterables. The text says 'Any other sequence becomes tuple(conflicts_with)', but it does not say what happens to a non-string entry (for example an int or None), whether it raises TypeError at construction or fails later at parse time, or what `{name!r}` shows in the ValueError for it. It also does not say what happens for a set, a generator or another non-Sequence iterable, although the annotation is cabc.Sequence[str].",
+        "Requirement 4 says the ValueError is raised 'before looking for any conflict' and on every parse that reaches the check, but it does not say whether a parameter name that is provided earlier in parse order (for example a different unknown entry on a parameter declared later) changes which unknown name is reported. The rule 'first entry in declaration order, then conflicts_with order' is stated, so this is fine, but the requirement that the check 'runs before the Got unexpected extra argument check' means an unknown-name ValueError would pre-empt the extra-argument UsageError. That precedence is implied but never stated explicitly, and a test could assume either order.",
+        "The example for a group's subcommand and the statement 'A subcommand's parameters cannot be referenced from the group' are consistent with the source, but the instruction never states whether the unknown-name check happens for a group whose subcommand is invoked with its own unknown names. This is implied by the scope rule, so it is a minor clarity point rather than a blocker."
+      ]
+    },
+    {
+      "step": "critique-2",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Feature-switch semantics are underspecified and conflict with the source. Requirement 5 defines 'provided' via ctx.get_parameter_source(param.name), which is keyed by name, not by parameter. So when several parameters share a name (e.g. two flags with name 'mode'), either one being given makes the name 'provided' for all of them. Requirement 6 then says the message uses the first sharer in declaration order, even if that sharer was never given on the command line. For example, `--a` (default flag, name 'x') declared before `--b` (name 'x'), with only `--b` given, would produce \"Option '--a' cannot be used together with ...\". Two implementers could reasonably check provided-ness per parameter (using the parser's per-option data) or per name (using get_parameter_source), and get different errors. The spec must state which one applies and which sharer's display name is used when the first sharer was not provided.",
+        "The auto_envvar_prefix case is not precise. Option.resolve_envvar_value only uses the prefix-derived variable when allow_from_autoenv is True (the default). The spec says 'one derived from auto_envvar_prefix' counts as ENVIRONMENT without mentioning this. A parameter with allow_from_autoenv=False would therefore not be provided from that variable, and the spec should say so explicitly.",
+        "The set/iterable rule is contradictory. Requirement 1 accepts any iterable with its iteration order kept, and the Edge cases accept a set. But a set with two or more entries has an order that is not guaranteed, so the same declaration could give different 'first pair' or unknown-name results across runs. The spec tells implementers to avoid this but does not reject it, so the behaviour for multi-entry sets is effectively unspecified and should either be rejected or fixed to a defined order.",
+        "Parameters with expose_value=False are not addressed. Their name can be an empty string (Parameter._parse_decls returns '' when there is no name and expose_value is False), and several such parameters would share that name. Requirements 4 to 6 do not say whether such a parameter can be the target of conflicts_with, whether '' is a valid known name, or whether its source is tracked for conflict detection."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py"
+      ]
+    },
+    {
+      "step": "validate-1",
+      "ok": true,
+      "problems": [],
+      "f2p": 16
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 1,
+      "solve_rate": 0.333,
+      "reward": 0.9583,
+      "solved": false,
+      "rewards": [
+        0.9375,
+        0.9375,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 126
+    },
+    {
+      "step": "probe-strong",
+      "model": "claude-opus-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 128
+    },
+    {
+      "step": "difficulty",
+      "label": "medium",
+      "inconclusive": false,
+      "weak_solve_rate": 0.333,
+      "strong_solve_rate": 1.0
+    },
+    {
+      "step": "polish",
+      "maintainability_before": 0.8,
+      "lint_new": 0,
+      "type_errors_new": 0,
+      "complex": [
+        "src/click/core.py:Command._check_conflicts (cc None -> 14)",
+        "src/click/core.py:Command.parse_args (cc 10 -> 11)"
+      ],
+      "ok": true,
+      "maintainability_after": 1.0,
+      "valid": true,
+      "lost_tests": [],
+      "problems": []
+    },
+    {
+      "step": "strengthen",
+      "coverage_before": 0.9506,
+      "uncovered": 4,
+      "ok": false,
+      "coverage_after": null,
+      "valid": false,
+      "f2p_before": 16,
+      "f2p_after": 17,
+      "lost_tests": [],
+      "problems": [
+        "2 feature test(s) fail even with the reference patch"
+      ]
+    },
+    {
+      "step": "fact-check-paths",
+      "ok": true,
+      "unknown_paths": []
+    },
+    {
+      "step": "fairness",
+      "fair": true,
+      "missing": []
+    },
+    {
+      "step": "map-tests",
+      "ok": true,
+      "unmapped_tests": [],
+      "behaviours_without_tests": []
+    }
+  ],
+  "fairness": {
+    "fair": true,
+    "unjustified_assertions": [],
+    "missing_from_instruction": []
+  },
+  "difficulty": "medium",
+  "fail_to_pass": [
+    "test_feature.py::test_conflict_on_command_line_is_usage_error",
+    "test_feature.py::test_conflicts_with_construction_errors",
+    "test_feature.py::test_conflicts_with_normalisation",
+    "test_feature.py::test_declaration_order_determines_reported_pair",
+    "test_feature.py::test_display_names_and_kind",
+    "test_feature.py::test_eager_and_processing_errors_take_precedence",
+    "test_feature.py::test_expose_value_false_parameters",
+    "test_feature.py::test_feature_switch_representatives",
+    "test_feature.py::test_group_and_subcommand_scope",
+    "test_feature.py::test_no_error_when_not_both_provided",
+    "test_feature.py::test_provided_only_from_commandline_or_environment",
+    "test_feature.py::test_resilient_parsing_skips_check",
+    "test_feature.py::test_secondary_multiple_count_and_hidden_options_count_as_provided",
+    "test_feature.py::test_to_info_dict_and_help_unchanged",
+    "test_feature.py::test_unknown_name_precedence",
+    "test_feature.py::test_unknown_name_raises_value_error"
+  ],
+  "files_changed": [
+    "src/click/core.py"
+  ]
+}

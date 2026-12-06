@@ -1,0 +1,16 @@
+[
+ "test_feature.py::test_cause_chaining_and_matching_code_with_exception",
+ "test_feature.py::test_direct_result_with_runner_none",
+ "test_feature.py::test_errors_raised_under_python_optimize",
+ "test_feature.py::test_expected_validation",
+ "test_feature.py::test_keyword_only_parameters",
+ "test_feature.py::test_match_behaviour",
+ "test_feature.py::test_multiple_expected_codes",
+ "test_feature.py::test_show_traceback",
+ "test_feature.py::test_single_code_message_exact",
+ "test_feature.py::test_stream_property_read_counts",
+ "test_feature.py::test_stream_selection",
+ "test_feature.py::test_strip_ansi",
+ "test_feature.py::test_success_returns_self_default_zero_and_chaining",
+ "test_feature.py::test_usage_error"
+]

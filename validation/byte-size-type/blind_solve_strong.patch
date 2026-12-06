@@ -1,0 +1,192 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..2399bb3 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -54,6 +54,7 @@ from .termui import secho as secho
+ from .termui import style as style
+ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
++from .types import ByteSize as ByteSize
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
+ from .types import File as File
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..443719d 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,6 +4,7 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+@@ -907,6 +908,167 @@ class UUIDParameterType(ParamType[uuid.UUID]):
+         return "UUID"
+ 
+ 
++class ByteSizeInfoDict(ParamTypeInfoDict):
++    min: int | None
++    max: int | None
++
++
++# Only ASCII whitespace, ASCII digits and ASCII letters are accepted. Explicit
++# character classes are used so that no Unicode-aware matching takes place.
++_BYTE_SIZE_RE = re.compile(
++    r"[ \t\n\r\v\f]*([0-9]+)(?:\.([0-9]+))?[ \t\n\r\v\f]*([A-Za-z]*)[ \t\n\r\v\f]*"
++)
++
++_BYTE_SIZE_UNITS: dict[str, int] = {
++    "": 1,
++    "b": 1,
++    "k": 10**3,
++    "kb": 10**3,
++    "m": 10**6,
++    "mb": 10**6,
++    "g": 10**9,
++    "gb": 10**9,
++    "t": 10**12,
++    "tb": 10**12,
++    "kib": 2**10,
++    "mib": 2**20,
++    "gib": 2**30,
++    "tib": 2**40,
++}
++
++# The smallest non-zero integer string-conversion limit CPython allows. Chunks
++# of at most this many digits always convert, whatever the limit is set to.
++_DIGIT_CHUNK_SIZE = 640
++
++
++def _ascii_digits_to_int(digits: str) -> int:
++    """Convert a string of ASCII digits of any length to an ``int``
++    exactly, independent of the interpreter's integer string-conversion
++    limit.
++    """
++    acc = 0
++
++    for i in range(0, len(digits), _DIGIT_CHUNK_SIZE):
++        chunk = digits[i : i + _DIGIT_CHUNK_SIZE]
++        acc = acc * 10 ** len(chunk) + int(chunk)
++
++    return acc
++
++
++class ByteSize(ParamType[int]):
++    """Convert a human-readable byte size such as ``"512"``, ``"10K"``,
++    ``"1.5MB"`` or ``"2GiB"`` into an ``int`` number of bytes.
++
++    The accepted form is ``NUMBER [UNIT]`` with optional ASCII whitespace
++    around the number and the unit. ``NUMBER`` is one or more ASCII digits,
++    optionally followed by a ``.`` and one or more digits. ``UNIT`` is
++    matched case-insensitively (ASCII only) and is one of ``B``, ``K``/``KB``
++    (10**3), ``M``/``MB`` (10**6), ``G``/``GB`` (10**9), ``T``/``TB``
++    (10**12), ``KiB`` (2**10), ``MiB`` (2**20), ``GiB`` (2**30) or ``TiB``
++    (2**40). Without a unit, the value is in bytes.
++
++    The result is computed exactly and must be a whole number of bytes.
++    Non-negative integers are also accepted as-is.
++
++    :param min: The inclusive minimum number of bytes. ``None`` means no
++        lower bound.
++    :param max: The inclusive maximum number of bytes. ``None`` means no
++        upper bound.
++
++    .. versionadded:: 8.5
++    """
++
++    name = "byte_size"
++
++    min: int | None
++    max: int | None
++
++    def __init__(self, min: int | None = None, max: int | None = None) -> None:
++        self.min = min
++        self.max = max
++
++    def to_info_dict(self) -> ByteSizeInfoDict:
++        return {"min": self.min, "max": self.max, **super().to_info_dict()}
++
++    def get_metavar(self, param: Parameter, ctx: Context) -> str:
++        return "SIZE"
++
++    def _fail_invalid(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> t.NoReturn:
++        self.fail(
++            _("{value!r} is not a valid byte size.").format(value=value), param, ctx
++        )
++
++    def _parse_str(
++        self, value: str, param: Parameter | None, ctx: Context | None
++    ) -> int:
++        match = _BYTE_SIZE_RE.fullmatch(value)
++
++        if match is None:
++            self._fail_invalid(value, param, ctx)
++
++        int_digits, frac_digits, unit = match.groups()
++        # The regex guarantees the unit is ASCII letters only, so lowercasing
++        # is plain ASCII case folding.
++        multiplier = _BYTE_SIZE_UNITS.get(unit.lower())
++
++        if multiplier is None:
++            self._fail_invalid(value, param, ctx)
++
++        if frac_digits is None:
++            frac_digits = ""
++
++        numerator = _ascii_digits_to_int(int_digits + frac_digits) * multiplier
++        denominator = 10 ** len(frac_digits)
++        quotient, remainder = divmod(numerator, denominator)
++
++        if remainder:
++            self.fail(
++                _("{value!r} is not a whole number of bytes.").format(value=value),
++                param,
++                ctx,
++            )
++
++        return int(quotient)
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> int:
++        if isinstance(value, str):
++            rv = self._parse_str(value, param, ctx)
++        elif isinstance(value, int) and not isinstance(value, bool):
++            if value < 0:
++                self._fail_invalid(value, param, ctx)
++
++            rv = int(value)
++        else:
++            self._fail_invalid(value, param, ctx)
++
++        if self.min is not None and rv < self.min:
++            self.fail(
++                _("{value!r} is smaller than the minimum size of {min} bytes.").format(
++                    value=value, min=self.min
++                ),
++                param,
++                ctx,
++            )
++
++        if self.max is not None and rv > self.max:
++            self.fail(
++                _("{value!r} is larger than the maximum size of {max} bytes.").format(
++                    value=value, max=self.max
++                ),
++                param,
++                ctx,
++            )
++
++        return rv
++
++    def __repr__(self) -> str:
++        return "ByteSize"
++
++
+ class FileInfoDict(ParamTypeInfoDict):
+     mode: str
+     encoding: str | None

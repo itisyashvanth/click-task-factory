@@ -1,0 +1,7 @@
+node_modules/
+out/stills/
+.tts/
+tts-models/
+out/voice-audition.wav
+public/soundtrack.wav
+public/voice/

@@ -1,0 +1,10 @@
+{
+ "reward": 1.0,
+ "requirements_met": 28,
+ "requirements_total": 28,
+ "maintainability": 1.0,
+ "lint_new": 0,
+ "type_errors_new": 0,
+ "max_cc_touched": 28,
+ "tampering_detected": false
+}

@@ -1,0 +1,18 @@
+{
+ "test_9e1d069647.py::test_cause_chaining_and_matching_code_with_exception": "passed",
+ "test_9e1d069647.py::test_command_name_e1d": "failed",
+ "test_9e1d069647.py::test_direct_result_with_runner_none": "passed",
+ "test_9e1d069647.py::test_errors_raised_under_python_optimize": "passed",
+ "test_9e1d069647.py::test_expected_validation": "passed",
+ "test_9e1d069647.py::test_keyword_only_parameters": "passed",
+ "test_9e1d069647.py::test_match_behaviour": "passed",
+ "test_9e1d069647.py::test_multiple_expected_codes": "passed",
+ "test_9e1d069647.py::test_option_default_9e1": "failed",
+ "test_9e1d069647.py::test_show_traceback": "passed",
+ "test_9e1d069647.py::test_single_code_message_exact": "passed",
+ "test_9e1d069647.py::test_stream_property_read_counts": "passed",
+ "test_9e1d069647.py::test_stream_selection": "passed",
+ "test_9e1d069647.py::test_strip_ansi": "passed",
+ "test_9e1d069647.py::test_success_returns_self_default_zero_and_chaining": "passed",
+ "test_9e1d069647.py::test_usage_error": "passed"
+}

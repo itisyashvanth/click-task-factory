@@ -1,0 +1,20 @@
+{
+ "test_5dc3f73eb0.py::test_actions_work_with_abbreviations": "passed",
+ "test_5dc3f73eb0.py::test_aliases_resolve_and_error_names": "passed",
+ "test_5dc3f73eb0.py::test_ambiguous_exception_attributes_one_entry_per_option": "passed",
+ "test_5dc3f73eb0.py::test_ambiguous_prefix_runner_output": "passed",
+ "test_5dc3f73eb0.py::test_boolean_flag_sides_are_distinct_options": "passed",
+ "test_5dc3f73eb0.py::test_builtin_and_hidden_options_are_candidates": "passed",
+ "test_5dc3f73eb0.py::test_command_name_dc3": "failed",
+ "test_5dc3f73eb0.py::test_context_setting_resolution_and_info_dict": "passed",
+ "test_5dc3f73eb0.py::test_docstring_and_changelog": "passed",
+ "test_5dc3f73eb0.py::test_exact_match_wins_over_prefix": "passed",
+ "test_5dc3f73eb0.py::test_ignore_unknown_passthrough_and_resilient_parsing": "passed",
+ "test_5dc3f73eb0.py::test_off_by_default_and_no_match_unchanged": "passed",
+ "test_5dc3f73eb0.py::test_only_two_char_prefix_long_options_abbreviate": "passed",
+ "test_5dc3f73eb0.py::test_option_default_5dc": "failed",
+ "test_5dc3f73eb0.py::test_option_parser_attribute": "passed",
+ "test_5dc3f73eb0.py::test_subcommands_inherit_and_override": "passed",
+ "test_5dc3f73eb0.py::test_token_normalize_func_applied_before_matching": "passed",
+ "test_5dc3f73eb0.py::test_unique_prefix_resolves_with_values": "passed"
+}

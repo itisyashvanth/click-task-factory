@@ -1,0 +1,18 @@
+# Exact Python packages of the task image (besides click itself, installed from the
+# pinned commit). Installed with --no-deps, so nothing is resolved at build time and
+# every build gets these versions. Regenerate only together with a new release version.
+colorama==0.4.6
+iniconfig==2.3.1
+librt==0.17.0
+mando==0.7.1
+mypy==1.20.0
+mypy_extensions==1.2.0
+packaging==26.4
+pathspec==1.1.1
+pluggy==1.7.0
+Pygments==2.21.0
+pytest==8.4.1
+radon==6.0.1
+ruff==0.15.9
+six==1.17.0
+typing_extensions==4.16.0

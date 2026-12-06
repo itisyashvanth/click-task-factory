@@ -1,0 +1,56 @@
+...............FF                                                        [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_cc9 ____________________________
+
+    def test_option_default_cc9():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-cc912365be'
+E       AssertionError: assert 'cli' == 'tf-cc912365be'
+E         
+E         - tf-cc912365be
+E         + cli
+
+test_cc912365be.py:285: AssertionError
+____________________________ test_command_name_c91 _____________________________
+
+    def test_command_name_c91():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-cc912365be'
+E       AssertionError: assert 'cli' == 'tf-cc912365be'
+E         
+E         - tf-cc912365be
+E         + cli
+
+test_cc912365be.py:296: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_cc912365be.py::test_success_returns_same_result_and_unchanged
+PASSED test_cc912365be.py::test_default_expected_zero_succeeds_including_sys_exit_zero
+PASSED test_cc912365be.py::test_default_raises_on_nonzero_with_exact_message
+PASSED test_cc912365be.py::test_no_output_placeholder
+PASSED test_cc912365be.py::test_trailing_newline_kept_in_message
+PASSED test_cc912365be.py::test_whitespace_only_output_not_treated_as_empty
+PASSED test_cc912365be.py::test_stderr_output_included
+PASSED test_cc912365be.py::test_usage_error_unknown_option
+PASSED test_cc912365be.py::test_unhandled_exception_is_chained
+PASSED test_cc912365be.py::test_matching_exit_code_wins_over_exception
+PASSED test_cc912365be.py::test_ctx_exit_and_sys_exit_int_not_chained
+PASSED test_cc912365be.py::test_sys_exit_string_message_not_chained
+PASSED test_cc912365be.py::test_works_on_directly_constructed_result
+PASSED test_cc912365be.py::test_chaining_output_after_invoke
+PASSED test_cc912365be.py::test_raises_under_python_optimize
+FAILED test_cc912365be.py::test_option_default_cc9 - AssertionError: assert '...
+FAILED test_cc912365be.py::test_command_name_c91 - AssertionError: assert 'cl...
+2 failed, 15 passed in 0.21s

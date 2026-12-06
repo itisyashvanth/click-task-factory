@@ -1,0 +1,147 @@
+[
+  {
+    "id": "command-aliases",
+    "title": "Alternative names (aliases) for subcommands",
+    "kind": "command_dispatch",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {
+        "aliases@HEAD": 2,
+        "aliases@origin/main": 2
+      },
+      "novel": false
+    },
+    "decision": "rejected: already exists upstream"
+  },
+  {
+    "id": "option-conflicts-with",
+    "title": "Declare mutually exclusive options with conflicts_with",
+    "kind": "parameter_validation",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 1
+  },
+  {
+    "id": "path-allowed-extensions",
+    "title": "Restrict click.Path to allowed file extensions",
+    "kind": "parameter_validation",
+    "module": "src/click/types.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "backup",
+    "rank": 9
+  },
+  {
+    "id": "choice-allow-prefix",
+    "title": "Unambiguous prefix matching for click.Choice",
+    "kind": "type_conversion",
+    "module": "src/click/types.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "backup",
+    "rank": 10
+  },
+  {
+    "id": "byte-size-type",
+    "title": "ByteSize parameter type for human-readable sizes",
+    "kind": "type_conversion",
+    "module": "src/click/types.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 2
+  },
+  {
+    "id": "option-help-groups",
+    "title": "Group options under custom headings in help output",
+    "kind": "help_output",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "backup",
+    "rank": 6
+  },
+  {
+    "id": "prompt-max-attempts",
+    "title": "Limit the number of invalid answers to prompt() and confirm()",
+    "kind": "interactive_io",
+    "module": "src/click/termui.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 4
+  },
+  {
+    "id": "result-assert-exit-code",
+    "title": "Result.assert_exit_code helper for CliRunner tests",
+    "kind": "testing_utilities",
+    "module": "src/click/testing.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 5
+  },
+  {
+    "id": "strict-default-map",
+    "title": "Reject unknown keys in default_map with strict_default_map",
+    "kind": "context_config",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "backup",
+    "rank": 7
+  },
+  {
+    "id": "option-abbreviation",
+    "title": "Allow unambiguous abbreviations of long options",
+    "kind": "command_dispatch",
+    "module": "src/click/parser.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 3
+  },
+  {
+    "id": "style-hyperlink",
+    "title": "Terminal hyperlinks via style(hyperlink=...)",
+    "kind": "other",
+    "module": "src/click/termui.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "backup",
+    "rank": 8
+  }
+]

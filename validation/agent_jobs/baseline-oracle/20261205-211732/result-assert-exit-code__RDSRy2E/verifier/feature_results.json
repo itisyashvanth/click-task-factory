@@ -1,0 +1,19 @@
+{
+ "test_6939acd67b.py::test_chaining_output_after_invoke": "passed",
+ "test_6939acd67b.py::test_command_name_939": "failed",
+ "test_6939acd67b.py::test_ctx_exit_and_sys_exit_int_not_chained": "passed",
+ "test_6939acd67b.py::test_default_expected_zero_succeeds_including_sys_exit_zero": "passed",
+ "test_6939acd67b.py::test_default_raises_on_nonzero_with_exact_message": "passed",
+ "test_6939acd67b.py::test_matching_exit_code_wins_over_exception": "passed",
+ "test_6939acd67b.py::test_no_output_placeholder": "passed",
+ "test_6939acd67b.py::test_option_default_693": "failed",
+ "test_6939acd67b.py::test_raises_under_python_optimize": "passed",
+ "test_6939acd67b.py::test_stderr_output_included": "passed",
+ "test_6939acd67b.py::test_success_returns_same_result_and_unchanged": "passed",
+ "test_6939acd67b.py::test_sys_exit_string_message_not_chained": "passed",
+ "test_6939acd67b.py::test_trailing_newline_kept_in_message": "passed",
+ "test_6939acd67b.py::test_unhandled_exception_is_chained": "passed",
+ "test_6939acd67b.py::test_usage_error_unknown_option": "passed",
+ "test_6939acd67b.py::test_whitespace_only_output_not_treated_as_empty": "passed",
+ "test_6939acd67b.py::test_works_on_directly_constructed_result": "passed"
+}

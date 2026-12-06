@@ -1,0 +1,122 @@
+{
+ "stage": "testgen",
+ "model": "claude-opus-5-5",
+ "backend": "claude-code",
+ "usage": {
+  "input_tokens": 5198,
+  "output_tokens": 6083,
+  "seconds": 46.9,
+  "served_by": "claude-opus-5-5",
+  "reported_cost_usd": 0.15780719999999998
+ },
+ "system": "You are a senior maintainer of the open-source Python library pallets/click.\nYou design and implement realistic, well-scoped FEATURES for click, the way a\ncontributor would in a real pull request. You follow click's existing code\nstyle, naming, type hints and docstring conventions. You never invent APIs that\ndo not exist at the given commit, and you never rely on network access.",
+ "user": "Write hidden acceptance tests for the feature below. You will NOT see the\nimplementation; write the tests purely from the instruction, as an independent\nQA engineer.\n\nRules for `test_code` (contents of a single file test_feature.py):\n- pytest, top-level `def test_...()` functions only (no classes), 8-16 tests.\n- Import click at the top (`import click`, `from click.testing import CliRunner`)\n  but access any NEW API only inside test functions, so that on the unmodified\n  library each test fails individually instead of the whole file failing to import.\n- Each test checks one behaviour; together they cover every listed behaviour\n  and edge case. Prefer exact assertions on outputs/messages the instruction\n  specifies. Do not assert on anything the instruction leaves unspecified.\n- Deterministic, offline, no sleeps, no filesystem outside tmp_path, no\n  environment leakage (use CliRunner(env=...) or monkeypatch).\n- Warnings are treated as errors.\n- Must PASS against a correct implementation and FAIL on the unmodified library.\n`tests`: map each test name to the behaviour ids it covers.\n\n=== INSTRUCTION ===\n# Add `Result.assert_exit_code()` to `click.testing.Result`\n\n## Background\n\nMost tests written against `click.testing.CliRunner` check the exit code with `assert result.exit_code == 0`. When that check fails, the failure only reports that two integers differ. The captured output and any exception raised by the command are lost. Users end up copying small helpers between projects that print `result.output` and re-raise `result.exception`.\n\nThis change adds a method to `click.testing.Result`. The method checks the exit code and, on a mismatch, raises an `AssertionError` that includes the captured output. If the command raised an exception, the `AssertionError` is chained to it. On success the method returns the result, so it can be chained directly after `CliRunner.invoke(...)`:\n\n```python\nresult = runner.invoke(cli, [\"--bad\"]).assert_exit_code(2)\n```\n\n## Public API\n\nAdd a new public method to the existing class `click.testing.Result` (defined in `src/click/testing.py`):\n\n```python\ndef assert_exit_code(self, expected: int = 0) -> Result\n```\n\n- `expected` is a normal positional-or-keyword parameter. Its default is `0`.\n- The method is reached through `Result` instances, which are importable as `from click.testing import Result`. Do not add any new top-level names to `click` or `click.testing`.\n- Write a docstring in the style of the other `Result` members. Document `expected`, the return value and the raised error, and add a `.. versionadded:: 8.5.0` note.\n\n## Requirements\n\n1. **Success returns self.** If `self.exit_code == expected`, `assert_exit_code(expected)` returns the same `Result` object (`result.assert_exit_code(...) is result`). It raises nothing and changes no attribute of the result.\n2. **Default expectation is 0.** Calling `result.assert_exit_code()` with no argument is the same as `result.assert_exit_code(0)`. It succeeds for a command that finished normally and raises for any non-zero exit code.\n3. **Mismatch raises `AssertionError`.** If `self.exit_code != expected`, the method raises an `AssertionError`. The error must be raised explicitly, not with an `assert` statement, so it still happens when Python runs with `-O`.\n4. **Exact message.** On a mismatch, `str(error)` must be exactly:\n\n   ```\n   Expected exit code {expected}, got {exit_code}.\n   Output:\n   {output}\n   ```\n\n   As a Python format string: `f\"Expected exit code {expected}, got {self.exit_code}.\\nOutput:\\n{output}\"`.\n   - `{expected}` and `{exit_code}` are the plain integer values, for example `Expected exit code 0, got 2.`.\n   - `{output}` is `self.output` exactly as returned by the existing `Result.output` property. It is the mixed stdout and stderr text, decoded with the runner's charset and with `\\r\\n` normalised to `\\n`. It is not stripped or otherwise changed, so a trailing newline in the output stays in the message.\n   - The message contains nothing else: no traceback text and no repr of the exception.\n5. **Empty output placeholder.** If `self.output` is the empty string `\"\"`, the `{output}` part is the literal text `(no output)`. The full message is then `\"Expected exit code {expected}, got {exit_code}.\\nOutput:\\n(no output)\"`.\n6. **Chaining to the command's exception.** On a mismatch, if `self.exception` is not `None` and is not an instance of `SystemExit`, the raised `AssertionError` has `__cause__` set to that same exception object (`error.__cause__ is result.exception`), as with `raise ... from result.exception`.\n7. **No chaining for `SystemExit` or no exception.** On a mismatch, if `self.exception` is `None` or is a `SystemExit` instance, the raised `AssertionError` has `__cause__` equal to `None`. A `SystemExit` exception appears, for example, when a command calls `ctx.exit(3)`, raises `click.UsageError`, or calls `sys.exit(5)`.\n8. **Matching exit code wins over exception presence.** The method looks only at the exit code. If the command raised an unhandled exception (so `exit_code == 1` and `exception` is set), `assert_exit_code(1)` succeeds and returns the result without raising.\n9. **Works on any `Result`.** The method uses only the existing attributes `exit_code` and `exception` and the existing `output` property. It must therefore work both on results returned by `CliRunner.invoke()` and on `Result` objects built directly through the existing constructor:\n   `Result(runner, stdout_bytes, stderr_bytes, output_bytes, return_value, exit_code, exception, exc_info=None)`.\n\n## Edge cases\n\n- Command succeeds with no output: `assert_exit_code()` returns the result. `assert_exit_code(1)` raises with the message `\"Expected exit code 1, got 0.\\nOutput:\\n(no output)\"`.\n- Command prints `\"hello\\n\"` and exits 0: `assert_exit_code(2)` raises with the message `\"Expected exit code 2, got 0.\\nOutput:\\nhello\\n\"`. The trailing newline is kept.\n- Output written to stderr (for example `click.echo(..., err=True)` or a usage error message) is included, because `Result.output` mixes stdout and stderr.\n- Usage errors, such as an unknown option, give exit code 2 and a `SystemExit` exception. `assert_exit_code(2)` succeeds. `assert_exit_code(0)` raises with the usage error text in the message and `__cause__` set to `None`.\n- A command that raises `ValueError(\"boom\")` under the default `catch_exceptions=True` gives exit code 1. `assert_exit_code()` raises an `AssertionError` whose `__cause__` is that `ValueError` instance, and the message contains only the header and the captured output.\n- `sys.exit(\"some message\")` with a non-integer code: `invoke()` already turns this into exit code 1 and writes the message to output. `assert_exit_code(0)` raises with that output in the message and `__cause__` set to `None`, because the exception is a `SystemExit`.\n- `sys.exit(0)` / `ctx.exit(0)`: `exception` is `None` and `exit_code` is 0, so `assert_exit_code()` succeeds.\n- Output that is only whitespace, such as `\"\\n\"`, is not empty and is inserted as-is. The `(no output)` placeholder is used only when `self.output == \"\"`.\n- Chaining works: `runner.invoke(cli).assert_exit_code().output` returns the output string.\n\n## Backward compatibility\n\n- This change is additive only. Do not change the constructor signature, attributes, `output`/`stdout`/`stderr` properties or `__repr__` of `Result`, or any behaviour of `CliRunner` (including `invoke()`, `isolation()` and `isolated_filesystem()`).\n- Do not change any existing output, error message, help text or repr anywhere in click.\n- Add no new dependencies.\n\n\n=== BEHAVIOURS ===\nB1: assert_exit_code(expected) returns the identical Result object (is result) when exit_code == expected and raises nothing.\nB2: expected defaults to 0: assert_exit_code() succeeds for a normally finishing command and raises AssertionError for a non-zero exit code.\nB3: On mismatch an AssertionError is raised explicitly, not with an assert statement.\nB4: On mismatch str(error) is exactly f\"Expected exit code {expected}, got {exit_code}.\\nOutput:\\n{result.output}\", with the output unchanged, including trailing newlines and stderr content.\nB5: When result.output == \"\", the output part of the message is the literal '(no output)'.\nB6: On mismatch, if result.exception is set and is not a SystemExit, error.__cause__ is result.exception.\nB7: On mismatch, if result.exception is None or is a SystemExit (usage error, ctx.exit(n), sys.exit(n)), error.__cause__ is None.\nB8: Only the exit code is checked: a command that raised an unhandled exception (exit_code 1) passes assert_exit_code(1).\nB9: The method works on Result objects built directly with the existing constructor, not only on those returned by CliRunner.invoke.\nB10: Usage error with an unknown option: assert_exit_code(2) succeeds, and assert_exit_code(0) raises with the usage error text in the message.\nB11: Chaining works: runner.invoke(cli).assert_exit_code().output returns the captured output.\nEdge cases:\n- Successful command with no output: assert_exit_code(1) message is 'Expected exit code 1, got 0.\\nOutput:\\n(no output)'.\n- Trailing newline in the output is kept in the message (e.g. 'hello\\n').\n- Whitespace-only output such as '\\n' is not treated as empty.\n- stderr output is included because Result.output mixes stdout and stderr.\n- Usage error (exit 2, SystemExit exception): no __cause__ chaining.\n- sys.exit('msg') with a non-int code becomes exit code 1 with the message in the output; SystemExit is not chained.\n- sys.exit(0)/ctx.exit(0): exception is None and exit_code is 0, so the default call succeeds.\n- Unhandled ValueError with catch_exceptions=True: AssertionError.__cause__ is that ValueError and the message contains no traceback.\n- A matching exit code succeeds even when an exception is set.\n",
+ "output": {
+  "test_code": "import os\nimport subprocess\nimport sys\n\nimport pytest\n\nimport click\nfrom click.testing import CliRunner\n\n\ndef _header(expected, got):\n    return f\"Expected exit code {expected}, got {got}.\\nOutput:\\n\"\n\n\ndef test_success_returns_same_result_and_unchanged():\n    @click.command()\n    def cli():\n        click.echo(\"hi\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli)\n    before = (result.exit_code, result.exception, result.output, result.return_value)\n    returned = result.assert_exit_code(0)\n    assert returned is result\n    returned_kw = result.assert_exit_code(expected=0)\n    assert returned_kw is result\n    after = (result.exit_code, result.exception, result.output, result.return_value)\n    assert before == after\n\n\ndef test_default_expected_zero_succeeds_including_sys_exit_zero():\n    @click.command()\n    def ok():\n        click.echo(\"fine\")\n\n    @click.command()\n    def exits_zero():\n        sys.exit(0)\n\n    @click.command()\n    @click.pass_context\n    def ctx_exits_zero(ctx):\n        ctx.exit(0)\n\n    runner = CliRunner()\n    for cmd in (ok, exits_zero, ctx_exits_zero):\n        result = runner.invoke(cmd)\n        assert result.exit_code == 0\n        assert result.assert_exit_code() is result\n\n\ndef test_default_raises_on_nonzero_with_exact_message():\n    @click.command()\n    @click.pass_context\n    def cli(ctx):\n        click.echo(\"partial\")\n        ctx.exit(2)\n\n    result = CliRunner().invoke(cli)\n    assert result.exit_code == 2\n    with pytest.raises(AssertionError) as excinfo:\n        result.assert_exit_code()\n    assert str(excinfo.value) == \"Expected exit code 0, got 2.\\nOutput:\\npartial\\n\"\n\n\ndef test_no_output_placeholder():\n    @click.command()\n    def cli():\n        pass\n\n    result = CliRunner().invoke(cli)\n    assert result.output == \"\"\n    assert result.assert_exit_code() is result\n    with pytest.raises(AssertionError) as excinfo:\n        result.assert_exit_code(1)\n    assert str(excinfo.value) == \"Expected exit code 1, got 0.\\nOutput:\\n(no output)\"\n    assert excinfo.value.__cause__ is None\n\n\ndef test_trailing_newline_kept_in_message():\n    @click.command()\n    def cli():\n        click.echo(\"hello\")\n\n    result = CliRunner().invoke(cli)\n    with pytest.raises(AssertionError) as excinfo:\n        result.assert_exit_code(2)\n    assert str(excinfo.value) == \"Expected exit code 2, got 0.\\nOutput:\\nhello\\n\"\n\n\ndef test_whitespace_only_output_not_treated_as_empty():\n    @click.command()\n    def cli():\n        click.echo(\"\")\n\n    result = CliRunner().invoke(cli)\n    assert result.output == \"\\n\"\n    with pytest.raises(AssertionError) as excinfo:\n        result.assert_exit_code(5)\n    assert str(excinfo.value) == \"Expected exit code 5, got 0.\\nOutput:\\n\\n\"\n    assert \"(no output)\" not in str(excinfo.value)\n\n\ndef test_stderr_output_included():\n    @click.command()\n    @click.pass_context\n    def cli(ctx):\n        click.echo(\"to-stdout\")\n        click.echo(\"to-stderr\", err=True)\n        ctx.exit(4)\n\n    result = CliRunner().invoke(cli)\n    assert result.exit_code == 4\n    with pytest.raises(AssertionError) as excinfo:\n        result.assert_exit_code()\n    msg = str(excinfo.value)\n    assert msg == _header(0, 4) + result.output\n    assert \"to-stderr\" in msg\n    assert \"to-stdout\" in msg\n\n\ndef test_usage_error_unknown_option():\n    @click.command()\n    def cli():\n        click.echo(\"never\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--bad\"])\n    assert result.exit_code == 2\n    assert result.assert_exit_code(2) is result\n\n    chained = runner.invoke(cli, [\"--bad\"]).assert_exit_code(2)\n    assert chained.exit_code == 2\n\n    with pytest.raises(AssertionError) as excinfo:\n        result.assert_exit_code(0)\n    msg = str(excinfo.value)\n    assert msg == _header(0, 2) + result.output\n    assert \"No such option\" in msg\n    assert excinfo.value.__cause__ is None\n\n\ndef test_unhandled_exception_is_chained():\n    @click.command()\n    def cli():\n        click.echo(\"before\")\n        raise ValueError(\"boom\")\n\n    result = CliRunner().invoke(cli)\n    assert result.exit_code == 1\n    assert isinstance(result.exception, ValueError)\n    with pytest.raises(AssertionError) as excinfo:\n        result.assert_exit_code()\n    err = excinfo.value\n    assert err.__cause__ is result.exception\n    assert str(err) == \"Expected exit code 0, got 1.\\nOutput:\\nbefore\\n\"\n    assert \"Traceback\" not in str(err)\n    assert \"boom\" not in str(err)\n\n\ndef test_matching_exit_code_wins_over_exception():\n    @click.command()\n    def cli():\n        raise RuntimeError(\"bad\")\n\n    result = CliRunner().invoke(cli)\n    assert result.exit_code == 1\n    assert result.exception is not None\n    assert result.assert_exit_code(1) is result\n\n\ndef test_ctx_exit_and_sys_exit_int_not_chained():\n    @click.command()\n    @click.pass_context\n    def ctx_cli(ctx):\n        ctx.exit(3)\n\n    @click.command()\n    def sys_cli():\n        sys.exit(5)\n\n    runner = CliRunner()\n    r1 = runner.invoke(ctx_cli)\n    assert r1.exit_code == 3\n    with pytest.raises(AssertionError) as excinfo:\n        r1.assert_exit_code()\n    assert excinfo.value.__cause__ is None\n    assert str(excinfo.value) == \"Expected exit code 0, got 3.\\nOutput:\\n(no output)\"\n\n    r2 = runner.invoke(sys_cli)\n    assert r2.exit_code == 5\n    assert isinstance(r2.exception, SystemExit)\n    with pytest.raises(AssertionError) as excinfo2:\n        r2.assert_exit_code(0)\n    assert excinfo2.value.__cause__ is None\n    assert str(excinfo2.value) == \"Expected exit code 0, got 5.\\nOutput:\\n(no output)\"\n    assert r2.assert_exit_code(5) is r2\n\n\ndef test_sys_exit_string_message_not_chained():\n    @click.command()\n    def cli():\n        sys.exit(\"some message\")\n\n    result = CliRunner().invoke(cli)\n    assert result.exit_code == 1\n    assert isinstance(result.exception, SystemExit)\n    with pytest.raises(AssertionError) as excinfo:\n        result.assert_exit_code(0)\n    msg = str(excinfo.value)\n    assert msg == _header(0, 1) + result.output\n    assert \"some message\" in msg\n    assert excinfo.value.__cause__ is None\n\n\ndef test_works_on_directly_constructed_result():\n    from click.testing import Result\n\n    runner = CliRunner()\n    r = Result(runner, b\"out\\n\", b\"\", b\"out\\n\", None, 3, None)\n    assert r.assert_exit_code(3) is r\n    with pytest.raises(AssertionError) as excinfo:\n        r.assert_exit_code(0)\n    assert str(excinfo.value) == \"Expected exit code 0, got 3.\\nOutput:\\nout\\n\"\n    assert excinfo.value.__cause__ is None\n\n    exc = RuntimeError(\"x\")\n    r2 = Result(runner, b\"\", b\"\", b\"\", None, 1, exc)\n    with pytest.raises(AssertionError) as excinfo2:\n        r2.assert_exit_code()\n    assert excinfo2.value.__cause__ is exc\n    assert str(excinfo2.value) == \"Expected exit code 0, got 1.\\nOutput:\\n(no output)\"\n\n    sysexc = SystemExit(7)\n    r3 = Result(runner, b\"\", b\"\", b\"\", None, 7, sysexc)\n    with pytest.raises(AssertionError) as excinfo3:\n        r3.assert_exit_code()\n    assert excinfo3.value.__cause__ is None\n\n\ndef test_chaining_output_after_invoke():\n    @click.command()\n    def cli():\n        click.echo(\"chained\")\n\n    output = CliRunner().invoke(cli).assert_exit_code().output\n    assert output == \"chained\\n\"\n\n\ndef test_raises_under_python_optimize(tmp_path):\n    script = tmp_path / \"check_optimize.py\"\n    script.write_text(\n        \"from click.testing import CliRunner, Result\\n\"\n        \"r = Result(CliRunner(), b'', b'', b'', None, 2, None)\\n\"\n        \"try:\\n\"\n        \"    r.assert_exit_code(0)\\n\"\n        \"except AssertionError as e:\\n\"\n        \"    print('RAISED:' + repr(str(e)))\\n\"\n        \"else:\\n\"\n        \"    print('NOT RAISED')\\n\"\n    )\n    click_parent = os.path.dirname(os.path.dirname(os.path.abspath(click.__file__)))\n    env = dict(os.environ)\n    paths = [click_parent] + [p for p in sys.path if p]\n    env[\"PYTHONPATH\"] = os.pathsep.join(paths)\n    proc = subprocess.run(\n        [sys.executable, \"-O\", str(script)],\n        capture_output=True,\n        text=True,\n        env=env,\n        cwd=str(tmp_path),\n    )\n    expected = \"RAISED:\" + repr(\"Expected exit code 0, got 2.\\nOutput:\\n(no output)\")\n    assert expected in proc.stdout, proc.stdout + proc.stderr\n",
+  "tests": [
+   {
+    "name": "test_success_returns_same_result_and_unchanged",
+    "behaviour_ids": [
+     "B1"
+    ]
+   },
+   {
+    "name": "test_default_expected_zero_succeeds_including_sys_exit_zero",
+    "behaviour_ids": [
+     "B2",
+     "B1"
+    ]
+   },
+   {
+    "name": "test_default_raises_on_nonzero_with_exact_message",
+    "behaviour_ids": [
+     "B2",
+     "B4",
+     "B3"
+    ]
+   },
+   {
+    "name": "test_no_output_placeholder",
+    "behaviour_ids": [
+     "B5",
+     "B7"
+    ]
+   },
+   {
+    "name": "test_trailing_newline_kept_in_message",
+    "behaviour_ids": [
+     "B4"
+    ]
+   },
+   {
+    "name": "test_whitespace_only_output_not_treated_as_empty",
+    "behaviour_ids": [
+     "B4",
+     "B5"
+    ]
+   },
+   {
+    "name": "test_stderr_output_included",
+    "behaviour_ids": [
+     "B4"
+    ]
+   },
+   {
+    "name": "test_usage_error_unknown_option",
+    "behaviour_ids": [
+     "B10",
+     "B7",
+     "B4"
+    ]
+   },
+   {
+    "name": "test_unhandled_exception_is_chained",
+    "behaviour_ids": [
+     "B6",
+     "B4"
+    ]
+   },
+   {
+    "name": "test_matching_exit_code_wins_over_exception",
+    "behaviour_ids": [
+     "B8"
+    ]
+   },
+   {
+    "name": "test_ctx_exit_and_sys_exit_int_not_chained",
+    "behaviour_ids": [
+     "B7",
+     "B5"
+    ]
+   },
+   {
+    "name": "test_sys_exit_string_message_not_chained",
+    "behaviour_ids": [
+     "B7",
+     "B4"
+    ]
+   },
+   {
+    "name": "test_works_on_directly_constructed_result",
+    "behaviour_ids": [
+     "B9",
+     "B6",
+     "B7"
+    ]
+   },
+   {
+    "name": "test_chaining_output_after_invoke",
+    "behaviour_ids": [
+     "B11",
+     "B1"
+    ]
+   },
+   {
+    "name": "test_raises_under_python_optimize",
+    "behaviour_ids": [
+     "B3"
+    ]
+   }
+  ]
+ }
+}

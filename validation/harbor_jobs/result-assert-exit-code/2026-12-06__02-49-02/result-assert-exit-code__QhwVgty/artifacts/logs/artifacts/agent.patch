@@ -1,0 +1,219 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..06a3bec 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -8,6 +8,7 @@ import pdb
+ import shlex
+ import sys
+ import tempfile
++import traceback
+ import typing as t
+ from types import TracebackType
+ 
+@@ -228,6 +229,83 @@ def make_input_stream(
+     return io.BytesIO(input)
+ 
+ 
++_STREAM_LABELS: dict[str, str] = {
++    "output": "Output",
++    "stdout": "Stdout",
++    "stderr": "Stderr",
++}
++
++
++def _invalid_exit_code(value: object) -> TypeError:
++    return TypeError(f"Exit codes must be integers, got {type(value).__name__}.")
++
++
++def _check_exit_code(value: object) -> int:
++    """Return ``value`` if it is an exit code (an int but not a bool),
++    otherwise raise :exc:`TypeError`.
++    """
++    if isinstance(value, bool) or not isinstance(value, int):
++        raise _invalid_exit_code(value)
++
++    return value
++
++
++def _collect_exit_codes(expected: object) -> list[int]:
++    """Validate and consume the ``expected`` argument of
++    :meth:`Result.assert_exit_code`, returning the list of allowed codes.
++    """
++    if isinstance(expected, int):
++        return [_check_exit_code(expected)]
++
++    if isinstance(expected, (str, bytes, bytearray)) or not isinstance(
++        expected, cabc.Iterable
++    ):
++        raise _invalid_exit_code(expected)
++
++    codes = [_check_exit_code(code) for code in expected]
++
++    if not codes:
++        raise ValueError("Expected at least one exit code.")
++
++    return codes
++
++
++def _validate_assert_options(
++    match: object, stream: object, strip_ansi: object, show_traceback: object
++) -> None:
++    """Validate the keyword-only options of :meth:`Result.assert_exit_code`."""
++    if match is not None and not isinstance(match, str):
++        raise TypeError(f"match must be a str, got {type(match).__name__}.")
++
++    if not isinstance(stream, str) or stream not in _STREAM_LABELS:
++        raise ValueError(
++            f"stream must be 'output', 'stdout' or 'stderr', got {stream!r}."
++        )
++
++    if not isinstance(strip_ansi, bool):
++        raise TypeError(
++            f"strip_ansi must be a bool, got {type(strip_ansi).__name__}."
++        )
++
++    if not isinstance(show_traceback, bool):
++        raise TypeError(
++            "show_traceback must be a bool, got"
++            f" {type(show_traceback).__name__}."
++        )
++
++
++def _exit_code_header(codes: list[int], exit_code: int) -> str:
++    """Build the first line of an exit code mismatch message."""
++    unique = sorted({int(code) for code in codes})
++    got = int(exit_code)
++
++    if len(unique) == 1:
++        return f"Expected exit code {unique[0]}, got {got}."
++
++    joined = ", ".join(str(code) for code in unique)
++    return f"Expected one of exit codes [{joined}], got {got}."
++
++
+ class Result:
+     """Holds the captured result of an invoked CLI script.
+ 
+@@ -313,6 +391,122 @@ class Result:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"
+ 
++    def assert_exit_code(
++        self,
++        expected: int | cabc.Iterable[int] = 0,
++        *,
++        match: str | None = None,
++        stream: t.Literal["output", "stdout", "stderr"] = "output",
++        strip_ansi: bool = False,
++        show_traceback: bool = False,
++    ) -> Result:
++        """Assert that the command exited with the expected exit code, and
++        optionally that the captured output contains a substring.
++
++        On failure, the raised :exc:`AssertionError` includes the captured
++        output. If the command raised an exception other than
++        :exc:`SystemExit`, the error is chained to it.
++
++        .. code-block:: python
++
++            result = runner.invoke(cli, ["--bad"]).assert_exit_code(
++                2, match="No such option"
++            )
++
++        :param expected: The expected exit code, or an iterable of allowed
++            exit codes. Defaults to ``0``.
++        :param match: If given, a substring that must appear in the
++            selected captured stream.
++        :param stream: Which captured stream to search with ``match`` and to
++            show in failure messages. One of ``"output"`` (stdout and stderr
++            mixed), ``"stdout"`` or ``"stderr"``.
++        :param strip_ansi: Strip ANSI style codes from the selected stream
++            with :func:`~click.unstyle` before matching and displaying it.
++        :param show_traceback: Append the formatted traceback of the
++            command's exception (other than :exc:`SystemExit`) to the failure
++            message.
++        :return: This result, to allow chaining.
++        :raises AssertionError: If the exit code does not match, or the
++            output does not contain ``match``.
++        :raises TypeError: If ``expected`` contains a value that is not an
++            integer, ``match`` is not a string, or ``strip_ansi`` or
++            ``show_traceback`` is not a bool.
++        :raises ValueError: If ``expected`` is an empty iterable, or
++            ``stream`` is not a valid stream name.
++
++        .. versionadded:: 8.6.0
++        """
++
++        codes = _collect_exit_codes(expected)
++        _validate_assert_options(match, stream, strip_ansi, show_traceback)
++        cause = self._failure_cause()
++
++        if not any(self.exit_code == code for code in codes):
++            header = _exit_code_header(codes, self.exit_code)
++            text = self._read_stream(stream, strip_ansi)
++            raise self._assertion_error(
++                header, stream, text, cause, show_traceback
++            ) from cause
++
++        if match is not None:
++            text = self._read_stream(stream, strip_ansi)
++
++            if match not in text:
++                raise self._assertion_error(
++                    f"Expected output to contain {match!r}.",
++                    stream,
++                    text,
++                    cause,
++                    show_traceback,
++                ) from cause
++
++        return self
++
++    def _failure_cause(self) -> BaseException | None:
++        """The exception an assertion failure is chained to, if any."""
++        exc = self.exception
++
++        if exc is None or isinstance(exc, SystemExit):
++            return None
++
++        return exc
++
++    def _read_stream(self, stream: str, strip_ansi: bool) -> str:
++        """Read the selected captured stream once, optionally unstyled."""
++        text: str = getattr(self, stream)
++
++        if strip_ansi:
++            text = termui.unstyle(text)
++
++        return text
++
++    def _format_exception(self, exc: BaseException) -> str:
++        """Format the traceback of the command's exception."""
++        if self.exc_info is not None:
++            lines = traceback.format_exception(*self.exc_info)
++        else:
++            lines = traceback.format_exception(type(exc), exc, exc.__traceback__)
++
++        return "".join(lines)
++
++    def _assertion_error(
++        self,
++        header: str,
++        stream: str,
++        text: str,
++        cause: BaseException | None,
++        show_traceback: bool,
++    ) -> AssertionError:
++        """Build the :exc:`AssertionError` raised by
++        :meth:`assert_exit_code`.
++        """
++        message = f"{header}\n{_STREAM_LABELS[stream]}:\n{text or '(no output)'}"
++
++        if show_traceback and cause is not None:
++            message = f"{message}\nException:\n{self._format_exception(cause)}"
++
++        return AssertionError(message)
++
+ 
+ class CliRunner:
+     """The CLI runner provides functionality to invoke a Click command line

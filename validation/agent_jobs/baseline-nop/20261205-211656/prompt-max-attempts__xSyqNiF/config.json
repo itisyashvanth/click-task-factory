@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "~/innodata-hackathon/tasks/click-8.5.1/prompt-max-attempts",
+        "source": "click-8.5.1"
+    },
+    "trial_name": "prompt-max-attempts__xSyqNiF",
+    "trials_dir": "~/innodata-hackathon/validation/agent_jobs/baseline-nop/20261205-211656",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "9d789abe-04bc-4ce9-af62-ed5151754d4a"
+}

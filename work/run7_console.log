@@ -1,0 +1,161 @@
+03:54:49 INFO    extend: existing ladder {'easy': 4, 'medium': 1, 'hard': 0}, targets {'easy': 3, 'medium': 4, 'hard': 5}, adding 7
+03:58:11 INFO      model claude-opus-5-5 (claude-code): 25139 in / 21150 out tokens, 202s
+03:58:11 INFO    ideas: 12 generated, 10 eligible, 7 selected
+03:58:11 INFO    === building deprecated-option-names (parameter_validation), goal hard
+03:59:59 INFO      model claude-opus-5-5 (claude-code): 11653 in / 11766 out tokens, 108s
+04:00:44 INFO      model claude-haiku-5-5 (claude-code): 13917 in / 9405 out tokens, 44s
+04:02:58 INFO      model claude-opus-5-5 (claude-code): 17006 in / 15752 out tokens, 134s
+04:03:59 INFO      model claude-haiku-5-5 (claude-code): 16739 in / 12678 out tokens, 61s
+04:06:15 INFO      model claude-opus-5-5 (claude-code): 20238 in / 17367 out tokens, 136s
+04:07:39 INFO      model claude-opus-5-5 (claude-code): 68014 in / 10640 out tokens, 85s
+04:13:12 INFO      model claude-opus-5-5 (claude-code): 49086 in / 42774 out tokens, 332s
+04:13:27 INFO    validation: ok=False f2p=7 p2p=2434 problems=['10 feature test(s) fail even with the reference patch']
+04:15:00 INFO      model claude-opus-5-5 (claude-code): 85576 in / 13130 out tokens, 93s
+04:15:11 INFO    validation: ok=False f2p=16 p2p=2434 problems=['1 feature test(s) fail even with the reference patch']
+04:17:38 INFO      model claude-opus-5-5 (claude-code): 85340 in / 21676 out tokens, 147s
+04:17:49 INFO    validation: ok=True f2p=17 p2p=2434 problems=[]
+04:21:24 INFO      model claude-haiku-5-5 (claude-code): 37678 in / 54054 out tokens, 215s
+04:30:16 WARNING   blind-solve-weak attempt 1 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+04:35:51 INFO      model claude-haiku-5-5 (claude-code): 56622 in / 83194 out tokens, 334s
+04:37:02 INFO      model claude-haiku-5-5 (claude-code): 18818 in / 16624 out tokens, 67s
+04:42:07 INFO      model claude-opus-5-5 (claude-code): 67614 in / 35879 out tokens, 301s
+04:47:23 INFO      model claude-opus-5-5 (claude-code): 69636 in / 36453 out tokens, 315s
+04:51:16 INFO      model claude-opus-5-5 (claude-code): 18785 in / 27468 out tokens, 230s
+05:03:44 INFO      model claude-opus-5-5 (claude-code): 56974 in / 58438 out tokens, 747s
+05:07:01 INFO      model claude-opus-5-5 (claude-code): 18786 in / 23267 out tokens, 194s
+05:10:29 INFO      model claude-opus-5-5 (claude-code): 19008 in / 25287 out tokens, 208s
+05:13:59 INFO      model claude-opus-5-5 (claude-code): 77140 in / 25912 out tokens, 206s
+05:15:25 INFO      model claude-haiku-5-5 (claude-code): 71301 in / 19351 out tokens, 86s
+05:18:21 INFO      model claude-opus-5-5 (claude-code): 76135 in / 23921 out tokens, 175s
+05:19:38 INFO      model claude-haiku-5-5 (claude-code): 73872 in / 17130 out tokens, 77s
+05:22:33 INFO      model claude-opus-5-5 (claude-code): 79635 in / 24567 out tokens, 175s
+05:24:09 INFO      model claude-opus-5-5 (claude-code): 75494 in / 12381 out tokens, 96s
+05:34:33 INFO      model claude-opus-5-5 (claude-code): 87484 in / 79204 out tokens, 624s
+05:34:45 INFO    validation: ok=False f2p=6 p2p=2434 problems=['10 feature test(s) fail even with the reference patch']
+05:35:14 INFO      model claude-opus-5-5 (claude-code): 98868 in / 2712 out tokens, 28s
+05:35:26 INFO    validation: ok=False f2p=15 p2p=2434 problems=['1 feature test(s) fail even with the reference patch']
+05:37:12 INFO      model claude-opus-5-5 (claude-code): 99077 in / 15686 out tokens, 106s
+05:37:23 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+05:38:21 INFO      model claude-haiku-5-5 (claude-code): 26221 in / 14406 out tokens, 58s
+05:39:15 INFO      model claude-haiku-5-5 (claude-code): 26235 in / 13423 out tokens, 50s
+05:40:17 INFO      model claude-haiku-5-5 (claude-code): 26230 in / 14836 out tokens, 58s
+05:43:36 INFO      model claude-opus-5-5 (claude-code): 26197 in / 24120 out tokens, 195s
+05:47:56 INFO      model claude-opus-5-5 (claude-code): 26350 in / 31686 out tokens, 260s
+05:51:04 INFO      model claude-opus-5-5 (claude-code): 26293 in / 22689 out tokens, 187s
+05:54:19 INFO      model claude-opus-5-5 (claude-code): 26212 in / 24054 out tokens, 195s
+05:58:08 INFO      model claude-opus-5-5 (claude-code): 26298 in / 27744 out tokens, 229s
+06:02:03 INFO      model claude-opus-5-5 (claude-code): 26204 in / 28280 out tokens, 230s
+06:06:06 INFO      model claude-opus-5-5 (claude-code): 26387 in / 29530 out tokens, 243s
+06:10:09 INFO      model claude-opus-5-5 (claude-code): 26298 in / 29635 out tokens, 244s
+06:15:02 WARNING   harden-target: usage limit reached; waiting 147 min for the reset (TF_WAIT_ON_LIMIT=0 to fail instead)
+08:50:54 INFO      model claude-opus-5-5 (claude-code): 177828 in / 63902 out tokens, 534s
+08:52:35 INFO      model claude-haiku-5-5 (claude-code): 77629 in / 22800 out tokens, 101s
+08:55:36 INFO      model claude-opus-5-5 (claude-code): 82624 in / 26567 out tokens, 181s
+08:57:11 INFO      model claude-haiku-5-5 (claude-code): 79822 in / 21698 out tokens, 95s
+09:00:24 INFO      model claude-opus-5-5 (claude-code): 85128 in / 28614 out tokens, 194s
+09:02:56 INFO      model claude-opus-5-5 (claude-code): 81507 in / 19580 out tokens, 152s
+09:11:20 INFO      model claude-opus-5-5 (claude-code): 56430 in / 62685 out tokens, 503s
+09:11:32 INFO    validation: ok=False f2p=15 p2p=2434 problems=['2 feature test(s) fail even with the reference patch']
+09:13:24 INFO      model claude-opus-5-5 (claude-code): 108796 in / 16607 out tokens, 112s
+09:13:36 INFO    validation: ok=True f2p=17 p2p=2434 problems=[]
+09:14:40 INFO      model claude-haiku-5-5 (claude-code): 32233 in / 15699 out tokens, 63s
+09:16:19 INFO      model claude-haiku-5-5 (claude-code): 32246 in / 23010 out tokens, 95s
+09:17:27 INFO      model claude-haiku-5-5 (claude-code): 32247 in / 16172 out tokens, 64s
+09:20:51 INFO      model claude-opus-5-5 (claude-code): 32207 in / 24843 out tokens, 200s
+09:25:17 INFO      model claude-opus-5-5 (claude-code): 32364 in / 31950 out tokens, 265s
+09:30:38 INFO      model claude-opus-5-5 (claude-code): 96661 in / 38314 out tokens, 320s
+09:35:58 INFO      model claude-opus-5-5 (claude-code): 95182 in / 38461 out tokens, 316s
+09:41:14 INFO      model claude-opus-5-5 (claude-code): 93796 in / 38108 out tokens, 316s
+09:44:55 INFO      model claude-opus-5-5 (claude-code): 32218 in / 26554 out tokens, 217s
+09:53:00 INFO      model claude-opus-5-5 (claude-code): 64918 in / 57787 out tokens, 484s
+09:56:48 INFO      model claude-opus-5-5 (claude-code): 32390 in / 27622 out tokens, 228s
+09:58:06 INFO      model claude-opus-5-5 (claude-code): 91535 in / 9834 out tokens, 77s
+09:58:18 INFO    validation: ok=True f2p=17 p2p=2434 problems=[]
+09:58:20 INFO      polish: maintainability 0.3 -> 1.0, kept
+10:01:17 INFO      model claude-opus-5-5 (claude-code): 29637 in / 27331 out tokens, 177s
+10:02:13 INFO      model claude-opus-5-5 (claude-code): 39068 in / 6071 out tokens, 55s
+10:02:44 INFO      model claude-haiku-5-5 (claude-code): 19385 in / 6650 out tokens, 31s
+10:02:44 INFO    extend: deprecated-option-names -> hard (goal hard); ladder now {'easy': 4, 'medium': 1, 'hard': 1}
+10:02:44 INFO    === building help-sections (help_output), goal hard
+10:04:07 INFO      model claude-opus-5-5 (claude-code): 53994 in / 9166 out tokens, 84s
+10:04:42 INFO      model claude-haiku-5-5 (claude-code): 56453 in / 7326 out tokens, 35s
+10:05:59 INFO      model claude-opus-5-5 (claude-code): 58694 in / 9495 out tokens, 77s
+10:06:33 INFO      model claude-haiku-5-5 (claude-code): 57981 in / 6558 out tokens, 33s
+10:07:57 INFO      model claude-opus-5-5 (claude-code): 60807 in / 11143 out tokens, 84s
+10:08:44 INFO      model claude-opus-5-5 (claude-code): 59369 in / 6116 out tokens, 48s
+10:11:09 INFO      model claude-opus-5-5 (claude-code): 10356 in / 17518 out tokens, 144s
+10:11:20 INFO    validation: ok=False f2p=13 p2p=2434 problems=['1 feature test(s) fail even with the reference patch', '2 feature test(s) already pass on the unmodified repo']
+10:12:32 INFO      model claude-opus-5-5 (claude-code): 71601 in / 9729 out tokens, 72s
+10:12:43 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+10:13:50 INFO      model claude-haiku-5-5 (claude-code): 67244 in / 18685 out tokens, 67s
+10:15:04 INFO      model claude-haiku-5-5 (claude-code): 67259 in / 19283 out tokens, 71s
+10:16:12 INFO      model claude-haiku-5-5 (claude-code): 67258 in / 17943 out tokens, 64s
+10:19:20 INFO      model claude-opus-5-5 (claude-code): 65789 in / 22490 out tokens, 185s
+10:20:10 INFO      model claude-haiku-5-5 (claude-code): 63820 in / 10782 out tokens, 50s
+10:21:40 INFO      model claude-opus-5-5 (claude-code): 63755 in / 11765 out tokens, 90s
+10:29:17 INFO      model claude-opus-5-5 (claude-code): 31004 in / 57582 out tokens, 457s
+10:29:28 INFO    validation: ok=False f2p=13 p2p=2434 problems=['2 feature test(s) fail even with the reference patch']
+10:30:46 INFO      model claude-opus-5-5 (claude-code): 83735 in / 11316 out tokens, 77s
+10:30:57 INFO    validation: ok=True f2p=15 p2p=2434 problems=[]
+10:36:45 INFO      model claude-haiku-5-5 (claude-code): 215088 in / 93829 out tokens, 349s
+10:42:08 INFO      model claude-haiku-5-5 (claude-code): 215124 in / 89247 out tokens, 319s
+10:46:01 INFO      model claude-haiku-5-5 (claude-code): 143348 in / 62390 out tokens, 229s
+10:53:59 INFO      model claude-opus-5-5 (claude-code): 147042 in / 58602 out tokens, 474s
+10:54:58 INFO      model claude-haiku-5-5 (claude-code): 67973 in / 13043 out tokens, 59s
+10:56:50 INFO      model claude-opus-5-5 (claude-code): 67909 in / 14612 out tokens, 112s
+11:02:56 INFO      model claude-opus-5-5 (claude-code): 65880 in / 46943 out tokens, 365s
+11:03:07 INFO    validation: ok=True f2p=17 p2p=2434 problems=[]
+11:03:09 WARNING   blind-solve-weak: usage limit reached; waiting 159 min for the reset (TF_WAIT_ON_LIMIT=0 to fail instead)
+13:50:04 WARNING   blind-solve-weak attempt 1 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+13:58:10 WARNING   blind-solve-weak attempt 2 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+14:02:02 INFO      model claude-haiku-5-5 (claude-code): 151658 in / 63078 out tokens, 232s
+14:10:06 WARNING   blind-solve-weak attempt 1 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+14:18:06 WARNING   blind-solve-weak attempt 2 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+14:26:15 WARNING   blind-solve-weak attempt 1 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+14:34:19 WARNING   blind-solve-weak attempt 2 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+14:36:34 INFO      model claude-opus-5-5 (claude-code): 75759 in / 17696 out tokens, 135s
+14:38:19 INFO      model claude-opus-5-5 (claude-code): 75776 in / 13550 out tokens, 102s
+14:40:24 INFO      model claude-opus-5-5 (claude-code): 75773 in / 15921 out tokens, 121s
+14:53:20 INFO      model claude-opus-5-5 (claude-code): 241464 in / 90298 out tokens, 772s
+14:54:07 INFO      model claude-haiku-5-5 (claude-code): 68027 in / 10210 out tokens, 47s
+14:56:46 INFO      model claude-opus-5-5 (claude-code): 73359 in / 23141 out tokens, 159s
+14:57:57 INFO      model claude-haiku-5-5 (claude-code): 69763 in / 15919 out tokens, 71s
+15:00:53 INFO      model claude-opus-5-5 (claude-code): 75204 in / 25566 out tokens, 176s
+15:03:38 INFO      model claude-opus-5-5 (claude-code): 71319 in / 21357 out tokens, 164s
+15:09:51 INFO      model claude-opus-5-5 (claude-code): 75946 in / 47525 out tokens, 373s
+15:10:05 INFO    validation: ok=False f2p=15 p2p=2434 problems=['1 feature test(s) fail even with the reference patch']
+15:11:53 INFO      model claude-opus-5-5 (claude-code): 99556 in / 15937 out tokens, 108s
+15:12:14 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+15:20:16 WARNING   blind-solve-weak attempt 1 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+15:24:11 INFO      model claude-haiku-5-5 (claude-code): 158468 in / 63570 out tokens, 234s
+15:32:13 WARNING   blind-solve-weak attempt 1 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+15:40:19 WARNING   blind-solve-weak attempt 2 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+15:48:17 WARNING   blind-solve-weak attempt 1 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+15:56:30 WARNING   blind-solve-weak attempt 2 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+15:57:10 INFO      model claude-opus-5-5 (claude-code): 83677 in / 4417 out tokens, 39s
+15:57:21 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+15:57:23 INFO      polish: maintainability 0.8 -> 1.0, kept
+15:59:57 INFO      model claude-opus-5-5 (claude-code): 26256 in / 23441 out tokens, 154s
+16:00:33 INFO      model claude-opus-5-5 (claude-code): 35038 in / 3444 out tokens, 35s
+16:01:42 INFO      model claude-haiku-5-5 (claude-code): 18305 in / 15018 out tokens, 69s
+16:01:42 INFO    extend: help-sections -> easy (goal hard); ladder now {'easy': 5, 'medium': 1, 'hard': 1}
+16:01:42 INFO    === building keyvalue-type-aggregation (type_conversion), goal hard
+16:03:28 INFO      model claude-opus-5-5 (claude-code): 22282 in / 11793 out tokens, 106s
+16:04:26 INFO      model claude-haiku-5-5 (claude-code): 24875 in / 12070 out tokens, 57s
+16:06:36 INFO      model claude-opus-5-5 (claude-code): 28050 in / 15727 out tokens, 130s
+16:07:29 INFO      model claude-haiku-5-5 (claude-code): 27449 in / 11753 out tokens, 53s
+16:09:30 INFO      model claude-opus-5-5 (claude-code): 31107 in / 15804 out tokens, 122s
+16:11:29 INFO      model claude-opus-5-5 (claude-code): 78201 in / 14177 out tokens, 118s
+16:13:23 INFO      model claude-opus-5-5 (claude-code): 13128 in / 14976 out tokens, 114s
+16:13:34 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+16:21:58 WARNING   blind-solve-weak attempt 1 failed: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.
+16:25:49 INFO      model claude-haiku-5-5 (claude-code): 156230 in / 60191 out tokens, 231s
+16:27:42 INFO      model claude-haiku-5-5 (claude-code): 78092 in / 28590 out tokens, 109s
+16:32:11 INFO      model claude-haiku-5-5 (claude-code): 261107 in / 69608 out tokens, 265s
+16:38:00 INFO      model claude-opus-5-5 (claude-code): 189982 in / 43884 out tokens, 345s
+16:39:23 INFO      model claude-haiku-5-5 (claude-code): 79343 in / 18120 out tokens, 82s
+16:43:20 INFO      model claude-opus-5-5 (claude-code): 83693 in / 29881 out tokens, 238s
+16:44:38 INFO      model claude-haiku-5-5 (claude-code): 83138 in / 17621 out tokens, 78s
+16:48:29 INFO      model claude-opus-5-5 (claude-code): 88220 in / 30973 out tokens, 231s
+16:49:49 INFO      model claude-opus-5-5 (claude-code): 87336 in / 10711 out tokens, 80s
+16:49:52 WARNING   testgen: usage limit reached; waiting 112 min for the reset (TF_WAIT_ON_LIMIT=0 to fail instead)

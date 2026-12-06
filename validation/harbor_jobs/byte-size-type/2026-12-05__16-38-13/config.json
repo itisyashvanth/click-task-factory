@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "~/innodata-hackathon/validation/harbor_jobs/byte-size-type",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "~/innodata-hackathon/tasks/click-8.5.1/byte-size-type"
+        }
+    ]
+}

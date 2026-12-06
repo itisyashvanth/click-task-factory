@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "~/innodata-hackathon/tasks/click-8.5.1/option-abbreviation"
+    },
+    "trial_name": "option-abbreviation__Ksm9ewq",
+    "trials_dir": "~/innodata-hackathon/validation/harbor_jobs/option-abbreviation/2026-12-05__20-58-58",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "e995824f-43de-4549-9775-164bc5604bf5"
+}

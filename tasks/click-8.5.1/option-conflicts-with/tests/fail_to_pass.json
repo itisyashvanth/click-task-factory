@@ -1,0 +1,18 @@
+[
+ "test_feature.py::test_conflict_on_command_line_is_usage_error",
+ "test_feature.py::test_conflicts_with_construction_errors",
+ "test_feature.py::test_conflicts_with_normalisation",
+ "test_feature.py::test_declaration_order_determines_reported_pair",
+ "test_feature.py::test_display_names_and_kind",
+ "test_feature.py::test_eager_and_processing_errors_take_precedence",
+ "test_feature.py::test_expose_value_false_parameters",
+ "test_feature.py::test_feature_switch_representatives",
+ "test_feature.py::test_group_and_subcommand_scope",
+ "test_feature.py::test_no_error_when_not_both_provided",
+ "test_feature.py::test_provided_only_from_commandline_or_environment",
+ "test_feature.py::test_resilient_parsing_skips_check",
+ "test_feature.py::test_secondary_multiple_count_and_hidden_options_count_as_provided",
+ "test_feature.py::test_to_info_dict_and_help_unchanged",
+ "test_feature.py::test_unknown_name_precedence",
+ "test_feature.py::test_unknown_name_raises_value_error"
+]

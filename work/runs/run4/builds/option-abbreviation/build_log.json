@@ -1,0 +1,107 @@
+{
+  "idea": {
+    "id": "option-abbreviation",
+    "title": "Allow unambiguous abbreviations of long options",
+    "kind": "command_dispatch",
+    "summary": "Adds an `allow_option_abbreviation` context setting. When it is enabled, a long option written as a unique prefix of a known long option, such as `--verb` for `--verbose`, is accepted. Exact matches always win, and an ambiguous prefix produces a NoSuchOption error that lists the candidates. Defaults to False so existing behaviour does not change.",
+    "motivation": "argparse users expect `allow_abbrev`. Interactive CLI users like typing `--dry` for `--dry-run`, and porting argparse tools to click currently loses this behaviour.",
+    "api_sketch": "Context(..., allow_option_abbreviation: bool | None = None)  # inherits, default False\n\n@click.command(context_settings={\"allow_option_abbreviation\": True})\n@click.option(\"--verbose\", is_flag=True)\n@click.option(\"--version-file\")\n\n--verb      -> --verbose\n--ver x     -> Error: Option '--ver' is ambiguous, could be: '--verbose', '--version-file'.\n--verbose=1 style '--verb=VALUE' also resolves on the part before '='.\n\n- Only applies to long options (prefix of length 2, e.g. '--').\n- Prefix matching happens after token_normalize_func.\n- Candidates are listed sorted.\n- Implemented in parser._OptionParser._match_long_opt, reading the setting from parser.ctx.",
+    "primary_module": "src/click/parser.py",
+    "new_public_names": [
+      "allow_option_abbreviation"
+    ],
+    "is_bug_fix": false,
+    "complexity": 3
+  },
+  "ok": true,
+  "error": "",
+  "seconds": 657.0,
+  "attempts": [
+    {
+      "step": "critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Requirement 4 says the ambiguity message lists 'the full matching option names in sorted order', but Requirement 5 and the aliases edge case treat several names of one option as a single option. The spec does not say whether the ambiguity candidate list includes every matching alias name or one representative name per option. Example: with --colour/--color on option A and --cold on option B, token --col could list ['--cold', '--color', '--colour'] or ['--cold', '--color']. Two implementers would produce different messages, so the rule must be stated."
+      ]
+    },
+    {
+      "step": "critique-2",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Requirement 4 does not say whether the ambiguity NoSuchOption is constructed with ctx=self.ctx. The existing raise sites in parser.py pass ctx (`NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)` in _match_long_opt, `NoSuchOption(opt, ctx=self.ctx)` in _match_short_opt). Whether ctx is passed changes the exception's `ctx` attribute and whether UsageError.show() prints the usage and 'Try ... for help' hint, so the full runner output can differ between implementations even though the 'Error: ...' line matches. The spec must state this.",
+        "Requirement 8 says messages use the resolved name 'once a prefix is resolved', but does not say what happens for an exact match of a non-representative alias. For example, with `@click.option('--colour', '--color')`, `--colour=x` on a flag: the current code reports the typed name '--colour'. The spec should state explicitly that exact matches keep the typed name and only prefix-resolved tokens switch to the representative.",
+        "The `versionadded` note for the new Context parameter has no version number, and the changelog entry has no specified location or format (for example which CHANGES.rst heading or bullet style). Engineers would write different text. This does not change runtime behaviour, but the instruction should name the version.",
+        "The example `--inc a --incl b` (requirement 12, multiple=True) does not state which options are registered. `--inc` only resolves if every name starting with `--inc` belongs to one parser option, so the example needs its declaration to be checkable."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py",
+        "src/click/parser.py"
+      ]
+    },
+    {
+      "step": "validate-1",
+      "ok": false,
+      "problems": [
+        "2 feature test(s) fail even with the reference patch"
+      ],
+      "f2p": 14
+    },
+    {
+      "step": "repair",
+      "fix": "tests",
+      "instruction_amended": true,
+      "diagnosis": "The implementation is correct. The two failing tests (and the instruction they follow) assume the unknown-option message is `No such option: --verb` with `Did you mean --verbose?`. At this commit, Click formats it as `No such option '--verb'. Did you mean '--verbose'?`. The patched run shows this text with abbreviation off, which is the untouched code path. Requirements 1 and 10 of the instruction say something false about the existing message text, so I corrected those two spots to quote the real format. I also changed every test check on the unknown-option message (`--verb`, `--xyz`, `--verb"
+    },
+    {
+      "step": "validate-2",
+      "ok": true,
+      "problems": [],
+      "f2p": 16
+    },
+    {
+      "step": "strengthen",
+      "coverage_before": 1.0,
+      "uncovered": 0,
+      "ok": true,
+      "note": "nothing uncovered"
+    },
+    {
+      "step": "fairness",
+      "fair": true,
+      "missing": []
+    }
+  ],
+  "fairness": {
+    "fair": true,
+    "unjustified_assertions": [],
+    "missing_from_instruction": []
+  },
+  "fail_to_pass": [
+    "test_feature.py::test_actions_work_with_abbreviations",
+    "test_feature.py::test_aliases_resolve_and_error_names",
+    "test_feature.py::test_ambiguous_exception_attributes_one_entry_per_option",
+    "test_feature.py::test_ambiguous_prefix_runner_output",
+    "test_feature.py::test_boolean_flag_sides_are_distinct_options",
+    "test_feature.py::test_builtin_and_hidden_options_are_candidates",
+    "test_feature.py::test_context_setting_resolution_and_info_dict",
+    "test_feature.py::test_docstring_and_changelog",
+    "test_feature.py::test_exact_match_wins_over_prefix",
+    "test_feature.py::test_ignore_unknown_passthrough_and_resilient_parsing",
+    "test_feature.py::test_off_by_default_and_no_match_unchanged",
+    "test_feature.py::test_only_two_char_prefix_long_options_abbreviate",
+    "test_feature.py::test_option_parser_attribute",
+    "test_feature.py::test_subcommands_inherit_and_override",
+    "test_feature.py::test_token_normalize_func_applied_before_matching",
+    "test_feature.py::test_unique_prefix_resolves_with_values"
+  ],
+  "files_changed": [
+    "src/click/core.py",
+    "src/click/parser.py"
+  ]
+}

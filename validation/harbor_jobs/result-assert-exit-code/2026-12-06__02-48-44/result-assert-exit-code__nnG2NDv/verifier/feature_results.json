@@ -1,0 +1,18 @@
+{
+ "test_6dbff06a36.py::test_cause_chaining_and_matching_code_with_exception": "failed",
+ "test_6dbff06a36.py::test_command_name_dbf": "failed",
+ "test_6dbff06a36.py::test_direct_result_with_runner_none": "failed",
+ "test_6dbff06a36.py::test_errors_raised_under_python_optimize": "failed",
+ "test_6dbff06a36.py::test_expected_validation": "failed",
+ "test_6dbff06a36.py::test_keyword_only_parameters": "failed",
+ "test_6dbff06a36.py::test_match_behaviour": "failed",
+ "test_6dbff06a36.py::test_multiple_expected_codes": "failed",
+ "test_6dbff06a36.py::test_option_default_6db": "failed",
+ "test_6dbff06a36.py::test_show_traceback": "failed",
+ "test_6dbff06a36.py::test_single_code_message_exact": "failed",
+ "test_6dbff06a36.py::test_stream_property_read_counts": "failed",
+ "test_6dbff06a36.py::test_stream_selection": "failed",
+ "test_6dbff06a36.py::test_strip_ansi": "failed",
+ "test_6dbff06a36.py::test_success_returns_self_default_zero_and_chaining": "failed",
+ "test_6dbff06a36.py::test_usage_error": "failed"
+}

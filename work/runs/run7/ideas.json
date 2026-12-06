@@ -1,0 +1,173 @@
+[
+  {
+    "id": "command-aliases",
+    "title": "Command aliases resolved by Group dispatch, help, completion and error suggestions",
+    "kind": "command_dispatch",
+    "summary": "Commands accept `aliases`, a sequence of other names that a parent Group also resolves to the command. The alias works in normal, chained and CommandCollection dispatch, is listed next to the command in help, appears in `NoSuchCommand` suggestions, and is included in `to_info_dict`. Inside the invoked command the context reports the canonical name.",
+    "motivation": "CLIs often want short forms such as `ls` for `list` or `rm` for `remove`. Today this needs a custom `Group.get_command` override, and that override usually breaks help, suggestions, chaining or completion.",
+    "api_sketch": "Command.__init__(..., aliases: cabc.Sequence[str] | None = None); attribute `Command.aliases: tuple[str, ...]` (default `()`).\n\n@cli.command(aliases=[\"ls\", \"l\"])\ndef list_(): ...\n\nRules:\n- Group.get_command(ctx, name) first tries an exact match on a primary name. Only if that fails does it look for a non-None command in `self.commands` whose `aliases` contains `name`. Primary names always win over aliases.\n- Group.add_command raises ValueError(f\"Alias {alias!r} of command {cmd_name!r} conflicts with an existing command or alias in group {self.name!r}.\") if an alias equals an existing primary name or alias of another command. It also raises if a newly added primary name equals an existing alias.\n- Group.resolve_command applies ctx.token_normalize_func to aliases the same way it does to names. It returns the canonical `cmd.name`, so `ctx.invoked_subcommand`, the child `ctx.info_name` and `command_path` all use the canonical name, including in chain mode.\n- CommandCollection resolves aliases defined on commands of its sources.\n- Help: in the Commands section the left column is `list (ls, l)`. Aliases of hidden commands are never shown.\n- NoSuchCommand possibilities (\"Did you mean\") consider aliases as well as names.\n- Shell completion offers only primary names for the command position. Completion after an alias resolves the aliased command, so its options complete.\n- Command.to_info_dict includes \"aliases\": list[str].",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "aliases"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  {
+    "id": "deprecated-option-names",
+    "title": "Deprecated alternative option names with usage-time warnings",
+    "kind": "parameter_validation",
+    "summary": "Options accept `deprecated_opts`, extra option strings that still work on the command line but print a deprecation warning when used. They are hidden from help, usage, completion and 'Did you mean' suggestions. This lets a CLI rename `--old-name` to `--new-name` without breaking existing scripts.",
+    "motivation": "Renaming options is a common migration. The existing `deprecated=` marks the whole option as deprecated, which is not the same thing. Supporting a renamed spelling requires the parser to record which option string was actually typed, and Click does not currently track that.",
+    "api_sketch": "Option.__init__(..., deprecated_opts: cabc.Sequence[str] | None = None); attribute `Option.deprecated_opts: list[str]`.\n\n@click.option(\"--new-name\", \"-n\", deprecated_opts=[\"--old-name\", \"-o\"])\n\nRules:\n- Entries must start with a prefix character. Entries must not contain '/'; otherwise TypeError(\"deprecated_opts entries cannot declare secondary names.\"). They must not repeat a name already in param_decls; otherwise TypeError(f\"{name!r} is already declared for this option.\"). They never take part in name inference.\n- The parser accepts them as aliases, including short-option grouping (`-vo value`) and `--old-name=value`.\n- Each distinct deprecated string used in an invocation prints exactly one line to stderr: `DeprecationWarning: The option '--old-name' is deprecated. Use '--new-name' instead.` This happens even if the string is used several times with multiple=True. The replacement shown is the first entry of `Option.opts`. The warning is printed before the command callback runs and is not printed during resilient parsing (shell completion).\n- Values given through deprecated names have ParameterSource.COMMANDLINE.\n- Excluded from: help records, `get_help_spec`, shell completion option lists, and NoSuchOption possibilities.\n- to_info_dict includes \"deprecated_opts\": list[str].",
+    "primary_module": "src/click/parser.py",
+    "new_public_names": [
+      "deprecated_opts"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  {
+    "id": "help-sections",
+    "title": "Named help sections for options and subcommands",
+    "kind": "help_output",
+    "summary": "Options and commands accept `help_section`, the heading they appear under on the help page. Unsectioned items stay in the default `Options` / `Commands` sections. Custom sections follow in the order they first appear. Hidden items, empty sections and column alignment are all handled for each section separately.",
+    "motivation": "Large CLIs such as docker or kubectl-style tools group dozens of options and commands under headings like 'Network' or 'Management Commands'. Today click users must override format_options and format_commands themselves or depend on a third-party library.",
+    "api_sketch": "Option.__init__(..., help_section: str | None = None)\nCommand.__init__(..., help_section: str | None = None)\n\n@click.option(\"--proxy\", help_section=\"Network\", help=\"Proxy URL.\")\n@cli.command(help_section=\"Admin\")\n\nRules:\n- Command.format_options writes the `Options` section first. It contains every visible option with no help_section, including the automatic help option. Then it writes one section per distinct help_section string, in order of first appearance in `get_params(ctx)`. A section is omitted if it has no visible records.\n- Group.format_commands does the same for subcommands: first `Commands` with the unsectioned commands (sorted as list_commands returns them), then custom sections in the order of first appearance in list_commands. Hidden commands are skipped, and a section whose commands are all hidden is omitted.\n- Each section is a separate `formatter.section(name)` + `write_dl` call, so column widths are computed per section. The short-help limit calculation is unchanged.\n- The `Positional arguments` section is unaffected. Arguments do not accept help_section (TypeError from the normal unexpected-kwarg path is fine).\n- Option.to_info_dict and Command.to_info_dict include \"help_section\".",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "help_section"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  {
+    "id": "prompt-for-missing",
+    "title": "Context setting to prompt for any missing required parameter",
+    "kind": "interactive_io",
+    "summary": "A new `prompt_for_missing` context setting makes Click prompt interactively for required options and arguments that received no value from any source, instead of raising MissingParameter. This covers arguments with nargs=-1 and multiple-value options. Child contexts inherit the setting, and it is disabled during resilient parsing.",
+    "motivation": "Interactive tools want 'ask if not given' behaviour for every required input without adding prompt= to each option. Arguments cannot prompt at all today.",
+    "api_sketch": "Context.__init__(..., prompt_for_missing: bool | None = None); attribute `Context.prompt_for_missing: bool`. It is inherited from the parent when None and defaults to False.\n\n@click.command(context_settings={\"prompt_for_missing\": True})\n@click.argument(\"src\")\n@click.option(\"--count\", type=int, required=True)\n@click.argument(\"tags\", nargs=-1, required=True)\n\nRules:\n- Applies only when the parameter is required, its value is missing after command line, envvar, default_map and default, `ctx.resilient_parsing` is False, and the option has no own `prompt` (options with prompt= keep their existing behaviour).\n- Prompt text is `param.name.replace(\"_\", \" \").capitalize()`, the same text that `prompt=True` produces. hide_input on options is honoured. Required boolean flags use click.confirm like prompted flags do.\n- Prompts happen in the normal parameter processing order, so eager parameters are prompted before non-eager ones and errors on earlier parameters stop later prompts.\n- For nargs != 1 or multiple=True, the entered string is split with `param.type.split_envvar_value` and then processed like an envvar value. An empty answer for such a parameter re-prompts.\n- Conversion failures re-prompt with click.prompt's usual `Error: ...` line. EOF while prompting raises Abort, giving `Aborted!` and exit code 1.\n- The resulting ParameterSource is ParameterSource.PROMPT.\n- no_args_is_help still takes precedence: no prompting happens when help is shown.",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "prompt_for_missing"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  {
+    "id": "config-file-option",
+    "title": "config_option decorator that loads a file into default_map",
+    "kind": "context_config",
+    "summary": "Adds `click.config_option`, an eager option that reads a configuration file (JSON by default, or any custom loader) and deep-merges it into `ctx.default_map`. Values then reach parameters and nested or chained subcommands with the usual precedence: command line, then envvar, then config, then default. An optional strict mode rejects unknown keys and reports a dotted path.",
+    "motivation": "Loading defaults from a config file is one of the most requested click recipes. Implementing it correctly requires knowing eager ordering, how default_map nests per subcommand, and how ParameterSource interacts with each source.",
+    "api_sketch": "def config_option(*param_decls: str, loader: t.Callable[[str], cabc.Mapping[str, t.Any]] | None = None, strict: bool = False, **kwargs) -> t.Callable[[FC], FC]\n\nDefaults: param_decls (\"--config\",), type=click.Path(exists=True, dir_okay=False), is_eager=True, expose_value=False, help=\"Read option defaults from a configuration file.\". The default loader opens the path as UTF-8 and calls json.load.\n\n@click.group(chain=True)\n@click.config_option(envvar=\"APP_CONFIG\")\n@click.option(\"--level\", default=1)\ndef cli(level): ...\n\nRules:\n- The callback runs only when a value was given (command line or envvar). It deep-merges the loaded mapping into the existing ctx.default_map: nested dicts merge recursively, and file values win over an existing default_map passed via main()/context_settings. The result is assigned to ctx.default_map.\n- Parameters processed after the config option (all non-eager ones) see the new values with ParameterSource.DEFAULT_MAP. Subcommand contexts, including each command in a chain, get `default_map[subcommand_name]` through the existing Context inheritance.\n- Loader exceptions (OSError, ValueError) become BadParameter: `Could not load configuration file {filename!r}.`\n- A non-mapping top level gives BadParameter: `Configuration file {filename!r} must contain a mapping.`\n- strict=True: every key must be the name of a parameter of the command, or, on a Group, the name of a subcommand with a mapping value (checked recursively). Otherwise BadParameter: `Unknown configuration key {dotted_path!r}.`, e.g. 'sub.colour'. Exit code 2, formatted as `Invalid value for '--config': ...`.\n- Exported from click/__init__.py.",
+    "primary_module": "src/click/decorators.py",
+    "new_public_names": [
+      "config_option"
+    ],
+    "is_bug_fix": false,
+    "complexity": 5
+  },
+  {
+    "id": "variadic-options",
+    "title": "Variadic options that consume values until the next option",
+    "kind": "other",
+    "summary": "Options accept `variadic=True`. Such an option takes one or more values from the following tokens until it reaches a token that looks like an option, `--`, or the end of the arguments. The option produces a tuple, or a tuple of tuples with multiple=True. It works with envvars, defaults, help metavars, required checks and shell completion.",
+    "motivation": "Patterns like `--files a b c --verbose` are common in argparse (nargs='+') but impossible in click, because options must have a fixed nargs. It is the most-requested parser feature.",
+    "api_sketch": "Option.__init__(..., variadic: bool = False). Internally sets nargs=-1. `nargs=-1` without variadic still raises the existing TypeError.\n\n@click.option(\"--files\", variadic=True, type=click.Path())\n@click.option(\"--pair\", variadic=True, multiple=True, type=int)\n\nRules:\n- TypeError(\"'variadic' cannot be used with flags, count, prompt or an explicit nargs.\") if combined with is_flag, count, prompt, or nargs other than None/-1.\n- Parsing: after `--files`, consume tokens while the token is not `--` and does not (start with a prefix char and have length > 1). A lone `-` is a value. Values are consumed greedily, including tokens that match subcommand names. `--files=a` supplies exactly ('a',) and consumes nothing further. Grouped short options apply the same rule to the remaining tokens.\n- Zero values gives BadOptionUsage: `Option '--files' requires at least one argument.` (exit 2).\n- Result: tuple of converted values. With multiple=True, a tuple of tuples, one per occurrence. When not provided the value is the default, or () if there is none (with multiple=True also ()). Defaults are converted like nargs=-1 arguments.\n- Envvar values are split with type.split_envvar_value, giving one occurrence.\n- required=True with no value gives the standard MissingParameter.\n- Help metavar is `TEXT...` (via make_metavar). Option.to_info_dict reports nargs -1 and \"variadic\": true.\n- Shell completion: while completing a token after `--files v1 ...` (not starting with a prefix char), the option's type completions are offered. A token starting with '-' completes option names.",
+    "primary_module": "src/click/parser.py",
+    "new_public_names": [
+      "variadic"
+    ],
+    "is_bug_fix": false,
+    "complexity": 5
+  },
+  {
+    "id": "keyvalue-type-aggregation",
+    "title": "KeyValue parameter type aggregated into a dict",
+    "kind": "type_conversion",
+    "summary": "Adds `click.KeyValue`, which parses `KEY=VALUE` strings and converts the value with an inner type. It also adds a general `ParamType.aggregate` hook that Click calls on the converted values of multiple=True options and nargs=-1 arguments. KeyValue uses the hook so that `-e A=1 -e B=2` arrives as `{'A': 1, 'B': 2}`, with duplicate-key policy, dict defaults, envvar splitting and completion.",
+    "motivation": "Repeated `--env KEY=VALUE` / `--label k=v` options are everywhere (docker, kubectl, helm). Users currently hand-roll callbacks that do not apply to defaults, envvars or completion consistently.",
+    "api_sketch": "class KeyValue(ParamType[tuple[str, t.Any]]):\n    def __init__(self, value_type: t.Any = None, separator: str = \"=\", allow_duplicates: bool = True) -> None\n\nParamType.aggregate(self, values: tuple[t.Any, ...], param: Parameter | None, ctx: Context | None) -> t.Any  # default: return values unchanged\n\n@click.option(\"-e\", \"--env\", type=click.KeyValue(int), multiple=True)\n\nRules:\n- convert splits on the first separator and returns (key, value_type.convert(value)). A value that is already a 2-tuple is accepted.\n- Errors (via self.fail):\n  - no separator: `{value!r} is not a valid KEY{sep}VALUE pair.`\n  - empty key: `{value!r} has an empty key.`\n  - inner conversion failure: `Invalid value for key {key!r}: {inner message}`\n- name = \"key_value\". get_metavar returns `KEY=` + the inner type's metavar or `name.upper()`, e.g. `KEY=INTEGER`, `KEY=TEXT`.\n- Parameter.type_cast_value calls `self.type.aggregate(converted, self, ctx)` when multiple=True or nargs == -1, including for defaults and envvar values. A missing value aggregates to {}.\n- KeyValue.aggregate builds a dict in order and the last value wins. With allow_duplicates=False a repeated key fails with `Duplicate key {key!r}.`\n- A dict default such as default={\"A\": \"1\"} is accepted: each item is converted, then aggregated.\n- shell_complete: if the incomplete text contains the separator, delegate the part after it to value_type.shell_complete and prefix results with `key=`. Otherwise return [].\n- to_info_dict adds \"value_type\", \"separator\" and \"allow_duplicates\". Exported as click.KeyValue.",
+    "primary_module": "src/click/types.py",
+    "new_public_names": [
+      "KeyValue",
+      "aggregate",
+      "allow_duplicates"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  {
+    "id": "group-default-command",
+    "title": "Default subcommand for groups",
+    "kind": "command_dispatch",
+    "summary": "Groups accept `default_command`, the name of a subcommand that runs when the first remaining token is not a known command. This also applies when no tokens remain and when the token is an option the group does not know. That last case lets `cli --flag-of-run` reach `run`. Help marks the default command, and completion at the command position also offers the default command's options.",
+    "motivation": "Tools such as `pip`-like wrappers or `serve`-by-default apps want `cli file.txt` to mean `cli run file.txt` while keeping explicit subcommands. Today this requires overriding resolve_command and parse_args, which fragile code often gets wrong for group options and help.",
+    "api_sketch": "Group.__init__(..., default_command: str | None = None); attribute `Group.default_command`.\n\n@click.group(default_command=\"run\")\n@click.option(\"--debug\", is_flag=True)\ndef cli(debug): ...\n\nRules:\n- With chain=True this raises TypeError(\"'default_command' is not supported for chained groups.\").\n- When default_command is set and no_args_is_help was not passed explicitly, no_args_is_help defaults to False.\n- While the group parses its own args, unknown options are not an error. The group's options are still consumed. Parsing stops at the first unknown option or positional token, and that token and everything after it become the subcommand args.\n- resolve_command: if the args are empty, or args[0] (after token_normalize_func) is not a command name, the default command is chosen and receives ALL remaining args, nothing removed. If the default command is not registered: RuntimeError(f\"Default command {name!r} is not registered on group {self.name!r}.\").\n- ctx.invoked_subcommand and the child ctx.info_name are the default command's name.\n- `cli --help` still shows the group's help. In the Commands listing, the default command's help text is followed by ` (default)` before truncation, e.g. `run  Run it. (default)`.\n- Shell completion at the command position: if the incomplete text starts with '-', offer the group's options plus the default command's options. Otherwise offer command names. After a token that routed to the default command, completion continues in the default command's context.\n- Group.to_info_dict includes \"default_command\".",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "default_command"
+    ],
+    "is_bug_fix": false,
+    "complexity": 5
+  },
+  {
+    "id": "argument-files",
+    "title": "@file argument expansion context setting",
+    "kind": "context_config",
+    "summary": "Adds an `args_file_prefix` context setting. When set to a prefix such as '@', any token starting with the prefix is replaced by the arguments read from that file before the command parses it, similar to argparse's fromfile_prefix_chars. Files may nest, cycles are detected, `--` stops expansion, a doubled prefix escapes, and subcommands inherit the setting.",
+    "motivation": "Long argument lists (CI scripts, Windows command-line length limits) are often passed through response files. Click has no equivalent, and doing it in main() alone misses programmatic invocations and the per-command settings.",
+    "api_sketch": "Context.__init__(..., args_file_prefix: str | None = None); attribute `Context.args_file_prefix`. Inherited from the parent when None.\n\n@click.group(context_settings={\"args_file_prefix\": \"@\"})\n\nRules:\n- Expansion is done in Command.parse_args (Group.parse_args included) on the args this command receives, before the parser runs. Expanded tokens therefore reach subcommands as literal tokens and are not expanded twice.\n- A token `@path` (prefix followed by at least one character) is replaced by the file's arguments. The file is read as UTF-8. Lines that are empty or whose first non-space character is '#' are skipped. Every other line is split with shlex.split.\n- Expansion is recursive. A file that is already being expanded gives UsageError: `Recursive argument file {path!r}.`\n- A file that cannot be read gives UsageError: `Could not read argument file {path!r}.` Both exit with code 2 through the normal usage-error output.\n- A lone prefix (`@`) is literal. A doubled prefix (`@@x`) becomes the literal `@x` and is not expanded.\n- Tokens after a literal `--` in the command's args are not expanded, and the `--` itself is kept.\n- Expansion is skipped when ctx.resilient_parsing is True, so shell completion sees raw tokens.\n- Context.to_info_dict is unchanged.",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "args_file_prefix"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  {
+    "id": "clirunner-complete",
+    "title": "CliRunner.complete to test shell completion end to end",
+    "kind": "testing_utilities",
+    "summary": "Adds `CliRunner.complete()`. It runs a command in completion mode for bash, zsh or fish by setting up the completion environment variables the way the shell script would. It captures the output and parses it back into CompletionItem objects, so users can test completions through the real public entry point without private helpers.",
+    "motivation": "Testing shell completion currently means copying click's private test helpers or hand-writing COMP_WORDS/COMP_CWORD env vars and parsing shell-specific output formats.",
+    "api_sketch": "class CompletionResult:\n    items: list[CompletionItem]   # parsed\n    values: list[str]             # [item.value for item in items]\n    output: str                   # raw stdout\n    exit_code: int\n    exception: BaseException | None\n\nCliRunner.complete(self, cli: Command, args: str | cabc.Sequence[str] | None = None, incomplete: str = \"\", shell: str = \"bash\", prog_name: str | None = None, env: cabc.Mapping[str, str | None] | None = None) -> CompletionResult\n\nRules:\n- shell must be 'bash', 'zsh' or 'fish', otherwise ValueError(f\"Unsupported shell {shell!r}.\").\n- prog_name defaults to get_default_prog_name(cli). complete_var is `_{PROG}_COMPLETE` built like Command.main does: uppercase, '-' and '.' replaced by '_'.\n- A string `args` is split with shell_completion.split_arg_string.\n- Env set per shell, all with `{complete_var}={shell}_complete`:\n  - bash: COMP_WORDS = shlex-joined `[prog_name, *args, incomplete]`, COMP_CWORD = len(args)+1\n  - zsh: same COMP_WORDS/COMP_CWORD\n  - fish: COMP_WORDS = joined `[prog_name, *args]`, COMP_CWORD = incomplete\n  These are merged with `env`. Invocation uses invoke(..., prog_name=prog_name).\n- Parsing:\n  - bash lines `type,value`\n  - zsh triples of lines `type`, `value`, `help`, where help '_' means None\n  - fish lines `type,value` optionally followed by `\\thelp`\n  Each becomes CompletionItem(value, type=type, help=help).\n- Exceptions in the CLI are captured like invoke (catch_exceptions honoured).\n- CompletionResult is exported from click.testing.",
+    "primary_module": "src/click/testing.py",
+    "new_public_names": [
+      "complete",
+      "CompletionResult"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  {
+    "id": "help-all-option",
+    "title": "--help-all option that prints the help of every subcommand recursively",
+    "kind": "help_output",
+    "summary": "Adds `click.help_all_option()`, an eager option for groups. It prints the group's help followed by the full help page of every visible subcommand, recursing depth-first into nested groups. Each subcommand page is rendered in its own child context, so per-command context_settings, command_path, deprecation labels and lazily loaded commands all come out correctly.",
+    "motivation": "Users want a single page or man-style dump of an entire CLI for docs or grep. Building it by hand needs correct child Context creation, which naive implementations get wrong for context_settings and usage paths.",
+    "api_sketch": "def help_all_option(*param_decls: str, **kwargs) -> t.Callable[[FC], FC]\nDefaults: (\"--help-all\",), is_flag=True, expose_value=False, is_eager=True, help=\"Show help for this command and all subcommands and exit.\"\n\n@click.group()\n@click.help_all_option()\ndef cli(): ...\n\nRules:\n- The callback does nothing when the value is false or ctx.resilient_parsing is set. Otherwise it echoes the pages joined by `\\n\\n` (each page is `get_help()` text without a trailing newline) and calls ctx.exit(0).\n- Order: the current command's page first. Then, for a Group, iterate `list_commands(ctx)`, resolve each name with `get_command(ctx, name)`, skip None and hidden commands, and recurse depth-first.\n- Each subcommand page is produced from `Context(sub, info_name=name, parent=parent_ctx, **sub.context_settings)` without parsing args. Required params or prompts of subcommands therefore never fire. Inherited settings (max_content_width, terminal_width, help_option_names, show_default) and the subcommand's own context_settings both apply.\n- The usage line of each page shows the full command path, e.g. `Usage: cli db migrate [OPTIONS]`. Chained groups show `cli sub` for each subcommand.\n- When used on a plain Command (not a Group), only that command's page is printed.\n- Exported from click/__init__.py.",
+    "primary_module": "src/click/decorators.py",
+    "new_public_names": [
+      "help_all_option"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  {
+    "id": "parameter-depends-on",
+    "title": "Declare processing dependencies between parameters",
+    "kind": "other",
+    "summary": "Parameters accept `depends_on`, a sequence of other parameter names that must be fully processed first. Click reorders processing with a stable topological sort applied after the usual eager/invocation ordering. Callbacks, callable defaults (through get_current_context().params) and prompts can then rely on the dependencies' values. Cycles and unknown names give clear errors.",
+    "motivation": "Defaults and validation that depend on another option, such as `--port` defaulting by `--protocol` or a callback validating against `--mode`, currently only work if the user happens to type options in the right order. That is a frequent source of confusing bugs.",
+    "api_sketch": "Parameter.__init__(..., depends_on: cabc.Sequence[str] | None = None); attribute `Parameter.depends_on: tuple[str, ...]`.\n\n@click.option(\"--protocol\", default=\"http\")\n@click.option(\"--port\", depends_on=[\"protocol\"],\n              default=lambda: 443 if click.get_current_context().params[\"protocol\"] == \"https\" else 80)\n\nRules:\n- Command.parse_args computes the order L = iter_params_for_processing(...) as today. Then it emits parameters by repeatedly taking the FIRST parameter in L, not yet emitted, whose depends_on names are all emitted. This is deterministic and keeps the existing order when no dependencies exist.\n- An unknown name raises RuntimeError(f\"Parameter {param.name!r} depends on unknown parameter {dep!r}.\") at parse time.\n- A cycle raises RuntimeError(\"Circular parameter dependency: a -> b -> a.\"). The cycle is reported starting from the first blocked parameter in L, following its first unresolved dependency until a name repeats.\n- An eager parameter may depend on a non-eager one. It is then processed after it, so eager ordering is relaxed only where needed.\n- Dependency errors (conversion or missing) are raised before the dependent parameter is processed, and dependent prompts happen after the dependency's prompts.\n- Applies the same way during resilient parsing (shell completion), so ctx.params passed to shell_complete callbacks contains the dependencies.\n- Parameter.to_info_dict includes \"depends_on\": list[str].",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "depends_on"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  }
+]

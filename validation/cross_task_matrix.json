@@ -1,0 +1,49 @@
+{
+  "tasks": [
+    "byte-size-type",
+    "option-abbreviation",
+    "option-conflicts-with",
+    "prompt-max-attempts",
+    "result-assert-exit-code"
+  ],
+  "cells": {
+    "byte-size-type": {
+      "byte-size-type": 1.0,
+      "option-abbreviation": 0.0,
+      "option-conflicts-with": 0.0,
+      "prompt-max-attempts": 0.0,
+      "result-assert-exit-code": 0.0
+    },
+    "option-abbreviation": {
+      "byte-size-type": 0.0,
+      "option-abbreviation": 1.0,
+      "option-conflicts-with": 0.0,
+      "prompt-max-attempts": 0.0,
+      "result-assert-exit-code": 0.0
+    },
+    "option-conflicts-with": {
+      "byte-size-type": 0.0,
+      "option-abbreviation": 0.0,
+      "option-conflicts-with": 1.0,
+      "prompt-max-attempts": 0.0,
+      "result-assert-exit-code": 0.0
+    },
+    "prompt-max-attempts": {
+      "byte-size-type": 0.0,
+      "option-abbreviation": 0.0,
+      "option-conflicts-with": 0.0,
+      "prompt-max-attempts": 1.0,
+      "result-assert-exit-code": 0.0
+    },
+    "result-assert-exit-code": {
+      "byte-size-type": 0.0,
+      "option-abbreviation": 0.0,
+      "option-conflicts-with": 0.0,
+      "prompt-max-attempts": 0.0,
+      "result-assert-exit-code": 1.0
+    }
+  },
+  "diagonal_min": 1.0,
+  "off_diagonal_max": 0.0,
+  "distinct": true
+}

@@ -1,0 +1,157 @@
+[
+  {
+    "id": "command-aliases",
+    "title": "Alternative names (aliases) for subcommands",
+    "kind": "command_dispatch",
+    "summary": "Commands accept an `aliases` sequence of extra names. A Group resolves a subcommand by its real name first, then by alias, so `cli ls` runs the `list` command. `list_commands` still returns only real names. The Commands help section shows aliases next to the name, e.g. `list (ls, l)`.",
+    "motivation": "Short aliases like `ls`/`rm` are common in CLIs (git, docker, kubectl). Click's docs only show a custom Group subclass recipe for this, so users keep rewriting it and get help output and completion slightly different each time.",
+    "api_sketch": "@cli.command(aliases=[\"ls\", \"l\"])\ndef list(): ...\n\nCommand(name, ..., aliases: Sequence[str] | None = None)\ncmd.aliases -> list[str]  # default []\n\nBehaviour:\n- Group.get_command(ctx, name): exact key in self.commands first; otherwise the first registered command (in insertion order) whose `aliases` contains name.\n- Group.list_commands unchanged (canonical names only).\n- Group.format_commands renders the first column as `list (ls, l)` when aliases are present.\n- Command.to_info_dict includes \"aliases\": [...].\n- Shell completion of subcommand names offers canonical names only.\n- Group.add_command raises ValueError(f\"Alias {alias!r} conflicts with existing command name.\") if an alias equals an already registered command name in that group.",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "aliases"
+    ],
+    "is_bug_fix": false,
+    "complexity": 3
+  },
+  {
+    "id": "option-conflicts-with",
+    "title": "Declare mutually exclusive options with conflicts_with",
+    "kind": "parameter_validation",
+    "summary": "Parameters accept `conflicts_with`, a sequence of other parameter names. If a parameter and any parameter it conflicts with both get their value from the command line or the environment, Click raises a UsageError before the callback runs. Values that come from defaults or the default_map never cause a conflict.",
+    "motivation": "\"--json and --yaml can't be used together\" is one of the most requested validations. Users currently hand-write callbacks that depend on processing order and print inconsistent error messages.",
+    "api_sketch": "@click.command()\n@click.option(\"--json\", \"as_json\", is_flag=True, conflicts_with=[\"as_yaml\"])\n@click.option(\"--yaml\", \"as_yaml\", is_flag=True)\ndef cli(as_json, as_yaml): ...\n\n$ cli --json --yaml\nError: Option '--json' cannot be used together with '--yaml'.\n\nParameter(..., conflicts_with: Sequence[str] | None = None)\nparam.conflicts_with -> tuple[str, ...]\n\n- Checked in Command.parse_args after all parameters are processed, iterating params in declaration order; the first conflicting pair found is reported.\n- A source counts as 'provided' when ctx.get_parameter_source(name) is COMMANDLINE or ENVIRONMENT.\n- Names in the message use the parameter's human-readable form: the first option declaration for options (e.g. '--json') and the metavar/upper name for arguments (e.g. 'SRC').\n- Unknown names in conflicts_with raise ValueError(f\"Unknown parameter name {name!r} in conflicts_with.\") at parse time.\n- to_info_dict includes \"conflicts_with\": list.",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "conflicts_with"
+    ],
+    "is_bug_fix": false,
+    "complexity": 3
+  },
+  {
+    "id": "path-allowed-extensions",
+    "title": "Restrict click.Path to allowed file extensions",
+    "kind": "parameter_validation",
+    "summary": "`click.Path` accepts `extensions`, a sequence of allowed filename suffixes such as ('.csv', '.tsv'). A value that doesn't end with one of them (compared case-insensitively) fails conversion with a clear message. Directories and the '-' stdin/stdout marker are exempt.",
+    "motivation": "Many CLIs only accept certain input formats. Checking the suffix in every command callback is repetitive, and the errors don't match Click's other Path validation messages.",
+    "api_sketch": "click.Path(exists=False, ..., extensions: Sequence[str] | None = None)\n\n@click.argument(\"src\", type=click.Path(extensions=[\".csv\", \".tsv\"]))\n\n$ cli data.json\nError: Invalid value for 'SRC': File 'data.json' does not have an allowed extension: '.csv', '.tsv'.\n\n- Multi-part suffixes such as '.tar.gz' work (endswith check on the lowercased filename).\n- Skipped when allow_dash=True and the value is '-', and when the path exists and is a directory.\n- The noun is 'File' if dir_okay is False, otherwise 'Path' (same as existing Path messages).\n- Each extension must start with '.', otherwise ValueError(\"Extensions must start with '.'.\") is raised in __init__.\n- to_info_dict includes \"extensions\": list or None.",
+    "primary_module": "src/click/types.py",
+    "new_public_names": [
+      "extensions"
+    ],
+    "is_bug_fix": false,
+    "complexity": 2
+  },
+  {
+    "id": "choice-allow-prefix",
+    "title": "Unambiguous prefix matching for click.Choice",
+    "kind": "type_conversion",
+    "summary": "`click.Choice` accepts `allow_prefix=True`. When it is set, any input that is a unique prefix of one choice converts to that choice (respecting `case_sensitive`). An exact match always wins over a prefix match. An input that is a prefix of several choices fails with an 'ambiguous' error that lists the candidates.",
+    "motivation": "Users of tools like `--log-level deb` or `--format js` expect the argparse/git-style shorthand. Doing this today means subclassing Choice and duplicating its normalization logic.",
+    "api_sketch": "click.Choice(choices, case_sensitive=True, allow_prefix: bool = False)\n\n@click.option(\"--color\", type=click.Choice([\"red\", \"green\", \"grey\"], allow_prefix=True))\n\n--color r   -> 'red'\n--color gree -> 'green'\n--color g   -> Error: Invalid value for '--color': 'g' is ambiguous, could be: 'green', 'grey'.\n--color x   -> existing invalid-choice message, unchanged.\n\n- Prefix comparison uses Choice.normalize_choice on both sides (so case_sensitive=False and ctx.token_normalize_func are honoured).\n- Candidates in the ambiguous message are listed in the declared choice order.\n- Empty string is never treated as a prefix.\n- to_info_dict includes \"allow_prefix\".",
+    "primary_module": "src/click/types.py",
+    "new_public_names": [
+      "allow_prefix"
+    ],
+    "is_bug_fix": false,
+    "complexity": 2
+  },
+  {
+    "id": "byte-size-type",
+    "title": "ByteSize parameter type for human-readable sizes",
+    "kind": "type_conversion",
+    "summary": "Adds `click.ByteSize`, a ParamType that turns strings like '512', '10K', '1.5MB' or '2GiB' into an integer number of bytes. It understands decimal (1000-based) and binary (1024-based) units, rejects negative or non-integral results, and can be bounded by min/max.",
+    "motivation": "Cache sizes, upload limits and buffer sizes are common CLI options. Every project re-implements size parsing, each with its own quirks and error messages.",
+    "api_sketch": "class ByteSize(ParamType[int]):\n    name = \"byte_size\"\n    def __init__(self, min: int | None = None, max: int | None = None) -> None\n\n@click.option(\"--limit\", type=click.ByteSize())\n\nGrammar (case-insensitive, surrounding whitespace and whitespace between number and unit allowed):\n  NUMBER [UNIT]; NUMBER is digits with optional '.digits'.\n  UNIT: B=1, K/KB=10**3, M/MB=10**6, G/GB=10**9, T/TB=10**12, KiB=2**10, MiB=2**20, GiB=2**30, TiB=2**40.\n\n'10K' -> 10000, '2GiB' -> 2147483648, '1.5KiB' -> 1536, 1024 (int) -> 1024\n'0.5B' -> Error: Invalid value for '--limit': '0.5B' is not a whole number of bytes.\n'ten'  -> Error: Invalid value for '--limit': 'ten' is not a valid byte size.\nmin/max violations -> \"{value!r} is smaller than the minimum size of {min} bytes.\" / \"{value!r} is larger than the maximum size of {max} bytes.\"\nget_metavar returns \"SIZE\"; to_info_dict includes min and max. Exported from click/__init__.py.",
+    "primary_module": "src/click/types.py",
+    "new_public_names": [
+      "ByteSize"
+    ],
+    "is_bug_fix": false,
+    "complexity": 3
+  },
+  {
+    "id": "option-help-groups",
+    "title": "Group options under custom headings in help output",
+    "kind": "help_output",
+    "summary": "Options accept a `help_group` string. `Command.format_options` first writes ungrouped options under the usual 'Options' heading, then one section per distinct help_group, in the order each group first appears among the declared parameters. The --help option always stays in the ungrouped section.",
+    "motivation": "Commands with dozens of options become unreadable as one flat list. Third-party packages like cloup exist mainly to provide option sections, which shows real demand for this in core click.",
+    "api_sketch": "Option(..., help_group: str | None = None)\n\n@click.command()\n@click.option(\"--host\", help_group=\"Connection\")\n@click.option(\"--port\", type=int, help_group=\"Connection\")\n@click.option(\"--verbose\", is_flag=True)\ndef cli(...): ...\n\nOptions:\n  --verbose\n  --help     Show this message and exit.\n\nConnection:\n  --host TEXT\n  --port INTEGER\n\n- Hidden options are omitted as today; a group whose options are all hidden gets no heading.\n- If every non-help option is grouped, 'Options' still holds --help.\n- Group.format_options keeps writing the Commands section after all option sections.\n- Option.to_info_dict includes \"help_group\".",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "help_group"
+    ],
+    "is_bug_fix": false,
+    "complexity": 3
+  },
+  {
+    "id": "prompt-max-attempts",
+    "title": "Limit the number of invalid answers to prompt() and confirm()",
+    "kind": "interactive_io",
+    "summary": "`click.prompt` and `click.confirm` accept `max_attempts`. Once the user has given that many invalid answers (a failed conversion, a confirmation mismatch, or invalid yes/no input), Click raises `click.Abort` instead of asking again. Options can pass the same limit with `prompt_max_attempts`.",
+    "motivation": "Today an invalid answer re-prompts forever, so scripts driven by piped or generated input can hang or loop. Developers want a bounded number of retries, like `sudo`'s three tries.",
+    "api_sketch": "prompt(text, ..., max_attempts: int | None = None)\nconfirm(text, ..., max_attempts: int | None = None)\nOption(..., prompt_max_attempts: int | None = None)\n\nclick.prompt(\"Port\", type=int, max_attempts=2)\nwith input \"abc\\nxyz\\n\" output is:\nPort: abc\nError: 'abc' is not a valid integer.\nPort: xyz\nError: 'xyz' is not a valid integer.\nand then click.Abort is raised (standalone mode prints 'Aborted!' and exits 1).\n\n- Each failed attempt still prints its usual error message.\n- max_attempts < 1 raises ValueError(\"max_attempts must be at least 1.\").\n- None keeps the current unlimited behaviour.\n- Option passes prompt_max_attempts through in prompt_for_value; to_info_dict unchanged.",
+    "primary_module": "src/click/termui.py",
+    "new_public_names": [
+      "max_attempts",
+      "prompt_max_attempts"
+    ],
+    "is_bug_fix": false,
+    "complexity": 2
+  },
+  {
+    "id": "result-assert-exit-code",
+    "title": "Result.assert_exit_code helper for CliRunner tests",
+    "kind": "testing_utilities",
+    "summary": "Adds `Result.assert_exit_code(expected=0)`. It returns the Result when the exit code matches. Otherwise it raises AssertionError with a readable message that includes the captured output, chained to the command's exception if one was raised.",
+    "motivation": "`assert result.exit_code == 0` hides why a test failed: the output and traceback are lost. Users end up writing helper functions in every test suite to print `result.output` and re-raise `result.exception`.",
+    "api_sketch": "def assert_exit_code(self, expected: int = 0) -> Result\n\nresult = runner.invoke(cli, [\"--bad\"]).assert_exit_code(2)\n\nOn mismatch raises AssertionError whose str() is exactly:\n\"Expected exit code {expected}, got {exit_code}.\\nOutput:\\n{self.output}\"\n- If self.exception is set and is not a SystemExit, the AssertionError's __cause__ is self.exception.\n- If the output is empty, the 'Output:' block reads '(no output)'.\n- Returns self on success so calls can be chained.",
+    "primary_module": "src/click/testing.py",
+    "new_public_names": [
+      "assert_exit_code"
+    ],
+    "is_bug_fix": false,
+    "complexity": 2
+  },
+  {
+    "id": "strict-default-map",
+    "title": "Reject unknown keys in default_map with strict_default_map",
+    "kind": "context_config",
+    "summary": "Adds a `strict_default_map` context setting, inherited from the parent context. When it is enabled and a command's context has a default_map, any key that isn't a parameter name of that command (or a subcommand name, for groups) raises a UsageError before parsing continues. This catches typos in config files.",
+    "motivation": "default_map is the usual way to load config files, but a misspelled key such as 'verbos' is silently ignored and the user never learns their config had no effect.",
+    "api_sketch": "Context(..., strict_default_map: bool | None = None)  # None -> inherit from parent, default False\nctx.strict_default_map -> bool\n\n@click.group(context_settings={\"strict_default_map\": True,\n    \"default_map\": {\"colour\": \"red\", \"run\": {\"verbos\": True}}})\n\n$ cli run\nError: Unknown key in default map: 'colour'.\n\n- With several unknown keys: \"Unknown keys in default map: 'a', 'b'.\" (sorted).\n- Checked in Command.make_context after the context is created, before parse_args; for a subcommand, its own default_map (the nested dict) is checked against its params.\n- Group subcommand keys are checked against list_commands(ctx).\n- Hidden parameters and the help option's name count as known.\n- Included in Context.to_info_dict? No; only attribute.",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "strict_default_map"
+    ],
+    "is_bug_fix": false,
+    "complexity": 2
+  },
+  {
+    "id": "option-abbreviation",
+    "title": "Allow unambiguous abbreviations of long options",
+    "kind": "command_dispatch",
+    "summary": "Adds an `allow_option_abbreviation` context setting. When it is enabled, a long option written as a unique prefix of a known long option, such as `--verb` for `--verbose`, is accepted. Exact matches always win, and an ambiguous prefix produces a NoSuchOption error that lists the candidates. Defaults to False so existing behaviour does not change.",
+    "motivation": "argparse users expect `allow_abbrev`. Interactive CLI users like typing `--dry` for `--dry-run`, and porting argparse tools to click currently loses this behaviour.",
+    "api_sketch": "Context(..., allow_option_abbreviation: bool | None = None)  # inherits, default False\n\n@click.command(context_settings={\"allow_option_abbreviation\": True})\n@click.option(\"--verbose\", is_flag=True)\n@click.option(\"--version-file\")\n\n--verb      -> --verbose\n--ver x     -> Error: Option '--ver' is ambiguous, could be: '--verbose', '--version-file'.\n--verbose=1 style '--verb=VALUE' also resolves on the part before '='.\n\n- Only applies to long options (prefix of length 2, e.g. '--').\n- Prefix matching happens after token_normalize_func.\n- Candidates are listed sorted.\n- Implemented in parser._OptionParser._match_long_opt, reading the setting from parser.ctx.",
+    "primary_module": "src/click/parser.py",
+    "new_public_names": [
+      "allow_option_abbreviation"
+    ],
+    "is_bug_fix": false,
+    "complexity": 3
+  },
+  {
+    "id": "style-hyperlink",
+    "title": "Terminal hyperlinks via style(hyperlink=...)",
+    "kind": "other",
+    "summary": "`click.style` and `click.secho` accept `hyperlink=url` and wrap the styled text in an OSC 8 terminal-hyperlink escape sequence. `unstyle` and the ANSI stripping in `echo` also remove OSC 8 sequences, so piped or non-color output shows just the text.",
+    "motivation": "Modern terminals support clickable links, and CLIs want to link to docs or dashboards. Building OSC 8 sequences by hand is error-prone, and today click's stripping leaves them half-removed in non-color output.",
+    "api_sketch": "style(text, ..., hyperlink: str | None = None, reset=True) -> str\nsecho(\"docs\", hyperlink=\"https://example.com\", fg=\"blue\")\n\nstyle(\"docs\", hyperlink=\"https://x.org\") ==\n  \"\\x1b]8;;https://x.org\\x1b\\\\docs\\x1b]8;;\\x1b\\\\\"\nWith other styles the link wraps the fully styled text (link is the outermost layer):\n  \"\\x1b]8;;URL\\x1b\\\\\" + \"\\x1b[34m\" + \"docs\" + \"\\x1b[0m\" + \"\\x1b]8;;\\x1b\\\\\"\n\n- unstyle(style(\"docs\", hyperlink=u)) == \"docs\"; echo(..., color=False) strips it.\n- A URL containing any character with ord < 0x20 or == 0x7f raises ValueError(\"Invalid hyperlink URL.\").\n- term_len ignores the OSC 8 bytes.\n- Change spans termui.style and _compat strip_ansi regex.",
+    "primary_module": "src/click/termui.py",
+    "new_public_names": [
+      "hyperlink"
+    ],
+    "is_bug_fix": false,
+    "complexity": 2
+  }
+]

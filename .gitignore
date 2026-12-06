@@ -1,0 +1,10 @@
+.env
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+work/click/
+work/runs/*/builds/*/tmp/
+scratch/
+.DS_Store
+.tmp/

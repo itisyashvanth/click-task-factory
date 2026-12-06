@@ -1,0 +1,20 @@
+{
+ "test_a9677e89d2.py::test_command_name_967": "failed",
+ "test_a9677e89d2.py::test_conflict_on_command_line_is_usage_error": "passed",
+ "test_a9677e89d2.py::test_conflicts_with_construction_errors": "passed",
+ "test_a9677e89d2.py::test_conflicts_with_normalisation": "passed",
+ "test_a9677e89d2.py::test_declaration_order_determines_reported_pair": "passed",
+ "test_a9677e89d2.py::test_display_names_and_kind": "passed",
+ "test_a9677e89d2.py::test_eager_and_processing_errors_take_precedence": "passed",
+ "test_a9677e89d2.py::test_expose_value_false_parameters": "passed",
+ "test_a9677e89d2.py::test_feature_switch_representatives": "passed",
+ "test_a9677e89d2.py::test_group_and_subcommand_scope": "passed",
+ "test_a9677e89d2.py::test_no_error_when_not_both_provided": "passed",
+ "test_a9677e89d2.py::test_option_default_a96": "failed",
+ "test_a9677e89d2.py::test_provided_only_from_commandline_or_environment": "passed",
+ "test_a9677e89d2.py::test_resilient_parsing_skips_check": "passed",
+ "test_a9677e89d2.py::test_secondary_multiple_count_and_hidden_options_count_as_provided": "passed",
+ "test_a9677e89d2.py::test_to_info_dict_and_help_unchanged": "passed",
+ "test_a9677e89d2.py::test_unknown_name_precedence": "passed",
+ "test_a9677e89d2.py::test_unknown_name_raises_value_error": "passed"
+}

@@ -1,0 +1,29 @@
+  5/5 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:31 0:00:00
+
+click-8.5.1 • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      5 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     5 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 32s
+Results written to 
+~/innodata-hackathon/validation/agent_jobs/baseline-nop/20261205-21
+1656/result.json
+Inspect results by running `harbor view 
+~/innodata-hackathon/validation/agent_jobs/baseline-nop`
+Share results by running `harbor upload 
+~/innodata-hackathon/validation/agent_jobs/baseline-nop/20261205-21
+1656`
+
+
+--- stderr ---
+fatal: bad revision 'HEAD'

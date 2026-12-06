@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "~/innodata-hackathon/tasks/click-8.5.1/result-assert-exit-code"
+    },
+    "trial_name": "result-assert-exit-code__bvaJfBY",
+    "trials_dir": "~/innodata-hackathon/validation/harbor_jobs/result-assert-exit-code/2026-12-05__21-00-43",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "f310aa03-aa9f-428d-aa7d-e652e1851a28"
+}

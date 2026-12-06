@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "~/innodata-hackathon/tasks/click-8.5.1/option-conflicts-with"
+    },
+    "trial_name": "option-conflicts-with__Pp7QwGx",
+    "trials_dir": "~/innodata-hackathon/validation/harbor_jobs/option-conflicts-with/2026-12-06__02-47-47",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "7643b53f-ca5c-458a-967f-041a5ed22628"
+}

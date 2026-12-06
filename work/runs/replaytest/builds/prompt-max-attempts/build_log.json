@@ -1,0 +1,183 @@
+{
+  "idea": {
+    "id": "prompt-max-attempts",
+    "title": "Limit the number of invalid answers to prompt() and confirm()",
+    "kind": "interactive_io",
+    "summary": "`click.prompt` and `click.confirm` accept `max_attempts`. Once the user has given that many invalid answers (a failed conversion, a confirmation mismatch, or invalid yes/no input), Click raises `click.Abort` instead of asking again. Options can pass the same limit with `prompt_max_attempts`.",
+    "motivation": "Today an invalid answer re-prompts forever, so scripts driven by piped or generated input can hang or loop. Developers want a bounded number of retries, like `sudo`'s three tries.",
+    "api_sketch": "prompt(text, ..., max_attempts: int | None = None)\nconfirm(text, ..., max_attempts: int | None = None)\nOption(..., prompt_max_attempts: int | None = None)\n\nclick.prompt(\"Port\", type=int, max_attempts=2)\nwith input \"abc\\nxyz\\n\" output is:\nPort: abc\nError: 'abc' is not a valid integer.\nPort: xyz\nError: 'xyz' is not a valid integer.\nand then click.Abort is raised (standalone mode prints 'Aborted!' and exits 1).\n\n- Each failed attempt still prints its usual error message.\n- max_attempts < 1 raises ValueError(\"max_attempts must be at least 1.\").\n- None keeps the current unlimited behaviour.\n- Option passes prompt_max_attempts through in prompt_for_value; to_info_dict unchanged.",
+    "primary_module": "src/click/termui.py",
+    "new_public_names": [
+      "max_attempts",
+      "prompt_max_attempts"
+    ],
+    "is_bug_fix": false,
+    "complexity": 2
+  },
+  "ok": true,
+  "error": "",
+  "seconds": 47.1,
+  "attempts": [
+    {
+      "step": "critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Non-integer `max_attempts` is unspecified. The spec only covers `None` and values below 1. It does not say whether `bool`, `float` (e.g. `2.5`) or `str` must raise `TypeError`, be accepted, or be coerced. With `'3' < 1`, the comparison raises a bare `TypeError`, so implementations can differ.",
+        "The same gap exists for `Option(prompt_max_attempts=...)`. Its type is not specified, so a float or string value could be accepted, rejected with `TypeError`, or fail later with an unrelated error.",
+        "The `versionadded`/`versionchanged` note has no version number. The source's latest entry is 8.5.0 and the package is 8.5.1, but the spec does not say whether the new note should read 8.5.2, 8.6.0 or another version. This is docs-only, but two implementations will differ.",
+        "The spec says `Option.__init__` and `Option.prompt_for_value` should pass `prompt_max_attempts` through, and that `Option` keeps `prompt_max_attempts` next to the other prompt parameters. The code for these, in `src/click/core.py`, is not in the provided SOURCE, so the placement and the exact current `prompt(...)`/`confirm(...)` call in `prompt_for_value` cannot be checked against the source.",
+        "The order of checks when `Option` is built is unspecified. If `prompt_max_attempts` is invalid and another argument is also invalid, it is not stated which error is raised first. The spec also does not say whether the `ValueError` is raised only when `prompt` is set or always, although the surrounding text implies always."
+      ]
+    },
+    {
+      "step": "critique-2",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Callback wiring is unspecified. Requirement 11 says a parameter callback raising BadParameter (or another UsageError) for the prompted value must count toward prompt_max_attempts and make the prompt ask again. In the given termui.py source, prompt() only catches UsageError around value_proc(value). A callback that runs outside prompt() is not retried by the prompt loop at all. The spec does not say whether the callback must be folded into the value_proc passed to prompt(), which would change the error message shape, the retry behaviour and the final exception. Two engineers could implement this differently and observe different output and exit codes.",
+        "Requirement 11 hedges on boolean flags: 'If there is a call to confirm (for example for boolean-flag prompts), it gets the argument too.' The spec does not say whether the flag path calls confirm() or prompt(), or how it handles a non-yes/no answer. The 'must honour the limit' requirement therefore depends on code the spec explicitly says it did not review, so the expected behaviour is not pinned down.",
+        "Requirement 11 says the prompt_max_attempts error takes precedence over any other invalid Option argument because it is checked first. The spec also says it must be the very first statement, before super().__init__. Both are clear, but the spec does not say how Option's own docstring ordering rule ('where the newest note belongs in that docstring's existing order') should be applied, since that docstring is not in the reviewed source. This is a documentation-only ambiguity, not a behaviour one.",
+        "The spec gives the exact messages for prompt/confirm and the Option check, but it does not say whether the shared validation helper (if one is used) must raise with the parameter name in the message. It states the message strings literally for each name, so this is resolved, but the helper's signature is left open, which is acceptable only because the spec says it is optional."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py",
+        "src/click/termui.py"
+      ]
+    },
+    {
+      "step": "validate-1",
+      "ok": false,
+      "problems": [
+        "the feature test file fails to import/collect even with the patch",
+        "2434 existing test(s) fail with the patch",
+        "16 feature test(s) fail even with the reference patch",
+        "only 0 fail-to-pass tests (need >= 4)"
+      ],
+      "f2p": 0
+    },
+    {
+      "step": "repair",
+      "fix": "patch",
+      "instruction_amended": false,
+      "diagnosis": "The implementation follows the instruction, but one docstring line breaks the import of click. The new `:param prompt_max_attempts:` entry in the `Option` class docstring in src/click/core.py contains ``:exc:`UsageError`\\s``. That docstring is a normal string, not a raw `r\"\"\"...\"\"\"` string, so `\\s` is an invalid escape sequence. On the validation Python version this raises a SyntaxError when core.py is compiled. As a result `import click` fails everywhere: tests/conftest.py fails, which breaks all 2434 existing tests, and test_feature.py fails to collect, so there are 0 fail-to-pass tests. Rew"
+    },
+    {
+      "step": "validate-2",
+      "ok": true,
+      "problems": [],
+      "f2p": 16
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "reward": 1.0,
+      "error": null
+    },
+    {
+      "step": "harden1-critique-1",
+      "ok": true,
+      "is_bug_fix": false,
+      "issues": []
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py",
+        "src/click/termui.py"
+      ]
+    },
+    {
+      "step": "harden-1",
+      "ok": false,
+      "error": "replay mode: no cached response for stage testgen (testgen-94ad08bc9a620f2c9216ceee3b4135ff.json)",
+      "kept": "previous valid version"
+    },
+    {
+      "step": "difficulty",
+      "label": "easy",
+      "inconclusive": false,
+      "weak": 1.0,
+      "strong": null
+    },
+    {
+      "step": "polish",
+      "maintainability_before": 0.8,
+      "lint_new": 0,
+      "type_errors_new": 0,
+      "complex": [
+        "src/click/termui.py:prompt (cc 1 -> 20)",
+        "src/click/termui.py:confirm (cc 11 -> 13)"
+      ],
+      "ok": true,
+      "maintainability_after": 1.0,
+      "valid": true,
+      "lost_tests": [],
+      "problems": []
+    },
+    {
+      "step": "strengthen",
+      "coverage_before": 0.9851,
+      "uncovered": 1,
+      "ok": true,
+      "coverage_after": 1.0,
+      "valid": true,
+      "f2p_before": 16,
+      "f2p_after": 19,
+      "lost_tests": [],
+      "problems": []
+    },
+    {
+      "step": "fact-check-paths",
+      "ok": true,
+      "unknown_paths": []
+    },
+    {
+      "step": "fairness",
+      "fair": true,
+      "missing": []
+    },
+    {
+      "step": "map-tests",
+      "ok": true,
+      "unmapped_tests": [],
+      "behaviours_without_tests": []
+    }
+  ],
+  "fairness": {
+    "fair": true,
+    "unjustified_assertions": [],
+    "missing_from_instruction": []
+  },
+  "difficulty": "easy",
+  "fail_to_pass": [
+    "test_feature.py::test_bool_flag_prompt_max_attempts",
+    "test_feature.py::test_confirm_max_attempts",
+    "test_feature.py::test_confirm_valid_answers_never_count",
+    "test_feature.py::test_confirmation_mismatch_counts_and_shared_per_call_counter",
+    "test_feature.py::test_docstrings_document_new_parameters",
+    "test_feature.py::test_empty_input_does_not_count",
+    "test_feature.py::test_hidden_confirmation_prompt_input_runs_out_before_limit_aborts",
+    "test_feature.py::test_hidden_input_and_err_stream_preserved",
+    "test_feature.py::test_hidden_option_prompt_input_runs_out_aborted_exit_1",
+    "test_feature.py::test_hidden_prompt_input_runs_out_before_limit_aborts",
+    "test_feature.py::test_max_attempts_type_error_before_any_output",
+    "test_feature.py::test_max_attempts_value_error_before_any_output",
+    "test_feature.py::test_option_prompt_max_attempts_attribute_and_info_dict",
+    "test_feature.py::test_option_prompt_max_attempts_callback_and_conversion",
+    "test_feature.py::test_option_prompt_max_attempts_validation",
+    "test_feature.py::test_prompt_aborts_after_max_attempts_exact_output",
+    "test_feature.py::test_prompt_and_confirm_unlimited_when_max_attempts_none",
+    "test_feature.py::test_prompt_valid_answer_within_limit_and_eof",
+    "test_feature.py::test_value_proc_errors_and_default_conversion"
+  ],
+  "files_changed": [
+    "src/click/core.py",
+    "src/click/termui.py"
+  ]
+}

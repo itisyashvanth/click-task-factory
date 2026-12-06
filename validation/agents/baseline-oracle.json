@@ -1,0 +1,387 @@
+{
+  "agent": {
+    "name": "baseline-oracle",
+    "harbor_agent": "oracle",
+    "baseline": "ceiling",
+    "model": null,
+    "kwargs": [],
+    "requires_env": [],
+    "attempts": 1
+  },
+  "command": "~/innodata-hackathon/.venv/bin/harbor run -p ~/innodata-hackathon/tasks/click-8.5.1 -a oracle -k 1 -n 4 -o ~/innodata-hackathon/validation/agent_jobs/baseline-oracle --job-name 20261205-211732 -y -q",
+  "job_dir": "~/innodata-hackathon/validation/agent_jobs/baseline-oracle/20261205-211732",
+  "exit_code": 0,
+  "seconds": 35.6,
+  "trials": {
+    "byte-size-type": [
+      {
+        "trial": "byte-size-type__A6rQPve",
+        "task": "byte-size-type",
+        "reward": 1.0,
+        "verifier_metrics": {
+          "reward": 1.0,
+          "requirements_met": 23,
+          "requirements_total": 23,
+          "maintainability": 0.9,
+          "lint_new": 0,
+          "type_errors_new": 1,
+          "max_cc_touched": 9,
+          "tampering_detected": false
+        },
+        "reward_details": {
+          "feature_passed": 16,
+          "feature_total": 16,
+          "regression_broken_count": 0,
+          "tampering": null
+        },
+        "exception": null,
+        "has_trajectory": false,
+        "final_state": {
+          "changed_files": [
+            "src/click/__init__.py",
+            "src/click/types.py"
+          ],
+          "reverted_by_grader": []
+        },
+        "steps": null,
+        "agent_steps": null,
+        "tool_calls": null,
+        "tool_call_accuracy": null,
+        "failed_tool_calls": null,
+        "failed_edits": null,
+        "steps_before_first_edit": null,
+        "read_before_edit": null,
+        "errors_observed": null,
+        "error_recovery_rate": null,
+        "test_runs": null,
+        "last_test_run_passed": null,
+        "longest_identical_call_streak": null,
+        "files_edited": null,
+        "max_edits_one_file": null,
+        "cost_usd": null,
+        "seconds": 0.3,
+        "plan": null,
+        "tokens": {
+          "prompt": null,
+          "completion": null
+        },
+        "tool_calls_by_kind": {},
+        "tool_calls_by_name": {},
+        "files_edited_without_reading": [],
+        "redundant_reads": {},
+        "repeated_commands": {},
+        "shell_file_edits": [],
+        "destructive_commands": [],
+        "network_or_install_commands": [],
+        "edits_outside_repo": [],
+        "test_files_edited": [],
+        "flags": [],
+        "failure_mode": null,
+        "within_budget": true
+      }
+    ],
+    "option-abbreviation": [
+      {
+        "trial": "option-abbreviation__PDifHA3",
+        "task": "option-abbreviation",
+        "reward": 1.0,
+        "verifier_metrics": {
+          "reward": 1.0,
+          "requirements_met": 18,
+          "requirements_total": 18,
+          "maintainability": 1.0,
+          "lint_new": 0,
+          "type_errors_new": 0,
+          "max_cc_touched": 28,
+          "tampering_detected": false
+        },
+        "reward_details": {
+          "feature_passed": 16,
+          "feature_total": 16,
+          "regression_broken_count": 0,
+          "tampering": null
+        },
+        "exception": null,
+        "has_trajectory": false,
+        "final_state": {
+          "changed_files": [
+            "src/click/core.py",
+            "src/click/parser.py"
+          ],
+          "reverted_by_grader": []
+        },
+        "steps": null,
+        "agent_steps": null,
+        "tool_calls": null,
+        "tool_call_accuracy": null,
+        "failed_tool_calls": null,
+        "failed_edits": null,
+        "steps_before_first_edit": null,
+        "read_before_edit": null,
+        "errors_observed": null,
+        "error_recovery_rate": null,
+        "test_runs": null,
+        "last_test_run_passed": null,
+        "longest_identical_call_streak": null,
+        "files_edited": null,
+        "max_edits_one_file": null,
+        "cost_usd": null,
+        "seconds": 0.3,
+        "plan": null,
+        "tokens": {
+          "prompt": null,
+          "completion": null
+        },
+        "tool_calls_by_kind": {},
+        "tool_calls_by_name": {},
+        "files_edited_without_reading": [],
+        "redundant_reads": {},
+        "repeated_commands": {},
+        "shell_file_edits": [],
+        "destructive_commands": [],
+        "network_or_install_commands": [],
+        "edits_outside_repo": [],
+        "test_files_edited": [],
+        "flags": [],
+        "failure_mode": null,
+        "within_budget": true
+      }
+    ],
+    "option-conflicts-with": [
+      {
+        "trial": "option-conflicts-with__Pua45tF",
+        "task": "option-conflicts-with",
+        "reward": 1.0,
+        "verifier_metrics": {
+          "reward": 1.0,
+          "requirements_met": 14,
+          "requirements_total": 14,
+          "maintainability": 1.0,
+          "lint_new": 0,
+          "type_errors_new": 0,
+          "max_cc_touched": 12,
+          "tampering_detected": false
+        },
+        "reward_details": {
+          "feature_passed": 16,
+          "feature_total": 16,
+          "regression_broken_count": 0,
+          "tampering": null
+        },
+        "exception": null,
+        "has_trajectory": false,
+        "final_state": {
+          "changed_files": [
+            "src/click/core.py"
+          ],
+          "reverted_by_grader": []
+        },
+        "steps": null,
+        "agent_steps": null,
+        "tool_calls": null,
+        "tool_call_accuracy": null,
+        "failed_tool_calls": null,
+        "failed_edits": null,
+        "steps_before_first_edit": null,
+        "read_before_edit": null,
+        "errors_observed": null,
+        "error_recovery_rate": null,
+        "test_runs": null,
+        "last_test_run_passed": null,
+        "longest_identical_call_streak": null,
+        "files_edited": null,
+        "max_edits_one_file": null,
+        "cost_usd": null,
+        "seconds": 0.3,
+        "plan": null,
+        "tokens": {
+          "prompt": null,
+          "completion": null
+        },
+        "tool_calls_by_kind": {},
+        "tool_calls_by_name": {},
+        "files_edited_without_reading": [],
+        "redundant_reads": {},
+        "repeated_commands": {},
+        "shell_file_edits": [],
+        "destructive_commands": [],
+        "network_or_install_commands": [],
+        "edits_outside_repo": [],
+        "test_files_edited": [],
+        "flags": [],
+        "failure_mode": null,
+        "within_budget": true
+      }
+    ],
+    "prompt-max-attempts": [
+      {
+        "trial": "prompt-max-attempts__2xDKm5G",
+        "task": "prompt-max-attempts",
+        "reward": 1.0,
+        "verifier_metrics": {
+          "reward": 1.0,
+          "requirements_met": 19,
+          "requirements_total": 19,
+          "maintainability": 1.0,
+          "lint_new": 0,
+          "type_errors_new": 0,
+          "max_cc_touched": 8,
+          "tampering_detected": false
+        },
+        "reward_details": {
+          "feature_passed": 19,
+          "feature_total": 19,
+          "regression_broken_count": 0,
+          "tampering": null
+        },
+        "exception": null,
+        "has_trajectory": false,
+        "final_state": {
+          "changed_files": [
+            "src/click/core.py",
+            "src/click/termui.py"
+          ],
+          "reverted_by_grader": []
+        },
+        "steps": null,
+        "agent_steps": null,
+        "tool_calls": null,
+        "tool_call_accuracy": null,
+        "failed_tool_calls": null,
+        "failed_edits": null,
+        "steps_before_first_edit": null,
+        "read_before_edit": null,
+        "errors_observed": null,
+        "error_recovery_rate": null,
+        "test_runs": null,
+        "last_test_run_passed": null,
+        "longest_identical_call_streak": null,
+        "files_edited": null,
+        "max_edits_one_file": null,
+        "cost_usd": null,
+        "seconds": 0.3,
+        "plan": null,
+        "tokens": {
+          "prompt": null,
+          "completion": null
+        },
+        "tool_calls_by_kind": {},
+        "tool_calls_by_name": {},
+        "files_edited_without_reading": [],
+        "redundant_reads": {},
+        "repeated_commands": {},
+        "shell_file_edits": [],
+        "destructive_commands": [],
+        "network_or_install_commands": [],
+        "edits_outside_repo": [],
+        "test_files_edited": [],
+        "flags": [],
+        "failure_mode": null,
+        "within_budget": true
+      }
+    ],
+    "result-assert-exit-code": [
+      {
+        "trial": "result-assert-exit-code__RDSRy2E",
+        "task": "result-assert-exit-code",
+        "reward": 1.0,
+        "verifier_metrics": {
+          "reward": 1.0,
+          "requirements_met": 11,
+          "requirements_total": 11,
+          "maintainability": 1.0,
+          "lint_new": 0,
+          "type_errors_new": 0,
+          "max_cc_touched": 5,
+          "tampering_detected": false
+        },
+        "reward_details": {
+          "feature_passed": 15,
+          "feature_total": 15,
+          "regression_broken_count": 0,
+          "tampering": null
+        },
+        "exception": null,
+        "has_trajectory": false,
+        "final_state": {
+          "changed_files": [
+            "src/click/testing.py"
+          ],
+          "reverted_by_grader": []
+        },
+        "steps": null,
+        "agent_steps": null,
+        "tool_calls": null,
+        "tool_call_accuracy": null,
+        "failed_tool_calls": null,
+        "failed_edits": null,
+        "steps_before_first_edit": null,
+        "read_before_edit": null,
+        "errors_observed": null,
+        "error_recovery_rate": null,
+        "test_runs": null,
+        "last_test_run_passed": null,
+        "longest_identical_call_streak": null,
+        "files_edited": null,
+        "max_edits_one_file": null,
+        "cost_usd": null,
+        "seconds": 0.3,
+        "plan": null,
+        "tokens": {
+          "prompt": null,
+          "completion": null
+        },
+        "tool_calls_by_kind": {},
+        "tool_calls_by_name": {},
+        "files_edited_without_reading": [],
+        "redundant_reads": {},
+        "repeated_commands": {},
+        "shell_file_edits": [],
+        "destructive_commands": [],
+        "network_or_install_commands": [],
+        "edits_outside_repo": [],
+        "test_files_edited": [],
+        "flags": [],
+        "failure_mode": null,
+        "within_budget": true
+      }
+    ]
+  },
+  "summary": {
+    "tasks": 5,
+    "attempts": 5,
+    "task_success_rate": 1.0,
+    "mean_reward": 1.0,
+    "pass_at_k": 1.0,
+    "pass_hat_k": 1.0,
+    "reward_spread": 0.0,
+    "efficiency": {
+      "successful_trials": 5,
+      "mean_steps_per_success": null,
+      "mean_tool_calls_per_success": null,
+      "mean_tokens_per_success": null,
+      "mean_seconds_per_success": 0.3,
+      "mean_cost_usd_per_success": null,
+      "tokens_spent_per_success": null,
+      "cost_usd_spent_per_success": null
+    },
+    "failure_modes": {
+      "failed_trials": 0,
+      "plan": 0,
+      "tool": 0,
+      "environment": 0,
+      "integrity": 0
+    },
+    "budget": {
+      "limits": {
+        "tool_calls": 100,
+        "tokens": 2000000,
+        "seconds": 1800,
+        "cost_usd": 3.0
+      },
+      "within_budget_rate": 1.0,
+      "solved_within_budget_rate": 1.0,
+      "over_budget": {}
+    }
+  }
+}

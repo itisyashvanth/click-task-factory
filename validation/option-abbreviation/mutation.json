@@ -1,0 +1,150 @@
+{
+  "feature_kill_rate": 1.0,
+  "candidates": 22,
+  "tested": 14,
+  "valid": 10,
+  "killed": 10,
+  "kill_rate": 1.0,
+  "mutants": [
+    {
+      "file": "src/click/core.py",
+      "line": 116,
+      "operator": "false->true",
+      "original": "    return False",
+      "mutated": "    return True",
+      "status": "killed",
+      "failing_tests": 4,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 395,
+      "operator": "in->not-in",
+      "original": "        possibilities = \", \".join(f\"'{rep}'\" for rep in representatives)",
+      "mutated": "        possibilities = \", \".join(f\"'{rep}'\" for rep not in representatives)",
+      "status": "invalid",
+      "failing_tests": 0,
+      "killed_by": ""
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 397,
+      "operator": "raise-removed",
+      "original": "        raise NoSuchOption(",
+      "mutated": "        pass",
+      "status": "invalid",
+      "failing_tests": 0,
+      "killed_by": ""
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 392,
+      "operator": "int+1",
+      "original": "        if len(representatives) == 1:",
+      "mutated": "        if len(representatives) == 2:",
+      "status": "killed",
+      "failing_tests": 12,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 378,
+      "operator": "ne->eq",
+      "original": "        if len(prefix) != 2 or not name:",
+      "mutated": "        if len(prefix) == 2 or not name:",
+      "status": "killed",
+      "failing_tests": 12,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 392,
+      "operator": "eq->ne",
+      "original": "        if len(representatives) == 1:",
+      "mutated": "        if len(representatives) != 1:",
+      "status": "killed",
+      "failing_tests": 12,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 396,
+      "operator": "string-altered",
+      "original": "        message = _(\"Option '{name}' is ambiguous, could be: {possibilities}.\")",
+      "mutated": "        message = _(\"MUTATED Option '{name}' is ambiguous, could be: {possibilities}.\")",
+      "status": "killed",
+      "failing_tests": 5,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 393,
+      "operator": "return-none",
+      "original": "            return representatives[0]",
+      "mutated": "            return None",
+      "status": "killed",
+      "failing_tests": 9,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 378,
+      "operator": "or->and",
+      "original": "        if len(prefix) != 2 or not name:",
+      "mutated": "        if len(prefix) != 2 and not name:",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 110,
+      "operator": "not-removed",
+      "original": "    if value is not None:",
+      "mutated": "    if value is None:",
+      "status": "killed",
+      "failing_tests": 13,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 413,
+      "operator": "raise-removed",
+      "original": "                raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)",
+      "mutated": "                pass",
+      "status": "killed",
+      "failing_tests": 4,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 257,
+      "operator": "false->true",
+      "original": "        self.allow_option_abbreviation: bool = False",
+      "mutated": "        self.allow_option_abbreviation: bool = True",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 395,
+      "operator": "string-altered",
+      "original": "        possibilities = \", \".join(f\"'{rep}'\" for rep in representatives)",
+      "mutated": "        possibilities = \", \"MUTATED .join(f\"'{rep}'\" for rep in representatives)",
+      "status": "invalid",
+      "failing_tests": 0,
+      "killed_by": ""
+    },
+    {
+      "file": "src/click/parser.py",
+      "line": 390,
+      "operator": "in->not-in",
+      "original": "        representatives = sorted(min(names) for names in candidates.values())",
+      "mutated": "        representatives = sorted(min(names) for names not in candidates.values())",
+      "status": "invalid",
+      "failing_tests": 0,
+      "killed_by": ""
+    }
+  ]
+}

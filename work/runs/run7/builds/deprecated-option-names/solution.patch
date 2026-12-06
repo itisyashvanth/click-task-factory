@@ -1,0 +1,567 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..3dd5f25 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -24,6 +24,7 @@ from . import types
+ from ._utils import FLAG_NEEDS_VALUE
+ from ._utils import UNSET
+ from .exceptions import Abort
++from .exceptions import BadOptionUsage
+ from .exceptions import BadParameter
+ from .exceptions import ClickException
+ from .exceptions import Exit
+@@ -121,6 +122,60 @@ def _format_deprecated_suffix(deprecated: bool | str) -> str:
+     return ""
+ 
+ 
++def _inherit_bool_setting(
++    value: bool | None, parent: Context | None, name: str, default: bool
++) -> bool:
++    """Resolve an inherited boolean context setting: the explicit value if
++    given, else the parent context's attribute ``name``, else ``default``.
++    """
++    if value is not None:
++        return bool(value)
++
++    if parent is not None:
++        return bool(getattr(parent, name))
++
++    return default
++
++
++def _report_deprecated_opts(
++    ctx: Context, used: cabc.Sequence[tuple[Option, str]]
++) -> None:
++    """Reject or warn about deprecated option strings used in a parse.
++
++    Raises :exc:`BadOptionUsage` for the first entry if
++    :attr:`Context.reject_deprecated_opts` is set. Otherwise writes one
++    warning per entry, at most once per invocation tree.
++    """
++    if not used or ctx.resilient_parsing:
++        return
++
++    if ctx.reject_deprecated_opts:
++        option, name = used[0]
++        message = _(
++            "Option {name!r} is no longer supported. Use {replacement!r} instead."
++        ).format(name=name, replacement=option.opts[0])
++        raise BadOptionUsage(name, message, ctx=ctx)
++
++    if not ctx.warn_deprecated_opts:
++        return
++
++    warned = ctx.find_root()._deprecated_opts_warned
++
++    for option, name in used:
++        key = (id(option), name)
++
++        if key in warned:
++            continue
++
++        message = _(
++            "DeprecationWarning: The option {name!r} is deprecated."
++            " Use {replacement!r} instead."
++        ).format(name=name, replacement=option.opts[0])
++        echo(style(message, fg="red"), err=True)
++        # Keep a reference to the option so its id cannot be reused.
++        warned[key] = option
++
++
+ def batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]:
+     return list(zip(*repeat(iter(iterable), batch_size), strict=False))
+ 
+@@ -280,6 +335,16 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param warn_deprecated_opts: Print a warning when a deprecated option
++        spelling (see ``Option(deprecated_opts=...)``) is used. Defaults
++        to the value from the parent context, or ``True``.
++    :param reject_deprecated_opts: Treat any use of a deprecated option
++        spelling as a usage error. Defaults to the value from the parent
++        context, or ``False``.
++
++    .. versionchanged:: 8.6
++        Added the ``warn_deprecated_opts`` and ``reject_deprecated_opts``
++        parameters.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +401,10 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    warn_deprecated_opts: bool
++    reject_deprecated_opts: bool
++    _deprecated_opts_used: list[tuple[Option, str]]
++    _deprecated_opts_warned: dict[tuple[int, str], Option]
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +429,8 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        warn_deprecated_opts: bool | None = None,
++        reject_deprecated_opts: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +578,27 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        #: Print a warning when a deprecated option spelling is used.
++        #:
++        #: .. versionadded:: 8.6
++        self.warn_deprecated_opts = _inherit_bool_setting(
++            warn_deprecated_opts, parent, "warn_deprecated_opts", True
++        )
++
++        #: Treat any use of a deprecated option spelling as a usage error.
++        #:
++        #: .. versionadded:: 8.6
++        self.reject_deprecated_opts = _inherit_bool_setting(
++            reject_deprecated_opts, parent, "reject_deprecated_opts", False
++        )
++
++        # Deprecated option strings used at this command level, never
++        # shared with the parent context.
++        self._deprecated_opts_used = []
++        # Warnings already printed in this invocation tree. Only the root
++        # context's mapping is used.
++        self._deprecated_opts_warned = {}
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -956,6 +1048,31 @@ class Context:
+         """
+         return self._parameter_source.get(name)
+ 
++    def get_deprecated_opts_used(
++        self, name: str, *, inherit: bool = False
++    ) -> list[str]:
++        """Get the deprecated option strings, as declared, that were used on
++        the command line for the parameter ``name`` at this command level.
++
++        :param name: The name of the parameter.
++        :param inherit: Look up the record of the nearest context, starting
++            with this one, whose command declares a parameter ``name``.
++
++        .. versionadded:: 8.6
++        """
++        if inherit:
++            node: Context | None = self
++
++            while node is not None:
++                if any(param.name == name for param in node.command.params):
++                    return node.get_deprecated_opts_used(name)
++
++                node = node.parent
++
++            return []
++
++        return [opt for param, opt in self._deprecated_opts_used if param.name == name]
++
+ 
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+@@ -1186,7 +1303,12 @@ class Command:
+         """
+         all_names = dict.fromkeys(ctx.help_option_names)
+         for param in self.params:
+-            for name in (*param.opts, *param.secondary_opts):
++            deprecated: cabc.Sequence[str] = ()
++
++            if isinstance(param, Option):
++                deprecated = getattr(param, "deprecated_opts", None) or ()
++
++            for name in (*param.opts, *param.secondary_opts, *deprecated):
+                 all_names.pop(name, None)
+         return list(all_names)
+ 
+@@ -1371,6 +1493,12 @@ class Command:
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
++        # Record the deprecated option strings used in this parse, then
++        # reject or warn about them before any parameter is processed.
++        deprecated_used = list(parser.deprecated_opts_used)
++        ctx._deprecated_opts_used = deprecated_used
++        _report_deprecated_opts(ctx, deprecated_used)
++
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+@@ -2206,6 +2334,60 @@ def _check_iter(value: cabc.Iterable[V]) -> cabc.Iterator[V]:
+     return iter(value)
+ 
+ 
++def _collect_deprecated_opts(value: t.Any) -> list[t.Any]:
++    """Check the ``deprecated_opts`` argument as a whole and return its
++    entries, consumed exactly once into a new list.
++    """
++    if value is None:
++        return []
++
++    if isinstance(value, str):
++        raise TypeError(
++            "deprecated_opts must be a sequence of option strings, not a"
++            " single string."
++        )
++
++    try:
++        iterator = iter(value)
++    except TypeError:
++        raise TypeError(
++            "deprecated_opts must be a sequence of option strings, not"
++            f" {type(value).__name__}."
++        ) from None
++
++    return list(iterator)
++
++
++def _check_deprecated_opt_entry(entry: t.Any) -> str:
++    """Check the form of a single ``deprecated_opts`` entry and return it."""
++    if not isinstance(entry, str):
++        raise TypeError(
++            f"deprecated_opts entries must be strings, not {type(entry).__name__}."
++        )
++
++    if "/" in entry:
++        raise TypeError(
++            "deprecated_opts entries cannot declare secondary names."
++        )
++
++    if "=" in entry or any(ch.isspace() for ch in entry):
++        raise TypeError(
++            f"deprecated_opts entry {entry!r} must not contain '=' or whitespace."
++        )
++
++    if not entry or entry[0].isalnum():
++        raise TypeError(
++            f"deprecated_opts entry {entry!r} must start with a prefix character."
++        )
++
++    if not _split_opt(entry)[1]:
++        raise TypeError(
++            f"deprecated_opts entry {entry!r} must have a name after the prefix."
++        )
++
++    return entry
++
++
+ class Parameter(ABC):
+     r"""A parameter to a command comes in two versions: they are either
+     :class:`Option`\s or :class:`Argument`\s.  Other subclasses are currently
+@@ -2932,8 +3114,15 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param deprecated_opts: Extra option strings that are still accepted
++        but print a deprecation warning pointing to the first primary
++        name. They are hidden from help, completion and suggestions.
++        Keyword-only.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
++    .. versionchanged:: 8.6
++        Added the ``deprecated_opts`` parameter.
++
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+         ``bool``) are passed through unchanged instead of being stringified.
+@@ -2979,6 +3168,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    deprecated_opts: list[str]
+ 
+     def __init__(
+         self,
+@@ -2999,6 +3189,8 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        *,
++        deprecated_opts: cabc.Sequence[str] | None = None,
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3057,6 +3249,10 @@ class Option(Parameter):
+         # Phase 5: validate. Raises on illegal kwarg combinations.
+         self._validate(prompt, deprecated)
+ 
++        # Phase 6: deprecated alternative names. Always validated, even when
++        # running with ``python -O``.
++        self.deprecated_opts = self._check_deprecated_opts(deprecated_opts)
++
+     @property
+     def is_bool_flag(self) -> bool:
+         """``True`` when this option is a flag with a boolean type.
+@@ -3197,6 +3393,28 @@ class Option(Parameter):
+             if self.is_flag:
+                 raise TypeError("'count' is not valid with 'is_flag'.")
+ 
++    def _check_deprecated_opts(self, value: t.Any) -> list[str]:
++        """Validate the ``deprecated_opts`` argument and return its entries
++        as a new list. Raises :class:`TypeError` for invalid values.
++        """
++        rv: list[str] = []
++
++        for entry in _collect_deprecated_opts(value):
++            name = _check_deprecated_opt_entry(entry)
++
++            if name in self.opts or name in self.secondary_opts or name in rv:
++                raise TypeError(f"{name!r} is already declared for this option.")
++
++            rv.append(name)
++
++        if rv and not self.opts:
++            raise TypeError(
++                "deprecated_opts requires the option to declare at least one"
++                " primary option name."
++            )
++
++        return rv
++
+     def to_info_dict(self) -> dict[str, t.Any]:
+         """
+         .. versionchanged:: 8.5.0
+@@ -3217,6 +3435,10 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++
++        if self.deprecated_opts:
++            info_dict["deprecated_opts"] = list(self.deprecated_opts)
++
+         return info_dict
+ 
+     def get_default(
+@@ -3323,6 +3545,12 @@ class Option(Parameter):
+         return name, opts, secondary_opts
+ 
+     def add_to_parser(self, parser: _OptionParser, ctx: Context) -> None:
++        # Deprecated names act like primary names, so they are only passed
++        # along with ``self.opts``, never with the secondary names.
++        deprecated_kwargs: dict[str, t.Any] = (
++            {"deprecated_opts": self.deprecated_opts} if self.deprecated_opts else {}
++        )
++
+         if self.multiple:
+             action = "append"
+         elif self.count:
+@@ -3335,7 +3563,12 @@ class Option(Parameter):
+ 
+             if self.is_bool_flag and self.secondary_opts:
+                 parser.add_option(
+-                    obj=self, opts=self.opts, dest=self.name, action=action, const=True
++                    obj=self,
++                    opts=self.opts,
++                    dest=self.name,
++                    action=action,
++                    const=True,
++                    **deprecated_kwargs,
+                 )
+                 parser.add_option(
+                     obj=self,
+@@ -3354,6 +3587,7 @@ class Option(Parameter):
+                     # constant (``True`` for bool flags) so the raw :attr:`flag_value`
+                     # can keep the sentinel.
+                     const=self.flag_activation_value,
++                    **deprecated_kwargs,
+                 )
+         else:
+             parser.add_option(
+@@ -3362,6 +3596,7 @@ class Option(Parameter):
+                 dest=self.name,
+                 action=action,
+                 nargs=self.nargs,
++                **deprecated_kwargs,
+             )
+ 
+     def get_help_spec(self, ctx: Context) -> str:
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..634ba5a 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -261,6 +261,17 @@ class _OptionParser:
+         self._long_opt: dict[str, _Option] = {}
+         self._opt_prefixes = {"-", "--"}
+         self._args: list[_Argument] = []
++        # Deprecated option strings, mapped from their normalized form to
++        # the option they belong to and their declared spelling. They are
++        # kept apart from ``_short_opt`` and ``_long_opt`` so they are never
++        # suggested and so normal names always take precedence.
++        self._deprecated_short_opt: dict[str, tuple[_Option, str]] = {}
++        self._deprecated_long_opt: dict[str, tuple[_Option, str]] = {}
++        #: The deprecated option strings used during the last parse, as
++        #: ``(option, declared_string)`` pairs in processing order. Each
++        #: normalized string is recorded at most once.
++        self.deprecated_opts_used: list[tuple[CoreOption, str]] = []
++        self._deprecated_opts_seen: set[str] = set()
+ 
+     def add_option(
+         self,
+@@ -270,6 +281,7 @@ class _OptionParser:
+         action: str | None = None,
+         nargs: int = 1,
+         const: t.Any | None = None,
++        deprecated_opts: cabc.Sequence[str] | None = None,
+     ) -> None:
+         """Adds a new option named `dest` to the parser.  The destination
+         is not inferred (unlike with optparse) and needs to be explicitly
+@@ -278,14 +290,61 @@ class _OptionParser:
+ 
+         The `obj` can be used to identify the option in the order list
+         that is returned from the parser.
++
++        `deprecated_opts` are extra option strings that behave like `opts`
++        but are recorded in :attr:`deprecated_opts_used` when used. They
++        are never suggested, and normal option names take precedence over
++        them.
+         """
+         opts = [_normalize_opt(opt, self.ctx) for opt in opts]
+         option = _Option(obj, opts, dest, action=action, nargs=nargs, const=const)
++        # Validate every deprecated string before changing any state.
++        deprecated_short, deprecated_long, deprecated_prefixes = (
++            self._split_deprecated_opts(deprecated_opts)
++        )
++
+         self._opt_prefixes.update(option.prefixes)
++        self._opt_prefixes.update(deprecated_prefixes)
+         for opt in option._short_opts:
+             self._short_opt[opt] = option
+         for opt in option._long_opts:
+             self._long_opt[opt] = option
++        for norm, declared in deprecated_short:
++            self._deprecated_short_opt[norm] = (option, declared)
++        for norm, declared in deprecated_long:
++            self._deprecated_long_opt[norm] = (option, declared)
++
++    def _split_deprecated_opts(
++        self, deprecated_opts: cabc.Sequence[str] | None
++    ) -> tuple[list[tuple[str, str]], list[tuple[str, str]], set[str]]:
++        """Normalize and validate deprecated option strings, without changing
++        any parser state. Returns the short and long ``(normalized,
++        declared)`` pairs and the prefixes they use.
++        """
++        short: list[tuple[str, str]] = []
++        long: list[tuple[str, str]] = []
++        prefixes: set[str] = set()
++
++        for declared in deprecated_opts or ():
++            norm = _normalize_opt(declared, self.ctx)
++            prefix, value = _split_opt(norm)
++
++            if not prefix:
++                raise ValueError(
++                    _("Invalid start character for option ({option})").format(
++                        option=norm
++                    )
++                )
++
++            prefixes.add(prefix[0])
++
++            if len(prefix) == 1 and len(value) == 1:
++                short.append((norm, declared))
++            else:
++                long.append((norm, declared))
++                prefixes.add(prefix)
++
++        return short, long, prefixes
+ 
+     def add_argument(self, obj: CoreArgument, dest: str | None, nargs: int = 1) -> None:
+         """Adds a positional argument named `dest` to the parser.
+@@ -304,6 +363,8 @@ class _OptionParser:
+         appear on the command line.  If arguments appear multiple times they
+         will be memorized multiple times as well.
+         """
++        self.deprecated_opts_used = []
++        self._deprecated_opts_seen = set()
+         state = _ParsingState(args)
+         try:
+             self._process_args_for_options(state)
+@@ -363,10 +424,7 @@ class _OptionParser:
+     def _match_long_opt(
+         self, opt: str, explicit_value: str | None, state: _ParsingState
+     ) -> None:
+-        if opt not in self._long_opt:
+-            raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)
+-
+-        option = self._long_opt[opt]
++        option, deprecated_name = self._lookup_long_opt(opt)
+         if option.takes_value:
+             # At this point it's safe to modify rargs by injecting the
+             # explicit value, because no exception is raised in this
+@@ -386,6 +444,31 @@ class _OptionParser:
+             value = UNSET
+ 
+         option.process(value, state)
++        self._record_deprecated_opt(opt, option, deprecated_name)
++
++    def _lookup_long_opt(self, opt: str) -> tuple[_Option, str | None]:
++        """Find the option for a normalized long string, checking normal
++        names before deprecated ones. Returns the option and the declared
++        deprecated spelling, or ``None`` if a normal name matched.
++        """
++        if opt in self._long_opt:
++            return self._long_opt[opt], None
++
++        if opt in self._deprecated_long_opt:
++            return self._deprecated_long_opt[opt]
++
++        raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)
++
++    def _lookup_short_opt(self, opt: str) -> tuple[_Option | None, str | None]:
++        """Find the option for a normalized short string, checking normal
++        names before deprecated ones. Returns ``(None, None)`` if unknown.
++        """
++        option = self._short_opt.get(opt)
++
++        if option is None and opt in self._deprecated_short_opt:
++            return self._deprecated_short_opt[opt]
++
++        return option, None
+ 
+     def _match_short_opt(self, arg: str, state: _ParsingState) -> None:
+         stop = False
+@@ -395,7 +478,7 @@ class _OptionParser:
+ 
+         for ch in arg[1:]:
+             opt = _normalize_opt(f"{prefix}{ch}", self.ctx)
+-            option = self._short_opt.get(opt)
++            option, deprecated_name = self._lookup_short_opt(opt)
+             i += 1
+ 
+             if not option:
+@@ -416,6 +499,7 @@ class _OptionParser:
+                 value = UNSET
+ 
+             option.process(value, state)
++            self._record_deprecated_opt(opt, option, deprecated_name)
+ 
+             if stop:
+                 break
+@@ -427,6 +511,19 @@ class _OptionParser:
+         if self.ignore_unknown_options and unknown_options:
+             state.largs.append(f"{prefix}{''.join(unknown_options)}")
+ 
++    def _record_deprecated_opt(
++        self, opt: str, option: _Option, declared: str | None
++    ) -> None:
++        """Record that the normalized deprecated string ``opt`` was used,
++        once per parse. Does nothing if ``declared`` is ``None``, meaning a
++        normal name matched.
++        """
++        if declared is None or opt in self._deprecated_opts_seen:
++            return
++
++        self._deprecated_opts_seen.add(opt)
++        self.deprecated_opts_used.append((option.obj, declared))
++
+     def _get_value_from_state(
+         self, option_name: str, option: _Option, state: _ParsingState
+     ) -> str | cabc.Sequence[str] | T_UNSET | T_FLAG_NEEDS_VALUE:

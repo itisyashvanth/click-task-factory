@@ -1,0 +1,95 @@
+{
+ "reward": 0.0,
+ "regression_total": 2434,
+ "regression_broken": [],
+ "regression_broken_count": 0,
+ "feature_total": 15,
+ "feature_passed": 0,
+ "feature_failed": [
+  "test_feature.py::test_chaining_output_after_invoke",
+  "test_feature.py::test_ctx_exit_and_sys_exit_int_not_chained",
+  "test_feature.py::test_default_expected_zero_succeeds_including_sys_exit_zero",
+  "test_feature.py::test_default_raises_on_nonzero_with_exact_message",
+  "test_feature.py::test_matching_exit_code_wins_over_exception",
+  "test_feature.py::test_no_output_placeholder",
+  "test_feature.py::test_raises_under_python_optimize",
+  "test_feature.py::test_stderr_output_included",
+  "test_feature.py::test_success_returns_same_result_and_unchanged",
+  "test_feature.py::test_sys_exit_string_message_not_chained",
+  "test_feature.py::test_trailing_newline_kept_in_message",
+  "test_feature.py::test_unhandled_exception_is_chained",
+  "test_feature.py::test_usage_error_unknown_option",
+  "test_feature.py::test_whitespace_only_output_not_treated_as_empty",
+  "test_feature.py::test_works_on_directly_constructed_result"
+ ],
+ "collection_errors": [],
+ "canaries_checked": 4,
+ "requirements": {
+  "B1": {
+   "description": "assert_exit_code(expected) returns the identical Result object (is result) when exit_code == expected and raises nothing.",
+   "tests": 7,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B2": {
+   "description": "expected defaults to 0: assert_exit_code() succeeds for a normally finishing command and raises AssertionError for a non-zero exit code.",
+   "tests": 6,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B3": {
+   "description": "On mismatch an AssertionError is raised explicitly, not with an assert statement.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B4": {
+   "description": "On mismatch str(error) is exactly f\"Expected exit code {expected}, got {exit_code}.\\nOutput:\\n{result.output}\", with the output unchanged, including trailing newlines and stderr content.",
+   "tests": 11,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B5": {
+   "description": "When result.output == \"\", the output part of the message is the literal '(no output)'.",
+   "tests": 4,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B6": {
+   "description": "On mismatch, if result.exception is set and is not a SystemExit, error.__cause__ is result.exception.",
+   "tests": 2,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B7": {
+   "description": "On mismatch, if result.exception is None or is a SystemExit (usage error, ctx.exit(n), sys.exit(n)), error.__cause__ is None.",
+   "tests": 5,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B8": {
+   "description": "Only the exit code is checked: a command that raised an unhandled exception (exit_code 1) passes assert_exit_code(1).",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B9": {
+   "description": "The method works on Result objects built directly with the existing constructor, not only on those returned by CliRunner.invoke.",
+   "tests": 2,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B10": {
+   "description": "Usage error with an unknown option: assert_exit_code(2) succeeds, and assert_exit_code(0) raises with the usage error text in the message.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B11": {
+   "description": "Chaining works: runner.invoke(cli).assert_exit_code().output returns the captured output.",
+   "tests": 2,
+   "passed": 0,
+   "status": "not met"
+  }
+ }
+}

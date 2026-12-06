@@ -1,0 +1,49 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..674f860 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -309,6 +309,44 @@ class Result:
+             "\r\n", "\n"
+         )
+ 
++    def assert_exit_code(self, expected: int = 0) -> Result:
++        """Check that the invoked command exited with the expected exit code.
++
++        On mismatch, the raised error's message includes the captured
++        :attr:`output`. If the command raised an exception other than
++        :exc:`SystemExit`, the error is chained to it. The result is
++        returned on success, so the call can be chained after
++        :meth:`CliRunner.invoke`.
++
++        .. code-block:: python
++
++            result = runner.invoke(cli, ["--bad"]).assert_exit_code(2)
++
++        :param expected: The expected exit code. Defaults to ``0``.
++        :return: This result object.
++        :raises AssertionError: If :attr:`exit_code` does not equal
++            ``expected``.
++
++        .. versionadded:: 8.5.0
++        """
++        if self.exit_code == expected:
++            return self
++
++        output = self.output
++
++        if output == "":
++            output = "(no output)"
++
++        message = (
++            f"Expected exit code {expected}, got {self.exit_code}.\n"
++            f"Output:\n{output}"
++        )
++
++        if self.exception is not None and not isinstance(self.exception, SystemExit):
++            raise AssertionError(message) from self.exception
++
++        raise AssertionError(message)
++
+     def __repr__(self) -> str:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"

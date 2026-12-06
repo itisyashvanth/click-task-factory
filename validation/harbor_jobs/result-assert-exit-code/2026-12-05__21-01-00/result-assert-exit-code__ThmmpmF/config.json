@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "~/innodata-hackathon/tasks/click-8.5.1/result-assert-exit-code"
+    },
+    "trial_name": "result-assert-exit-code__ThmmpmF",
+    "trials_dir": "~/innodata-hackathon/validation/harbor_jobs/result-assert-exit-code/2026-12-05__21-01-00",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "421aff24-4d1b-4630-a338-704d3aaf18ac"
+}

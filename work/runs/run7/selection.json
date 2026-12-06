@@ -1,0 +1,162 @@
+[
+  {
+    "id": "command-aliases",
+    "title": "Command aliases resolved by Group dispatch, help, completion and error suggestions",
+    "kind": "command_dispatch",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {
+        "aliases@HEAD": 2,
+        "aliases@origin/main": 2
+      },
+      "novel": false
+    },
+    "decision": "rejected: already exists upstream"
+  },
+  {
+    "id": "deprecated-option-names",
+    "title": "Deprecated alternative option names with usage-time warnings",
+    "kind": "parameter_validation",
+    "module": "src/click/parser.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 1
+  },
+  {
+    "id": "help-sections",
+    "title": "Named help sections for options and subcommands",
+    "kind": "help_output",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 2
+  },
+  {
+    "id": "prompt-for-missing",
+    "title": "Context setting to prompt for any missing required parameter",
+    "kind": "interactive_io",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 5
+  },
+  {
+    "id": "config-file-option",
+    "title": "config_option decorator that loads a file into default_map",
+    "kind": "context_config",
+    "module": "src/click/decorators.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 4
+  },
+  {
+    "id": "variadic-options",
+    "title": "Variadic options that consume values until the next option",
+    "kind": "other",
+    "module": "src/click/parser.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "backup",
+    "rank": 10
+  },
+  {
+    "id": "keyvalue-type-aggregation",
+    "title": "KeyValue parameter type aggregated into a dict",
+    "kind": "type_conversion",
+    "module": "src/click/types.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 3
+  },
+  {
+    "id": "group-default-command",
+    "title": "Default subcommand for groups",
+    "kind": "command_dispatch",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 7
+  },
+  {
+    "id": "argument-files",
+    "title": "@file argument expansion context setting",
+    "kind": "context_config",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "backup",
+    "rank": 8
+  },
+  {
+    "id": "clirunner-complete",
+    "title": "CliRunner.complete to test shell completion end to end",
+    "kind": "testing_utilities",
+    "module": "src/click/testing.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {
+        "complete@HEAD": 1,
+        "complete@origin/main": 1
+      },
+      "novel": false
+    },
+    "decision": "rejected: already exists upstream"
+  },
+  {
+    "id": "help-all-option",
+    "title": "--help-all option that prints the help of every subcommand recursively",
+    "kind": "help_output",
+    "module": "src/click/decorators.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "backup",
+    "rank": 9
+  },
+  {
+    "id": "parameter-depends-on",
+    "title": "Declare processing dependencies between parameters",
+    "kind": "other",
+    "module": "src/click/core.py",
+    "novelty": {
+      "upstream_ref": "origin/main",
+      "hits": {},
+      "novel": true
+    },
+    "decision": "selected",
+    "rank": 6
+  }
+]

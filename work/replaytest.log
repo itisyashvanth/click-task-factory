@@ -1,0 +1,28 @@
+22:13:31 INFO    ideas: 11 generated, 10 eligible, 5 selected
+22:13:31 INFO    === building option-conflicts-with (parameter_validation)
+22:13:47 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+22:14:09 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+22:14:10 INFO      polish: maintainability 0.8 -> 1.0, kept
+22:14:23 INFO    validation: ok=False f2p=17 p2p=2434 problems=['2 feature test(s) fail even with the reference patch']
+22:14:23 INFO      strengthen: coverage 0.9506 -> None, f2p 16 -> 17, rejected
+22:14:23 INFO    === building byte-size-type (type_conversion)
+22:14:35 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+22:14:53 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+22:14:54 INFO      polish: maintainability 0.9 -> 0.9, rejected
+22:14:55 INFO    === building option-abbreviation (command_dispatch)
+22:15:08 INFO    validation: ok=False f2p=14 p2p=2434 problems=['2 feature test(s) fail even with the reference patch']
+22:15:20 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+22:15:38 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+22:15:39 INFO      polish: maintainability 0.8 -> 1.0, kept
+22:15:40 INFO    === building prompt-max-attempts (interactive_io)
+22:15:43 INFO    validation: ok=False f2p=0 p2p=0 problems=['the feature test file fails to import/collect even with the patch', '2434 existing test(s) fail with the patch', '16 feature test(s) fail even with the reference patch', 'only 0 fail-to-pass tests (need >= 4)']
+22:15:54 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+22:16:12 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+22:16:13 INFO      polish: maintainability 0.8 -> 1.0, kept
+22:16:26 INFO    validation: ok=True f2p=19 p2p=2434 problems=[]
+22:16:27 INFO      strengthen: coverage 0.9851 -> 1.0, f2p 16 -> 19, kept
+22:16:27 INFO    === building result-assert-exit-code (testing_utilities)
+22:16:40 INFO    validation: ok=True f2p=15 p2p=2434 problems=[]
+22:16:57 INFO    validation: ok=True f2p=15 p2p=2434 problems=[]
+22:16:58 INFO      polish: maintainability 0.9 -> 1.0, kept
+22:16:59 INFO    built 5 tasks: ['option-conflicts-with', 'byte-size-type', 'option-abbreviation', 'prompt-max-attempts', 'result-assert-exit-code']

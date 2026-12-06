@@ -1,0 +1,9 @@
+23:53:54 INFO    base suite at cf19179e8e2f: {'passed': 2434, 'xfailed': 1, 'skipped': 24}
+23:53:55 INFO    ideas: 11 generated, 10 eligible, 5 selected
+23:53:55 INFO    === building option-conflicts-with (parameter_validation)
+00:24:37 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+00:25:01 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+00:25:02 INFO      polish: maintainability 0.8 -> 1.0, kept
+00:25:16 INFO    validation: ok=False f2p=17 p2p=2434 problems=['2 feature test(s) fail even with the reference patch']
+00:25:16 INFO      strengthen: coverage 0.9506 -> None, f2p 16 -> 17, rejected
+00:25:16 INFO    === building byte-size-type (type_conversion)

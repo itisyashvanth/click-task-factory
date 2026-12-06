@@ -1,0 +1,18 @@
+[
+ "test_feature.py::test_actions_work_with_abbreviations",
+ "test_feature.py::test_aliases_resolve_and_error_names",
+ "test_feature.py::test_ambiguous_exception_attributes_one_entry_per_option",
+ "test_feature.py::test_ambiguous_prefix_runner_output",
+ "test_feature.py::test_boolean_flag_sides_are_distinct_options",
+ "test_feature.py::test_builtin_and_hidden_options_are_candidates",
+ "test_feature.py::test_context_setting_resolution_and_info_dict",
+ "test_feature.py::test_docstring_and_changelog",
+ "test_feature.py::test_exact_match_wins_over_prefix",
+ "test_feature.py::test_ignore_unknown_passthrough_and_resilient_parsing",
+ "test_feature.py::test_off_by_default_and_no_match_unchanged",
+ "test_feature.py::test_only_two_char_prefix_long_options_abbreviate",
+ "test_feature.py::test_option_parser_attribute",
+ "test_feature.py::test_subcommands_inherit_and_override",
+ "test_feature.py::test_token_normalize_func_applied_before_matching",
+ "test_feature.py::test_unique_prefix_resolves_with_values"
+]

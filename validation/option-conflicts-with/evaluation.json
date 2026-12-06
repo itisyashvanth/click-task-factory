@@ -1,0 +1,108 @@
+{
+  "task": "option-conflicts-with",
+  "instruction": {
+    "words": 3426,
+    "numbered_requirements": 24,
+    "feature_tests": 16
+  },
+  "patch_coverage": {
+    "added_executable_lines": 81,
+    "covered": 77,
+    "line_coverage": 0.9506,
+    "uncovered": [
+      "src/click/core.py:1014: return None",
+      "src/click/core.py:1027: return None",
+      "src/click/core.py:1062: if param.secondary_opts:",
+      "src/click/core.py:1063: return param.secondary_opts[0]"
+    ]
+  },
+  "blind_solve": {
+    "strong": {
+      "model": "claude-opus-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 128,
+      "implementation_distance": 0.736,
+      "quality": {
+        "lint_new": 0,
+        "lint_new_by_code": {},
+        "type_errors_new": 0,
+        "functions_touched": 4,
+        "max_cc_touched": 20,
+        "mean_cc_touched": 11.75,
+        "complex_functions_introduced": [
+          "src/click/core.py:Parameter.__init__ (cc 12 -> 20)",
+          "src/click/core.py:Command._check_conflicts (cc None -> 14)",
+          "src/click/core.py:Command.parse_args (cc 10 -> 11)"
+        ],
+        "added_lines": 128,
+        "maintainability": 0.7
+      }
+    },
+    "weak": {
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 1,
+      "solve_rate": 0.333,
+      "reward": 0.9583,
+      "solved": false,
+      "rewards": [
+        0.9375,
+        0.9375,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 126,
+      "implementation_distance": 0.835,
+      "quality": {
+        "lint_new": 0,
+        "lint_new_by_code": {},
+        "type_errors_new": 0,
+        "functions_touched": 7,
+        "max_cc_touched": 15,
+        "mean_cc_touched": 8.71,
+        "complex_functions_introduced": [
+          "src/click/core.py:_check_conflicts (cc None -> 15)",
+          "src/click/core.py:Command.parse_args (cc 10 -> 11)"
+        ],
+        "added_lines": 126,
+        "maintainability": 0.8
+      }
+    }
+  },
+  "difficulty": {
+    "label": "medium",
+    "inconclusive": false,
+    "rule": "majority of k independent blind attempts (weak, then strong)"
+  },
+  "reference_quality": {
+    "lint_new": 0,
+    "lint_new_by_code": {},
+    "type_errors_new": 0,
+    "functions_touched": 12,
+    "max_cc_touched": 12,
+    "mean_cc_touched": 5.75,
+    "complex_functions_introduced": [],
+    "added_lines": 197,
+    "maintainability": 1.0
+  }
+}

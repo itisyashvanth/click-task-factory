@@ -1,0 +1,28 @@
+# Environment for a task generated from {repo_name} at {base_tag}.
+# Builds the UNMODIFIED upstream repository at the recorded commit.
+FROM {python_image}
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git ca-certificates less \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Fetch exactly the base commit from upstream (no local files are copied in).
+RUN git init -q /app \
+    && git -C /app remote add origin {repo_url} \
+    && git -C /app fetch -q --depth 1 origin {base_commit} \
+    && git -C /app checkout -q --detach FETCH_HEAD \
+    && test "$(git -C /app rev-parse HEAD)" = "{base_commit}"
+
+# Install the project and its test runner now, so tests never need the network.
+RUN pip install --no-cache-dir -e /app "pytest=={pytest_version}"
+
+# click's own pinned lint/type/complexity tools: the verifier reports the
+# maintainability of a solution next to the reward (they never change the reward).
+RUN pip install --no-cache-dir {quality_tools}
+
+# Mark the pristine tree so tooling can confirm nothing was modified at build time.
+RUN git -C /app config user.email "factory@localhost" \
+    && git -C /app config user.name "task-factory" \
+    && test -z "$(git -C /app status --porcelain)"

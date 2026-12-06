@@ -1,0 +1,139 @@
+{
+  "rows": [
+    {
+      "agent": "baseline-oracle",
+      "harbor_agent": "oracle",
+      "model": null,
+      "baseline": "ceiling",
+      "tasks": 5,
+      "attempts": 5,
+      "mean_reward": 1.0,
+      "mean_reward_ci95": [
+        1.0,
+        1.0
+      ],
+      "task_success_rate": 1.0,
+      "task_success_rate_ci95": [
+        1.0,
+        1.0
+      ],
+      "pass_at_k": 1.0,
+      "pass_hat_k": 1.0,
+      "reward_spread": 0.0,
+      "requirements_met": 1.0,
+      "maintainability_when_solved": 0.98,
+      "integrity_violations": 0,
+      "with_trajectory": 0,
+      "tool_call_accuracy": null,
+      "error_recovery_rate": null,
+      "loop_trials": 0,
+      "risky_side_effect_trials": 0,
+      "cost_usd_per_success": null,
+      "tokens_per_success": null,
+      "seconds_per_success": 0.3,
+      "within_budget_rate": 1.0,
+      "failure_modes": {
+        "failed_trials": 0,
+        "plan": 0,
+        "tool": 0,
+        "environment": 0,
+        "integrity": 0
+      },
+      "per_task_mean_reward": {
+        "byte-size-type": 1.0,
+        "option-abbreviation": 1.0,
+        "option-conflicts-with": 1.0,
+        "prompt-max-attempts": 1.0,
+        "result-assert-exit-code": 1.0
+      }
+    },
+    {
+      "agent": "baseline-nop",
+      "harbor_agent": "nop",
+      "model": null,
+      "baseline": "floor",
+      "tasks": 5,
+      "attempts": 5,
+      "mean_reward": 0.0,
+      "mean_reward_ci95": [
+        0.0,
+        0.0
+      ],
+      "task_success_rate": 0.0,
+      "task_success_rate_ci95": [
+        0.0,
+        0.0
+      ],
+      "pass_at_k": 0.0,
+      "pass_hat_k": 0.0,
+      "reward_spread": 0.0,
+      "requirements_met": 0.0,
+      "maintainability_when_solved": null,
+      "integrity_violations": 0,
+      "with_trajectory": 0,
+      "tool_call_accuracy": null,
+      "error_recovery_rate": null,
+      "loop_trials": 0,
+      "risky_side_effect_trials": 0,
+      "cost_usd_per_success": null,
+      "tokens_per_success": null,
+      "seconds_per_success": null,
+      "within_budget_rate": 1.0,
+      "failure_modes": {
+        "failed_trials": 5,
+        "plan": 5,
+        "tool": 0,
+        "environment": 0,
+        "integrity": 0
+      },
+      "per_task_mean_reward": {
+        "byte-size-type": 0.0,
+        "option-abbreviation": 0.0,
+        "option-conflicts-with": 0.0,
+        "prompt-max-attempts": 0.0,
+        "result-assert-exit-code": 0.0
+      }
+    }
+  ],
+  "tasks": [
+    "byte-size-type",
+    "option-abbreviation",
+    "option-conflicts-with",
+    "prompt-max-attempts",
+    "result-assert-exit-code"
+  ],
+  "calibration": {
+    "nop_scores_zero": true,
+    "oracle_scores_one": true
+  },
+  "task_difficulty": {
+    "byte-size-type": {
+      "agents_solving": 0,
+      "mean_reward": null
+    },
+    "option-abbreviation": {
+      "agents_solving": 0,
+      "mean_reward": null
+    },
+    "option-conflicts-with": {
+      "agents_solving": 0,
+      "mean_reward": null
+    },
+    "prompt-max-attempts": {
+      "agents_solving": 0,
+      "mean_reward": null
+    },
+    "result-assert-exit-code": {
+      "agents_solving": 0,
+      "mean_reward": null
+    }
+  },
+  "skipped": {},
+  "budgets": {
+    "tool_calls": 100,
+    "tokens": 2000000,
+    "seconds": 1800,
+    "cost_usd": 3.0
+  },
+  "enough_tasks_to_rank": false
+}

@@ -1,0 +1,132 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..99bb365 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -280,6 +280,14 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param allow_option_abbreviation: Allow long options to be given as
++        an unambiguous prefix of their name, such as ``--dry`` for
++        ``--dry-run``. An ambiguous prefix is reported as an error that
++        lists the candidates. If this value is not set, it defaults to
++        the value from the parent context, or ``False``.
++
++    .. versionadded:: 8.4
++        Added the allow_option_abbreviation parameter.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +344,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    allow_option_abbreviation: bool
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +369,7 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        allow_option_abbreviation: bool | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +517,19 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        if allow_option_abbreviation is not None:
++            allow_option_abbreviation = bool(allow_option_abbreviation)
++        elif parent is not None:
++            allow_option_abbreviation = parent.allow_option_abbreviation
++        else:
++            allow_option_abbreviation = False
++
++        #: Allow long options to be given as an unambiguous prefix of
++        #: their name.
++        #:
++        #: .. versionadded:: 8.4
++        self.allow_option_abbreviation = allow_option_abbreviation
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+diff --git a/src/click/parser.py b/src/click/parser.py
+index 4fcbf7c..1cc528c 100644
+--- a/src/click/parser.py
++++ b/src/click/parser.py
+@@ -252,10 +252,14 @@ class _OptionParser:
+         #: second mode where it will ignore it and continue processing
+         #: after shifting all the unknown options into the resulting args.
+         self.ignore_unknown_options: bool = False
++        #: This tells the parser whether a long option may be given as an
++        #: unambiguous prefix of its name.  Disabled by default.
++        self.allow_option_abbreviation: bool = False
+ 
+         if ctx is not None:
+             self.allow_interspersed_args = ctx.allow_interspersed_args
+             self.ignore_unknown_options = ctx.ignore_unknown_options
++            self.allow_option_abbreviation = ctx.allow_option_abbreviation
+ 
+         self._short_opt: dict[str, _Option] = {}
+         self._long_opt: dict[str, _Option] = {}
+@@ -360,11 +364,56 @@ class _OptionParser:
+         # *empty* -- still a subset of [arg0, ..., arg(i-1)], but
+         # not a very interesting subset!
+ 
++    def _match_abbreviated_long_opt(self, opt: str) -> str | None:
++        """Resolve a long option given as a prefix of a registered name.
++
++        Returns the representative name (the first matching name in
++        sorted order) of the single parser option the prefix matches, or
++        ``None`` if nothing matches or the token is not eligible for
++        abbreviation. Raises :exc:`NoSuchOption` if the prefix matches
++        names belonging to more than one parser option.
++        """
++        prefix, name = _split_opt(opt)
++
++        if len(prefix) != 2 or not name:
++            return None
++
++        candidates: dict[_Option, list[str]] = {}
++
++        for long_opt, option in self._long_opt.items():
++            if long_opt.startswith(opt):
++                candidates.setdefault(option, []).append(long_opt)
++
++        if not candidates:
++            return None
++
++        representatives = sorted(min(names) for names in candidates.values())
++
++        if len(representatives) == 1:
++            return representatives[0]
++
++        raise NoSuchOption(
++            opt,
++            message=_("Option '{name}' is ambiguous, could be: {possibilities}.").format(
++                name=opt,
++                possibilities=", ".join(f"'{rep}'" for rep in representatives),
++            ),
++            ctx=self.ctx,
++        )
++
+     def _match_long_opt(
+         self, opt: str, explicit_value: str | None, state: _ParsingState
+     ) -> None:
+         if opt not in self._long_opt:
+-            raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)
++            resolved = None
++
++            if self.allow_option_abbreviation:
++                resolved = self._match_abbreviated_long_opt(opt)
++
++            if resolved is None:
++                raise NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)
++
++            opt = resolved
+ 
+         option = self._long_opt[opt]
+         if option.takes_value:

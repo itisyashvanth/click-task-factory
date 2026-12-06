@@ -1,0 +1,104 @@
+{
+  "task": "prompt-max-attempts",
+  "instruction": {
+    "words": 5290,
+    "numbered_requirements": 29,
+    "feature_tests": 19
+  },
+  "patch_coverage": {
+    "added_executable_lines": 77,
+    "covered": 77,
+    "line_coverage": 1.0,
+    "uncovered": []
+  },
+  "blind_solve": {
+    "strong": {
+      "model": "claude-opus-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 19,
+      "feature_total": 19,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 101,
+      "implementation_distance": 0.671,
+      "quality": {
+        "lint_new": 0,
+        "lint_new_by_code": {},
+        "type_errors_new": 0,
+        "functions_touched": 8,
+        "max_cc_touched": 40,
+        "mean_cc_touched": 11.5,
+        "complex_functions_introduced": [
+          "src/click/core.py:Context.__init__ (cc 28 -> 40)",
+          "src/click/termui.py:prompt (cc 1 -> 20)",
+          "src/click/termui.py:confirm (cc 11 -> 13)"
+        ],
+        "added_lines": 101,
+        "maintainability": 0.7
+      }
+    },
+    "weak": {
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 19,
+      "feature_total": 19,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 112,
+      "implementation_distance": 0.737,
+      "quality": {
+        "lint_new": 0,
+        "lint_new_by_code": {},
+        "type_errors_new": 0,
+        "functions_touched": 8,
+        "max_cc_touched": 40,
+        "mean_cc_touched": 11.5,
+        "complex_functions_introduced": [
+          "src/click/core.py:Context.__init__ (cc 28 -> 40)",
+          "src/click/termui.py:prompt (cc 1 -> 20)",
+          "src/click/termui.py:confirm (cc 11 -> 13)"
+        ],
+        "added_lines": 112,
+        "maintainability": 0.7
+      }
+    }
+  },
+  "difficulty": {
+    "label": "easy",
+    "inconclusive": false,
+    "rule": "majority of k independent blind attempts (weak, then strong)"
+  },
+  "reference_quality": {
+    "lint_new": 0,
+    "lint_new_by_code": {},
+    "type_errors_new": 0,
+    "functions_touched": 14,
+    "max_cc_touched": 28,
+    "mean_cc_touched": 6.64,
+    "complex_functions_introduced": [],
+    "added_lines": 226,
+    "maintainability": 1.0
+  }
+}

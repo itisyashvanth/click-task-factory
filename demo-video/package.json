@@ -1,0 +1,22 @@
+{
+  "name": "coding-task-factory-demo",
+  "version": "1.0.0",
+  "description": "60-second product video for the Coding Task Factory (Remotion)",
+  "scripts": {
+    "data": "python3 make_data.py",
+    "audio": "node gen_audio.js",
+    "studio": "remotion studio src/index.ts",
+    "render": "npm run data && npm run voice && npm run audio && remotion render src/index.ts Demo out/coding-task-factory-demo.mp4 --codec=h264 --crf=18 --audio-codec=aac",
+    "voice": "node build_timeline.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@remotion/cli": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548"
+  },
+  "private": true
+}

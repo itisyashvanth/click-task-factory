@@ -1,0 +1,150 @@
+{
+  "feature_kill_rate": 0.917,
+  "candidates": 57,
+  "tested": 14,
+  "valid": 12,
+  "killed": 11,
+  "kill_rate": 0.917,
+  "mutants": [
+    {
+      "file": "src/click/core.py",
+      "line": 1043,
+      "operator": "return-none",
+      "original": "        return sharers[0]",
+      "mutated": "        return None",
+      "status": "killed",
+      "failing_tests": 9,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2584,
+      "operator": "string-altered",
+      "original": "                \"'conflicts_with' must be a string or a sequence of strings,\"",
+      "mutated": "                \"MUTATED 'conflicts_with' must be a string or a sequence of strings,\"",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 979,
+      "operator": "in->not-in",
+      "original": "    return ctx.get_parameter_source(name) in (",
+      "mutated": "    return ctx.get_parameter_source(name) not in (",
+      "status": "killed",
+      "failing_tests": 10,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 996,
+      "operator": "and->or",
+      "original": "            if other_name != param.name and _is_conflict_name_provided(",
+      "mutated": "            if other_name != param.name or _is_conflict_name_provided(",
+      "status": "killed",
+      "failing_tests": 6,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1537,
+      "operator": "int+1",
+      "original": "        second = _conflict_representative(ctx, params, param_order, pair[1])",
+      "mutated": "        second = _conflict_representative(ctx, params, param_order, pair[2])",
+      "status": "killed",
+      "failing_tests": 9,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2590,
+      "operator": "raise-removed",
+      "original": "                raise TypeError(",
+      "mutated": "                pass",
+      "status": "invalid",
+      "failing_tests": 0,
+      "killed_by": ""
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1024,
+      "operator": "not-removed",
+      "original": "        if sharer.value_from_envvar(ctx) is not None:",
+      "mutated": "        if sharer.value_from_envvar(ctx) is None:",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1040,
+      "operator": "eq->ne",
+      "original": "    sharers = [param for param in params if param.name == name]",
+      "mutated": "    sharers = [param for param in params if param.name != name]",
+      "status": "killed",
+      "failing_tests": 9,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1527,
+      "operator": "or->and",
+      "original": "        if ctx.resilient_parsing or not any(param.conflicts_with for param in params):",
+      "mutated": "        if ctx.resilient_parsing and not any(param.conflicts_with for param in params):",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 996,
+      "operator": "ne->eq",
+      "original": "            if other_name != param.name and _is_conflict_name_provided(",
+      "mutated": "            if other_name == param.name and _is_conflict_name_provided(",
+      "status": "killed",
+      "failing_tests": 10,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 977,
+      "operator": "false->true",
+      "original": "        return False",
+      "mutated": "        return True",
+      "status": "survived",
+      "failing_tests": 0,
+      "killed_by": ""
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 1541,
+      "operator": "string-altered",
+      "original": "            _(\"{kind} '{first}' cannot be used together with '{second}'.\").format(",
+      "mutated": "            _(\"MUTATED {kind} '{first}' cannot be used together with '{second}'.\").format(",
+      "status": "killed",
+      "failing_tests": 9,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 2591,
+      "operator": "string-altered",
+      "original": "                    f\"Each entry in 'conflicts_with' must be a string, got {entry!r}.\"",
+      "mutated": "                    f\"MUTATED Each entry in 'conflicts_with' must be a string, got {entry!r}.\"",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 964,
+      "operator": "in->not-in",
+      "original": "    known_names = {param.name for param in params if param.name}",
+      "mutated": "    known_names = {param.name for param not in params if param.name}",
+      "status": "invalid",
+      "failing_tests": 0,
+      "killed_by": ""
+    }
+  ]
+}

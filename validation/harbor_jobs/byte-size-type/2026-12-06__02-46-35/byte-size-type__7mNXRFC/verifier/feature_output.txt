@@ -1,0 +1,57 @@
+................FF                                                       [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_883 ____________________________
+
+    def test_option_default_883():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-883c9001ef'
+E       AssertionError: assert 'cli' == 'tf-883c9001ef'
+E         
+E         - tf-883c9001ef
+E         + cli
+
+test_883c9001ef.py:449: AssertionError
+____________________________ test_command_name_83c _____________________________
+
+    def test_command_name_83c():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-883c9001ef'
+E       AssertionError: assert 'cli' == 'tf-883c9001ef'
+E         
+E         - tf-883c9001ef
+E         + cli
+
+test_883c9001ef.py:460: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_883c9001ef.py::test_import_and_constructor
+PASSED test_883c9001ef.py::test_valid_string_conversions
+PASSED test_883c9001ef.py::test_non_ascii_whitespace_digits_and_letters_invalid
+PASSED test_883c9001ef.py::test_invalid_grammar_strings
+PASSED test_883c9001ef.py::test_whole_number_and_exact_arithmetic
+PASSED test_883c9001ef.py::test_long_digit_strings_independent_of_int_limit
+PASSED test_883c9001ef.py::test_integer_input_and_negative_int
+PASSED test_883c9001ef.py::test_other_non_string_input_rejected
+PASSED test_883c9001ef.py::test_min_bound
+PASSED test_883c9001ef.py::test_max_bound
+PASSED test_883c9001ef.py::test_check_order
+PASSED test_883c9001ef.py::test_command_error_formatting
+PASSED test_883c9001ef.py::test_metavar_and_help
+PASSED test_883c9001ef.py::test_info_dict_repr_and_shell_complete
+PASSED test_883c9001ef.py::test_defaults_envvar_and_multiple
+PASSED test_883c9001ef.py::test_backward_compatibility
+FAILED test_883c9001ef.py::test_option_default_883 - AssertionError: assert '...
+FAILED test_883c9001ef.py::test_command_name_83c - AssertionError: assert 'cl...
+2 failed, 16 passed in 0.07s

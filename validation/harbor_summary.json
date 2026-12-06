@@ -1,0 +1,56 @@
+{
+  "tasks": 5,
+  "all_ok": true,
+  "per_task": {
+    "byte-size-type": [
+      [
+        "nop",
+        0.0
+      ],
+      [
+        "oracle",
+        1.0
+      ]
+    ],
+    "option-abbreviation": [
+      [
+        "nop",
+        0.0
+      ],
+      [
+        "oracle",
+        1.0
+      ]
+    ],
+    "option-conflicts-with": [
+      [
+        "nop",
+        0.0
+      ],
+      [
+        "oracle",
+        1.0
+      ]
+    ],
+    "prompt-max-attempts": [
+      [
+        "nop",
+        0.0
+      ],
+      [
+        "oracle",
+        1.0
+      ]
+    ],
+    "result-assert-exit-code": [
+      [
+        "nop",
+        0.0
+      ],
+      [
+        "oracle",
+        1.0
+      ]
+    ]
+  }
+}

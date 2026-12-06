@@ -1,0 +1,691 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..87806c4 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -121,6 +121,191 @@ def _format_deprecated_suffix(deprecated: bool | str) -> str:
+     return ""
+ 
+ 
++def _normalize_help_section(value: t.Any, name: str) -> str | None:
++    """Validate a help section name. ``None`` and blank strings become
++    ``None``, other strings are returned unchanged.
++
++    :param value: The value to validate.
++    :param name: The name of the setting, used in the error message.
++    """
++    if value is None:
++        return None
++
++    if not isinstance(value, str):
++        raise TypeError(
++            f"'{name}' must be a string or None, got {type(value).__name__}."
++        )
++
++    if value.strip() == "":
++        return None
++
++    return value
++
++
++def _normalize_help_section_names(value: t.Any, name: str) -> tuple[str, ...] | None:
++    """Validate a list or tuple of unique, non-blank section names and
++    return it as a tuple. ``None`` is returned unchanged.
++
++    :param value: The value to validate.
++    :param name: The name of the setting, used in the error messages.
++    """
++    if value is None:
++        return None
++
++    if not isinstance(value, (list, tuple)):
++        raise TypeError(
++            f"'{name}' must be a list or tuple of strings,"
++            f" got {type(value).__name__}."
++        )
++
++    seen: list[str] = []
++
++    for item in value:
++        if not isinstance(item, str):
++            raise TypeError(
++                f"'{name}' must contain only strings, got {type(item).__name__}."
++            )
++
++        if item.strip() == "":
++            raise ValueError(f"'{name}' must not contain blank section names.")
++
++        if item in seen:
++            raise ValueError(f"'{name}' contains duplicate section name {item!r}.")
++
++        seen.append(item)
++
++    return tuple(seen)
++
++
++def _normalize_command_help_sections(value: t.Any) -> dict[str, str] | None:
++    """Validate a mapping of command names to section names and return a
++    copy of it as a plain dict. ``None`` is returned unchanged.
++    """
++    if value is None:
++        return None
++
++    if not isinstance(value, cabc.Mapping):
++        raise TypeError(
++            "'command_help_sections' must be a mapping of command names to"
++            f" section names, got {type(value).__name__}."
++        )
++
++    rv: dict[str, str] = {}
++
++    for key, section in value.items():
++        if not isinstance(key, str):
++            raise TypeError(
++                "'command_help_sections' keys must be strings,"
++                f" got {type(key).__name__}."
++            )
++
++        if not isinstance(section, str):
++            raise TypeError(
++                "'command_help_sections' values must be strings,"
++                f" got {type(section).__name__}."
++            )
++
++        if section.strip() == "":
++            raise ValueError(
++                f"'command_help_sections' must not map {key!r} to a blank"
++                " section name."
++            )
++
++        rv[key] = section
++
++    return rv
++
++
++def _normalize_hook_section(value: t.Any, hook: str) -> str | None:
++    """Validate the value returned by a help section hook. Blank strings
++    become ``None``.
++    """
++    if value is None:
++        return None
++
++    if not isinstance(value, str):
++        raise TypeError(
++            f"{hook}() must return a string or None, got {type(value).__name__}."
++        )
++
++    if value.strip() == "":
++        return None
++
++    return value
++
++
++def _split_section_order(
++    order: tuple[str, ...],
++) -> tuple[tuple[str, ...], tuple[str, ...]]:
++    """Split a section order at its ``"*"`` placeholder into the entries
++    before and after it. Without ``"*"``, all entries come before.
++    """
++    if "*" not in order:
++        return order, ()
++
++    index = order.index("*")
++    return order[:index], order[index + 1 :]
++
++
++def _order_help_sections(names: list[str], order: tuple[str, ...] | None) -> list[str]:
++    """Order custom section names, given in first appearance order,
++    according to :attr:`Context.help_section_order`.
++
++    Sections named before a ``"*"`` entry come first, then the unlisted
++    sections in their original order, then sections named after ``"*"``.
++    Without ``"*"``, unlisted sections come last.
++    """
++    if not order:
++        return names
++
++    before, after = _split_section_order(order)
++    listed = {*before, *after}
++    head = [entry for entry in before if entry in names]
++    tail = [entry for entry in after if entry in names]
++    middle = [name for name in names if name not in listed]
++    return [*head, *middle, *tail]
++
++
++def _group_help_sections(
++    items: list[tuple[str | None, V]],
++    default_name: str,
++    order: tuple[str, ...] | None,
++    hidden: tuple[str, ...] | None,
++) -> tuple[list[tuple[str, list[V]]], bool]:
++    """Group help items by their effective section.
++
++    Returns the non-empty sections in the order they are written, the
++    default section first, and whether any listed item had an effective
++    section that is not ``None``. Items in hidden custom sections are
++    dropped entirely.
++    """
++    default_items: list[V] = []
++    custom: dict[str, list[V]] = {}
++    sectioned = False
++
++    for section, item in items:
++        if section is None or section == default_name:
++            if section is not None:
++                sectioned = True
++
++            default_items.append(item)
++        elif hidden is not None and section in hidden:
++            continue
++        else:
++            sectioned = True
++            custom.setdefault(section, []).append(item)
++
++    rv: list[tuple[str, list[V]]] = []
++
++    if default_items:
++        rv.append((default_name, default_items))
++
++    for name in _order_help_sections(list(custom), order):
++        rv.append((name, custom[name]))
++
++    return rv, sectioned
++
++
+ def batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]:
+     return list(zip(*repeat(iter(iterable), batch_size), strict=False))
+ 
+@@ -280,6 +465,23 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param help_section_order: A list or tuple of section names that
++        sets the order of the custom option and command sections on the
++        help page. Listed sections come first in the given order, other
++        sections follow in order of first appearance. A ``"*"`` entry
++        marks where the unlisted sections go. The default section is
++        always first. Defaults to the value from the parent context.
++    :param help_option_section: The section the automatic help option
++        is listed under. Blank strings are treated as ``None``. Defaults
++        to the value from the parent context.
++    :param hidden_help_sections: A list or tuple of custom section
++        names whose options and commands are left out of the help page.
++        Parsing and invocation are not affected. Defaults to the value
++        from the parent context.
++    :param command_help_sections: A mapping of subcommand names, as
++        listed by the group, to section names. Takes precedence over
++        the commands' own ``help_section``. Not inherited from the
++        parent context.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +538,10 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    help_section_order: tuple[str, ...] | None
++    help_option_section: str | None
++    hidden_help_sections: tuple[str, ...] | None
++    command_help_sections: dict[str, str] | None
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,6 +566,10 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        help_section_order: list[str] | tuple[str, ...] | None = None,
++        help_option_section: str | None = None,
++        hidden_help_sections: list[str] | tuple[str, ...] | None = None,
++        command_help_sections: cabc.Mapping[str, str] | None = None,
+     ) -> None:
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+@@ -507,6 +717,14 @@ class Context:
+         #: Show option default values when formatting help text.
+         self.show_default = show_default
+ 
++        self._init_help_sections(
++            parent,
++            help_section_order,
++            help_option_section,
++            hidden_help_sections,
++            command_help_sections,
++        )
++
+         self._close_callbacks = []
+         self._depth = 0
+         self._parameter_source = {}
+@@ -517,6 +735,53 @@ class Context:
+         self._param_default_explicit = {}
+         self._exit_stack = ExitStack()
+ 
++    def _init_help_sections(
++        self,
++        parent: Context | None,
++        help_section_order: list[str] | tuple[str, ...] | None,
++        help_option_section: str | None,
++        hidden_help_sections: list[str] | tuple[str, ...] | None,
++        command_help_sections: cabc.Mapping[str, str] | None,
++    ) -> None:
++        """Validate, normalize and inherit the help section settings, in
++        this order: ``help_section_order``, ``help_option_section``,
++        ``hidden_help_sections``, ``command_help_sections``.
++        """
++        section_order = _normalize_help_section_names(
++            help_section_order, "help_section_order"
++        )
++
++        if section_order is None and parent is not None:
++            section_order = parent.help_section_order
++
++        #: The order of custom help sections.
++        self.help_section_order = section_order
++
++        option_section = _normalize_help_section(
++            help_option_section, "help_option_section"
++        )
++
++        if option_section is None and parent is not None:
++            option_section = parent.help_option_section
++
++        #: The section the automatic help option is listed under.
++        self.help_option_section = option_section
++
++        hidden_sections = _normalize_help_section_names(
++            hidden_help_sections, "hidden_help_sections"
++        )
++
++        if hidden_sections is None and parent is not None:
++            hidden_sections = parent.hidden_help_sections
++
++        #: Custom help sections that are not shown on the help page.
++        self.hidden_help_sections = hidden_sections
++
++        #: Map of subcommand names to help sections for this group only.
++        self.command_help_sections = _normalize_command_help_sections(
++            command_help_sections
++        )
++
+     @property
+     def protected_args(self) -> list[str]:
+         import warnings
+@@ -984,6 +1249,11 @@ class Command:
+                         indicating that the command is deprecated and highlights
+                         its deprecation in --help. The message can be customized
+                         by using a string as the value.
++    :param help_section: The name of the section this command is listed
++        under in its parent group's help page. Must be a string or
++        ``None``, other types raise a :exc:`TypeError`. Blank strings
++        are treated as ``None``, which lists the command under the
++        default ``Commands`` section.
+ 
+     .. versionchanged:: 8.2
+         This is the base class for all commands, not ``BaseCommand``.
+@@ -1032,6 +1302,7 @@ class Command:
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    help_section: str | None
+ 
+     def __init__(
+         self,
+@@ -1047,7 +1318,10 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        help_section: str | None = None,
+     ) -> None:
++        help_section = _normalize_help_section(help_section, "help_section")
++
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+         #: with this information.  You should instead use the
+@@ -1076,11 +1350,14 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        #: The section this command is listed under in its parent's help.
++        self.help_section = help_section
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+-        return {
++        params = self.get_params(ctx)
++        info_dict: dict[str, t.Any] = {
+             "name": self.name,
+-            "params": [param.to_info_dict() for param in self.get_params(ctx)],
++            "params": [param.to_info_dict() for param in params],
+             "help": self.help,
+             "epilog": self.epilog,
+             "short_help": self.short_help,
+@@ -1088,6 +1365,21 @@ class Command:
+             "deprecated": self.deprecated,
+         }
+ 
++        if self.help_section is not None:
++            info_dict["help_section"] = self.help_section
++
++        sections, sectioned = self._get_option_help_sections(
++            ctx, params, _("Options")
++        )
++
++        if sectioned:
++            info_dict["option_sections"] = [
++                {"name": name, "params": [param.name for param, _rec in items]}
++                for name, items in sections
++            ]
++
++        return info_dict
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 
+@@ -1293,17 +1585,74 @@ class Command:
+             with formatter.indentation():
+                 formatter.write_text(text)
+ 
++    def get_option_help_section(self, ctx: Context, param: Parameter) -> str | None:
++        """Return the help section ``param`` is listed under, or ``None``
++        for the default ``Options`` section.
++
++        By default, the automatic help option uses
++        :attr:`Context.help_option_section` if it is set. Other
++        :class:`Option` instances use their own ``help_section``, and
++        any other parameter returns ``None``.
++
++        Subclasses may override this to change how options are grouped.
++        Blank strings returned by this method are treated as ``None``.
++
++        :param ctx: The current context.
++        :param param: An option with a help record.
++        """
++        help_option = self.get_help_option(ctx)
++
++        if (
++            help_option is not None
++            and param is help_option
++            and ctx.help_option_section is not None
++        ):
++            return ctx.help_option_section
++
++        if isinstance(param, Option):
++            return param.help_section
++
++        return None
++
++    def _get_option_help_sections(
++        self, ctx: Context, params: list[Parameter], default_name: str
++    ) -> tuple[list[tuple[str, list[tuple[Parameter, tuple[str, str]]]]], bool]:
++        """Group the listed options with their help records by section."""
++        items: list[tuple[str | None, tuple[Parameter, tuple[str, str]]]] = []
++
++        for param in params:
++            record = param.get_help_record(ctx)
++
++            if record is None or isinstance(param, Argument):
++                continue
++
++            section = _normalize_hook_section(
++                self.get_option_help_section(ctx, param), "get_option_help_section"
++            )
++            items.append((section, (param, record)))
++
++        return _group_help_sections(
++            items, default_name, ctx.help_section_order, ctx.hidden_help_sections
++        )
++
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+-        """Writes all the options into the formatter if they exist."""
+-        opts = []
+-        for param in self.get_params(ctx):
+-            rv = param.get_help_record(ctx)
+-            if rv is not None and not isinstance(param, Argument):
+-                opts.append(rv)
++        """Writes all the options into the formatter if they exist.
++
++        Options are grouped by the section returned by
++        :meth:`get_option_help_section`. The default ``Options`` section
++        is written first, followed by one section per custom section
++        name, ordered by :attr:`Context.help_section_order` and by first
++        appearance. Sections in :attr:`Context.hidden_help_sections` and
++        empty sections are not written.
++        """
++        default_name = _("Options")
++        sections, _sectioned = self._get_option_help_sections(
++            ctx, self.get_params(ctx), default_name
++        )
+ 
+-        if opts:
+-            with formatter.section(_("Options")):
+-                formatter.write_dl(opts)
++        for name, items in sections:
++            with formatter.section(name):
++                formatter.write_dl([record for _param, record in items])
+ 
+     def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes all arguments into the formatter, if at least one is documented.
+@@ -1689,6 +2038,11 @@ class Group(Command):
+         all the commands. If ``invoke_without_command`` is enabled, the value
+         will be the value returned by the group's callback, or an empty list if
+         ``chain`` is enabled.
++    :param subcommand_help_section: The default ``help_section`` for
++        subcommands declared with this group's :meth:`command` and
++        :meth:`group` decorators, used when ``help_section`` is not
++        passed to the decorator. Must be a string or ``None``. Blank
++        strings are treated as ``None``.
+     :param kwargs: Other arguments passed to :class:`Command`.
+ 
+     .. versionchanged:: 8.0
+@@ -1726,6 +2080,7 @@ class Group(Command):
+     subcommand_metavar: str
+     chain: bool
+     _result_callback: t.Callable[..., t.Any] | None
++    subcommand_help_section: str | None
+ 
+     def __init__(
+         self,
+@@ -1738,10 +2093,18 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        subcommand_help_section: str | None = None,
+         **kwargs: t.Any,
+     ) -> None:
++        subcommand_section = _normalize_help_section(
++            subcommand_help_section, "subcommand_help_section"
++        )
+         super().__init__(name, **kwargs)
+ 
++        #: The default ``help_section`` for subcommands declared with
++        #: :meth:`command` and :meth:`group`.
++        self.subcommand_help_section = subcommand_section
++
+         if commands is None:
+             commands = {}
+         elif isinstance(commands, abc.Sequence):
+@@ -1798,6 +2161,14 @@ class Group(Command):
+                 commands[name] = command.to_info_dict(sub_ctx)
+ 
+         info_dict.update(commands=commands, chain=self.chain)
++        sections, sectioned = self._get_command_help_sections(ctx, _("Commands"))
++
++        if sectioned:
++            info_dict["command_sections"] = [
++                {"name": name, "commands": [cmd_name for cmd_name, _cmd in items]}
++                for name, items in sections
++            ]
++
+         return info_dict
+ 
+     def add_command(self, cmd: Command, name: str | None = None) -> None:
+@@ -1849,6 +2220,9 @@ class Group(Command):
+         if self.command_class and kwargs.get("cls") is None:
+             kwargs["cls"] = self.command_class
+ 
++        if self.subcommand_help_section is not None and "help_section" not in kwargs:
++            kwargs["help_section"] = self.subcommand_help_section
++
+         def decorator(f: t.Callable[..., t.Any]) -> Command:
+             cmd: Command = command(*args, **kwargs)(f)
+             self.add_command(cmd)
+@@ -1901,6 +2275,9 @@ class Group(Command):
+             else:
+                 kwargs["cls"] = self.group_class
+ 
++        if self.subcommand_help_section is not None and "help_section" not in kwargs:
++            kwargs["help_section"] = self.subcommand_help_section
++
+         def decorator(f: t.Callable[..., t.Any]) -> Group:
+             cmd: Group = group(*args, **kwargs)(f)
+             self.add_command(cmd)
+@@ -1975,11 +2352,37 @@ class Group(Command):
+         super().format_options(ctx, formatter)
+         self.format_commands(ctx, formatter)
+ 
+-    def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:
+-        """Extra format methods for multi methods that adds all the commands
+-        after the options.
++    def get_command_help_section(
++        self, ctx: Context, cmd_name: str, cmd: Command
++    ) -> str | None:
++        """Return the help section the subcommand ``cmd_name`` is listed
++        under, or ``None`` for the default ``Commands`` section.
++
++        By default, an entry for ``cmd_name`` in
++        :attr:`Context.command_help_sections` is used if there is one,
++        otherwise the command's own ``help_section``.
++
++        Subclasses may override this to change how subcommands are
++        grouped. Blank strings returned by this method are treated as
++        ``None``.
++
++        :param ctx: The current context of this group.
++        :param cmd_name: The name as returned by :meth:`list_commands`.
++        :param cmd: The visible command registered under that name.
+         """
+-        commands = []
++        mapping = ctx.command_help_sections
++
++        if mapping is not None and cmd_name in mapping:
++            return mapping[cmd_name]
++
++        return cmd.help_section
++
++    def _get_command_help_sections(
++        self, ctx: Context, default_name: str
++    ) -> tuple[list[tuple[str, list[tuple[str, Command]]]], bool]:
++        """Group the visible subcommands by section."""
++        items: list[tuple[str | None, tuple[str, Command]]] = []
++
+         for subcommand in self.list_commands(ctx):
+             cmd = self.get_command(ctx, subcommand)
+             # What is this, the tool lied about a command.  Ignore it
+@@ -1988,20 +2391,46 @@ class Group(Command):
+             if cmd.hidden:
+                 continue
+ 
+-            commands.append((subcommand, cmd))
++            section = _normalize_hook_section(
++                self.get_command_help_section(ctx, subcommand, cmd),
++                "get_command_help_section",
++            )
++            items.append((section, (subcommand, cmd)))
++
++        return _group_help_sections(
++            items, default_name, ctx.help_section_order, ctx.hidden_help_sections
++        )
++
++    def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:
++        """Extra format methods for multi methods that adds all the commands
++        after the options.
++
++        Commands are grouped by the section returned by
++        :meth:`get_command_help_section`. The default ``Commands``
++        section is written first, followed by one section per custom
++        section name, ordered by :attr:`Context.help_section_order` and
++        by first appearance. Sections in
++        :attr:`Context.hidden_help_sections` and empty sections are not
++        written.
++        """
++        default_name = _("Commands")
++        sections, _sectioned = self._get_command_help_sections(ctx, default_name)
++
++        if not sections:
++            return
+ 
+         # allow for 3 times the default spacing
+-        if len(commands):
+-            limit = formatter.width - 6 - max(len(cmd[0]) for cmd in commands)
++        limit = (
++            formatter.width
++            - 6
++            - max(len(name) for _section, items in sections for name, _cmd in items)
++        )
+ 
+-            rows = []
+-            for subcommand, cmd in commands:
+-                help = cmd.get_short_help_str(limit)
+-                rows.append((subcommand, help))
++        for section_name, items in sections:
++            rows = [(name, cmd.get_short_help_str(limit)) for name, cmd in items]
+ 
+-            if rows:
+-                with formatter.section(_("Commands")):
+-                    formatter.write_dl(rows)
++            with formatter.section(section_name):
++                formatter.write_dl(rows)
+ 
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+@@ -2932,6 +3361,11 @@ class Option(Parameter):
+                                context.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
++    :param help_section: The name of the section this option is listed
++        under on the help page. Must be a string or ``None``, other
++        types raise a :exc:`TypeError`. Blank strings are treated as
++        ``None``, which lists the option under the default ``Options``
++        section.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+ 
+     .. versionchanged:: 8.4.0
+@@ -2979,6 +3413,7 @@ class Option(Parameter):
+     show_default: bool | str | None
+     show_choices: bool
+     show_envvar: bool
++    help_section: str | None
+ 
+     def __init__(
+         self,
+@@ -2999,8 +3434,11 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        help_section: str | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        help_section = _normalize_help_section(help_section, "help_section")
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3010,6 +3448,9 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        #: The section this option is listed under on the help page.
++        self.help_section = help_section
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:
+@@ -3217,6 +3658,10 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++
++        if self.help_section is not None:
++            info_dict["help_section"] = self.help_section
++
+         return info_dict
+ 
+     def get_default(

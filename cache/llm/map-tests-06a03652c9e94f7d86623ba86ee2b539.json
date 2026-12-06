@@ -1,0 +1,149 @@
+{
+ "stage": "map-tests",
+ "model": "claude-haiku-5-5",
+ "backend": "claude-code",
+ "usage": {
+  "input_tokens": 10391,
+  "output_tokens": 3804,
+  "seconds": 17.6,
+  "served_by": "claude-haiku-5-5",
+  "reported_cost_usd": 0.00385441
+ },
+ "system": "You are a senior maintainer of the open-source Python library pallets/click.\nYou design and implement realistic, well-scoped FEATURES for click, the way a\ncontributor would in a real pull request. You follow click's existing code\nstyle, naming, type hints and docstring conventions. You never invent APIs that\ndo not exist at the given commit, and you never rely on network access.",
+ "user": "Map every test function in the file below to the behaviour ids (from the list)\nthat it checks. Use only ids from the list. A test may check several behaviours.\nReturn one entry per test function, using its exact function name.\n\n=== BEHAVIOURS ===\nB1: prompt() and confirm() with max_attempts=None (default) keep re-prompting indefinitely on invalid input, unchanged behaviour.\nB2: prompt() and confirm() raise ValueError('max_attempts must be at least 1.') for an int max_attempts < 1, before any output.\nB3: prompt(type=int, max_attempts=2) with input 'abc\\nxyz\\n' prints both 'Error: ... is not a valid integer.' lines then raises click.Abort without a third prompt; exact output \"Port: abc\\nError: 'abc' is not a valid integer.\\nPort: xyz\\nError: 'xyz' is not a valid integer.\\n\".\nB4: A valid answer on or before the last allowed attempt is returned normally (e.g. 'abc\\n42\\n' with max_attempts=2 returns 42).\nB5: Confirmation mismatch counts as one failed attempt; with max_attempts=1 prints 'Error: The two entered values do not match.' once then raises Abort.\nB6: Empty input to prompt with no default is silently re-prompted and does not count toward max_attempts.\nB7: confirm() invalid input prints 'Error: invalid input' and counts; reaching max_attempts raises Abort; empty input with default=None counts as invalid.\nB8: confirm(abort=True) with a valid negative answer still raises Abort; valid answers are never counted as failures.\nB9: Option(prompt_max_attempts=N) / click.option(..., prompt_max_attempts=N) limits prompting: non-bool-flag options prompt via prompt(..., max_attempts=self.prompt_max_attempts) with a value_proc that runs type conversion and the parameter callback (process_value), so conversion failures and callback UsageErrors are caught by prompt's loop, print 'Error: <e.message>' (bare message, no 'Invalid value for' prefix, e.g. 'Error: must be even') and count; on reaching the limit click.Abort (not the last BadParameter) is raised, giving 'Aborted!' and exit code 1 in standalone mode without invoking the command callback; Option.prompt_max_attempts stores the value (default None).\nB10: Boolean-flag options (is_bool_flag) with prompt=True prompt via confirm(..., max_attempts=self.prompt_max_attempts); each non-yes/no answer prints 'Error: invalid input' and counts; reaching the limit aborts with 'Aborted!' and exit code 1; a valid y/n answer within the limit is accepted.\nB11: Option with an int prompt_max_attempts < 1 raises ValueError('prompt_max_attempts must be at least 1.') at construction, regardless of whether prompt is set.\nB12: Option.to_info_dict() does not include prompt_max_attempts and is otherwise unchanged.\nB13: Hidden input masking and err=True stream routing of error messages are preserved when max_attempts is set.\nB14: Attempt counter is per call; conversion failures and confirmation mismatches add to the same counter.\nB15: prompt() and confirm() raise TypeError('max_attempts must be an integer or None.') when max_attempts is not None and is a bool, float (including 2.0), str or any other non-int, before any output; no coercion; the type check precedes the range check (e.g. 0.0 and False raise TypeError); int subclasses other than bool are accepted.\nB16: Option raises TypeError('prompt_max_attempts must be an integer or None.') at construction when prompt_max_attempts is a bool, float, str or any other non-int (non-None), regardless of whether prompt is set.\nB17: prompt_max_attempts validation is the first statement of Option.__init__, so its TypeError/ValueError takes precedence over any other invalid Option argument; max_attempts validation in prompt/confirm precedes convert_type/_build_prompt so it takes precedence over setup errors.\nB18: Docstrings of prompt, confirm and Option document the new parameter with a '.. versionchanged:: 8.6.0' note placed newest-first (above the first existing version directive).\nB19: Exceptions from value_proc (or an option callback) that are not UsageError are not caught, not counted, and propagate unchanged.\n\n=== TEST FILE ===\nimport decimal\nimport enum\nimport re\n\nimport pytest\n\nimport click\nfrom click.testing import CliRunner\n\n\ndef _invoke(body, input):\n    \"\"\"Run ``body`` inside a command (non-standalone) and return the result.\"\"\"\n    calls = []\n\n    @click.command()\n    def cmd():\n        rv = body()\n        calls.append(rv)\n        click.echo(f\"RESULT={rv!r}\")\n\n    runner = CliRunner()\n    result = runner.invoke(cmd, input=input, standalone_mode=False)\n    return result, calls\n\n\ndef _assert_plain_abort(result):\n    exc = result.exception\n    assert exc is not None\n    assert type(exc) is click.Abort\n    assert exc.__cause__ is None\n    assert exc.__context__ is None or exc.__suppress_context__\n\n\ndef test_prompt_and_confirm_unlimited_when_max_attempts_none():\n    def body():\n        v = click.prompt(\"Num\", type=int, max_attempts=None)\n        c = click.confirm(\"Ok\", max_attempts=None)\n        return (v, c)\n\n    result, _ = _invoke(body, \"a\\nb\\nc\\nd\\ne\\n7\\nx\\nmaybe\\nz\\nq\\ny\\n\")\n    assert result.exception is None, result.output\n    assert \"RESULT=(7, True)\" in result.stdout\n    assert result.stdout.count(\"is not a valid integer.\") == 5\n    assert result.stdout.count(\"Error: invalid input\") == 4\n\n\ndef test_prompt_aborts_after_max_attempts_exact_output():\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, max_attempts=2), \"abc\\nxyz\\n42\\n\"\n    )\n    _assert_plain_abort(result)\n    assert calls == []\n    assert result.stdout == (\n        \"Port: abc\\n\"\n        \"Error: 'abc' is not a valid integer.\\n\"\n        \"Port: xyz\\n\"\n        \"Error: 'xyz' is not a valid integer.\\n\"\n    )\n\n    # max_attempts=1: first invalid answer prints its error then aborts.\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, max_attempts=1), \"abc\\n5\\n\"\n    )\n    _assert_plain_abort(result)\n    assert calls == []\n    assert result.stdout == \"Port: abc\\nError: 'abc' is not a valid integer.\\n\"\n\n\ndef test_prompt_valid_answer_within_limit_and_eof():\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, max_attempts=2), \"abc\\n42\\n\"\n    )\n    assert result.exception is None, result.output\n    assert calls == [42]\n    assert result.stdout.count(\"Error:\") == 1\n\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, max_attempts=1), \"8\\n\"\n    )\n    assert result.exception is None\n    assert calls == [8]\n    assert \"Error:\" not in result.stdout\n\n    # Input runs out before the limit is reached: Abort as today.\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, max_attempts=3), \"abc\\n\"\n    )\n    assert isinstance(result.exception, click.Abort)\n    assert calls == []\n    assert result.stdout.count(\"Error:\") == 1\n\n\ndef test_confirmation_mismatch_counts_and_shared_per_call_counter():\n    result, calls = _invoke(\n        lambda: click.prompt(\"Pw\", confirmation_prompt=True, max_attempts=1),\n        \"a\\nb\\na\\na\\n\",\n    )\n    _assert_plain_abort(result)\n    assert calls == []\n    assert result.stdout.count(\"Error: The two entered values do not match.\") == 1\n\n    result, calls = _invoke(\n        lambda: click.prompt(\"Pw\", confirmation_prompt=True, max_attempts=2),\n        \"a\\nb\\nc\\nc\\n\",\n    )\n    assert result.exception is None, result.output\n    assert calls == [\"c\"]\n\n    # Conversion failure + mismatch add to the same counter.\n    result, calls = _invoke(\n        lambda: click.prompt(\n            \"N\", type=int, confirmation_prompt=True, max_attempts=2\n        ),\n        \"abc\\n1\\n2\\n3\\n3\\n\",\n    )\n    _assert_plain_abort(result)\n    assert calls == []\n    assert result.stdout.count(\"Error: 'abc' is not a valid integer.\") == 1\n    assert result.stdout.count(\"Error: The two entered values do not match.\") == 1\n\n    # The counter is per call.\n    def body():\n        a = click.prompt(\"A\", type=int, max_attempts=2)\n        b = click.prompt(\"B\", type=int, max_attempts=2)\n        return (a, b)\n\n    result, calls = _invoke(body, \"x\\n1\\ny\\n2\\n\")\n    assert result.exception is None, result.output\n    assert calls == [(1, 2)]\n\n\ndef test_empty_input_does_not_count():\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, max_attempts=1), \"\\n\\n5\\n\"\n    )\n    assert result.exception is None, result.output\n    assert calls == [5]\n    assert \"Error\" not in result.output\n\n    # Empty confirmation input is silently re-asked and does not count.\n    result, calls = _invoke(\n        lambda: click.prompt(\"Pw\", confirmation_prompt=True, max_attempts=1),\n        \"a\\n\\na\\n\",\n    )\n    assert result.exception is None, result.output\n    assert calls == [\"a\"]\n    assert \"Error\" not in result.output\n\n\ndef test_confirm_max_attempts():\n    result, calls = _invoke(lambda: click.confirm(\"Go\", max_attempts=2), \"x\\nz\\ny\\n\")\n    _assert_plain_abort(result)\n    assert calls == []\n    assert result.stdout.count(\"Error: invalid input\") == 2\n    assert result.stdout.count(\"Go [y/N]:\") == 2\n\n    result, calls = _invoke(lambda: click.confirm(\"Go\", max_attempts=2), \"x\\ny\\n\")\n    assert result.exception is None, result.output\n    assert calls == [True]\n    assert result.stdout.count(\"Error: invalid input\") == 1\n\n    result, calls = _invoke(\n        lambda: click.confirm(\"Go\", default=None, max_attempts=1), \"\\ny\\n\"\n    )\n    _assert_plain_abort(result)\n    assert calls == []\n    assert result.stdout.count(\"Error: invalid input\") == 1\n\n\ndef test_confirm_valid_answers_never_count():\n    result, calls = _invoke(\n        lambda: click.confirm(\"Go\", abort=True, max_attempts=1), \"n\\n\"\n    )\n    assert isinstance(result.exception, click.Abort)\n    assert calls == []\n    assert \"Error\" not in result.output\n\n    def body():\n        return [click.confirm(\"Go\", max_attempts=1) for _ in range(3)]\n\n    result, calls = _invoke(body, \"y\\nn\\n\\n\")\n    assert result.exception is None, result.output\n    assert calls == [[True, False, False]]\n    assert \"Error\" not in result.output\n\n\ndef test_max_attempts_value_error_before_any_output(capsys):\n    for value in (0, -1, -5):\n        with pytest.raises(ValueError) as e:\n            click.prompt(\"Port\", type=int, max_attempts=value)\n        assert str(e.value) == \"max_attempts must be at least 1.\"\n        with pytest.raises(ValueError) as e:\n            click.confirm(\"Go\", max_attempts=value)\n        assert str(e.value) == \"max_attempts must be at least 1.\"\n\n    # Validation precedes convert_type: an unusable type does not win.\n    with pytest.raises(ValueError) as e:\n        click.prompt(\"Port\", type=click.ParamType, max_attempts=0)\n    assert str(e.value) == \"max_attempts must be at least 1.\"\n\n    captured = capsys.readouterr()\n    assert captured.out == \"\"\n    assert captured.err == \"\"\n\n\ndef test_max_attempts_type_error_before_any_output(capsys):\n    for value in (True, False, 2.5, 2.0, 0.0, \"3\", decimal.Decimal(\"2\")):\n        with pytest.raises(TypeError) as e:\n            click.prompt(\"Port\", type=int, max_attempts=value)\n        assert str(e.value) == \"max_attempts must be an integer or None.\"\n        with pytest.raises(TypeError) as e:\n            click.confirm(\"Go\", max_attempts=value)\n        assert str(e.value) == \"max_attempts must be an integer or None.\"\n\n    captured = capsys.readouterr()\n    assert captured.out == \"\"\n    assert captured.err == \"\"\n\n    class N(enum.IntEnum):\n        TWO = 2\n\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, max_attempts=N.TWO), \"x\\n5\\n\"\n    )\n    assert result.exception is None, result.output\n    assert calls == [5]\n\n    result, calls = _invoke(\n        lambda: click.confirm(\"Go\", max_attempts=N.TWO), \"x\\nz\\n\"\n    )\n    assert isinstance(result.exception, click.Abort)\n\n\ndef test_option_prompt_max_attempts_callback_and_conversion():\n    ran = []\n\n    def even(ctx, param, value):\n        if value is not None and value % 2:\n            raise click.BadParameter(\"must be even\")\n        return value\n\n    @click.command()\n    @click.option(\"--n\", type=int, prompt=True, callback=even, prompt_max_attempts=2)\n    def cmd(n):\n        ran.append(n)\n        click.echo(f\"n={n}\")\n\n    runner = CliRunner()\n    result = runner.invoke(cmd, [], input=\"3\\n5\\n4\\n\")\n    assert result.exit_code == 1, result.output\n    assert result.stdout.count(\"Error: must be even\") == 2\n    assert \"Aborted!\" in result.stderr\n    assert \"Invalid value\" not in result.output\n    assert \"Usage:\" not in result.output\n    assert ran == []\n\n    ran.clear()\n    result = runner.invoke(cmd, [], input=\"abc\\n4\\n\")\n    assert result.exit_code == 0, result.output\n    assert \"Error: 'abc' is not a valid integer.\" in result.stdout\n    assert \"n=4\" in result.stdout\n    assert ran == [4]\n\n    ran.clear()\n    result = runner.invoke(cmd, [], input=\"abc\\nxyz\\n4\\n\")\n    assert result.exit_code == 1\n    assert \"Aborted!\" in result.stderr\n    assert ran == []\n\n    # Confirmation mismatch on an option counts too.\n    @click.command()\n    @click.option(\"--pw\", prompt=True, confirmation_prompt=True, prompt_max_attempts=1)\n    def cmd2(pw):\n        ran.append(pw)\n\n    ran.clear()\n    result = runner.invoke(cmd2, [], input=\"a\\nb\\na\\na\\n\")\n    assert result.exit_code == 1\n    assert result.stdout.count(\"Error: The two entered values do not match.\") == 1\n    assert \"Aborted!\" in result.stderr\n    assert ran == []\n\n\ndef test_option_prompt_max_attempts_attribute_and_info_dict():\n    assert click.Option([\"--y\"]).prompt_max_attempts is None\n    opt = click.Option([\"--x\"], prompt=True, type=int, prompt_max_attempts=3)\n    assert opt.prompt_max_attempts == 3\n\n    info = opt.to_info_dict()\n    plain = click.Option([\"--x\"], prompt=True, type=int).to_info_dict()\n    assert \"prompt_max_attempts\" not in info\n    assert info == plain\n\n    @click.command()\n    @click.option(\"--n\", type=int, default=7, prompt_max_attempts=3)\n    def cmd(n):\n        click.echo(f\"n={n}\")\n\n    assert cmd.params[0].prompt_max_attempts == 3\n    result = CliRunner().invoke(cmd, [])\n    assert result.exit_code == 0, result.output\n    assert result.output == \"n=7\\n\"\n\n\ndef test_bool_flag_prompt_max_attempts():\n    ran = []\n\n    @click.command()\n    @click.option(\"--flag\", is_flag=True, prompt=True, prompt_max_attempts=2)\n    def cmd(flag):\n        ran.append(flag)\n        click.echo(f\"flag={flag}\")\n\n    runner = CliRunner()\n    result = runner.invoke(cmd, [], input=\"maybe\\nperhaps\\ny\\n\")\n    assert result.exit_code == 1, result.output\n    assert result.stdout.count(\"Error: invalid input\") == 2\n    assert \"Aborted!\" in result.stderr\n    assert ran == []\n\n    result = runner.invoke(cmd, [], input=\"maybe\\ny\\n\")\n    assert result.exit_code == 0, result.output\n    assert result.stdout.count(\"Error: invalid input\") == 1\n    assert ran == [True]\n    assert \"flag=True\" in result.stdout\n\n\ndef test_option_prompt_max_attempts_validation():\n    for kwargs in (\n        {\"prompt_max_attempts\": 0},\n        {\"prompt_max_attempts\": -1, \"prompt\": True},\n    ):\n        with pytest.raises(ValueError) as e:\n            click.Option([\"--x\"], **kwargs)\n        assert str(e.value) == \"prompt_max_attempts must be at least 1.\"\n\n    with pytest.raises(ValueError) as e:\n\n        @click.option(\"--x\", prompt_max_attempts=-1)\n        def f(x):\n            pass\n\n    assert str(e.value) == \"prompt_max_attempts must be at least 1.\"\n\n    for value in (1.5, \"2\", True, False, 0.0, 3.0):\n        for prompt in (None, True):\n            kw = {\"prompt_max_attempts\": value}\n            if prompt:\n                kw[\"prompt\"] = True\n            with pytest.raises(TypeError) as e:\n                click.Option([\"--x\"], **kw)\n            assert str(e.value) == \"prompt_max_attempts must be an integer or None.\"\n\n    # Precedence over other invalid Option arguments.\n    with pytest.raises(ValueError) as e:\n        click.Option([\"--x\"], nargs=-1, prompt_max_attempts=0)\n    assert str(e.value) == \"prompt_max_attempts must be at least 1.\"\n\n    with pytest.raises(TypeError) as e:\n        click.Option(\n            [\"--x\"], is_flag=True, multiple=True, prompt_max_attempts=True\n        )\n    assert str(e.value) == \"prompt_max_attempts must be an integer or None.\"\n\n    with pytest.raises(TypeError) as e:\n        click.Option([], prompt_max_attempts=\"2\")\n    assert str(e.value) == \"prompt_max_attempts must be an integer or None.\"\n\n\ndef test_hidden_input_and_err_stream_preserved():\n    result, calls = _invoke(\n        lambda: click.prompt(\"Secret\", type=int, hide_input=True, max_attempts=1),\n        \"hunter2\\n5\\n\",\n    )\n    _assert_plain_abort(result)\n    assert calls == []\n    assert \"hunter2\" not in result.output\n    assert result.output.count(\"Error:\") == 1\n\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, err=True, max_attempts=1), \"abc\\n\"\n    )\n    _assert_plain_abort(result)\n    assert \"Error: 'abc' is not a valid integer.\" in result.stderr\n    assert \"Error:\" not in result.stdout\n\n    result, calls = _invoke(\n        lambda: click.confirm(\"Go\", err=True, max_attempts=1), \"x\\n\"\n    )\n    _assert_plain_abort(result)\n    assert \"Error: invalid input\" in result.stderr\n    assert \"Error:\" not in result.stdout\n\n\ndef _first_directive(doc):\n    m = re.search(r\"\\.\\. version(?:changed|added)::\\s*(\\S+)\", doc)\n    assert m is not None\n    return m.group(1)\n\n\ndef test_docstrings_document_new_parameters():\n    pdoc = click.prompt.__doc__\n    assert \":param max_attempts:\" in pdoc\n    assert pdoc.index(\":param max_attempts:\") > pdoc.index(\":param show_choices:\")\n    assert _first_directive(pdoc) == \"8.6.0\"\n    assert re.search(\n        r\"\\.\\. versionchanged:: 8\\.6\\.0\\s+Added the ``max_attempts`` parameter\\.\",\n        pdoc,\n    )\n\n    cdoc = click.confirm.__doc__\n    assert \":param max_attempts:\" in cdoc\n    assert cdoc.index(\":param max_attempts:\") > cdoc.index(\":param err:\")\n    assert _first_directive(cdoc) == \"8.6.0\"\n    assert re.search(\n        r\"\\.\\. versionchanged:: 8\\.6\\.0\\s+Added the ``max_attempts`` parameter\\.\",\n        cdoc,\n    )\n\n    odoc = click.Option.__doc__\n    assert \":param prompt_max_attempts:\" in odoc\n    assert _first_directive(odoc) == \"8.6.0\"\n    assert re.search(\n        r\"\\.\\. versionchanged:: 8\\.6\\.0\\s+Added the ``prompt_max_attempts`` \"\n        r\"parameter\\.\",\n        odoc,\n    )\n\n\ndef test_value_proc_errors_and_default_conversion():\n    def vp(v):\n        if v == \"boom\":\n            raise RuntimeError(\"boom\")\n        if v == \"bp\":\n            raise click.BadParameter(\"nope\")\n        if v != \"ok\":\n            raise click.UsageError(f\"bad {v}\")\n        return v\n\n    # Caller-supplied value_proc raising UsageError / BadParameter counts.\n    result, calls = _invoke(\n        lambda: click.prompt(\"V\", value_proc=vp, max_attempts=2), \"a\\nbp\\nok\\n\"\n    )\n    _assert_plain_abort(result)\n    assert calls == []\n    assert \"Error: bad a\" in result.stdout\n    assert \"Error: nope\" in result.stdout\n    assert \"Invalid value\" not in result.output\n\n    # Non-UsageError propagates immediately and is not counted.\n    result, calls = _invoke(\n        lambda: click.prompt(\"V\", value_proc=vp, max_attempts=3), \"boom\\nok\\n\"\n    )\n    assert type(result.exception) is RuntimeError\n    assert result.stdout.count(\"V:\") == 1\n\n    def cb(ctx, param, value):\n        raise RuntimeError(\"cb boom\")\n\n    @click.command()\n    @click.option(\"--n\", type=int, prompt=True, callback=cb, prompt_max_attempts=3)\n    def cmd(n):\n        pass\n\n    result = CliRunner().invoke(cmd, [], input=\"1\\n2\\n\", standalone_mode=False)\n    assert type(result.exception) is RuntimeError\n    assert result.stdout.count(\"N:\") == 1\n\n    # A default that fails conversion counts as a failed attempt.\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, default=\"abc\", max_attempts=1),\n        \"\\n5\\n\",\n    )\n    _assert_plain_abort(result)\n    assert result.stdout.count(\"Error: 'abc' is not a valid integer.\") == 1\n\n    result, calls = _invoke(\n        lambda: click.prompt(\"Port\", type=int, default=\"abc\", max_attempts=2),\n        \"\\n5\\n\",\n    )\n    assert result.exception is None, result.output\n    assert calls == [5]\n\n\ndef test_hidden_prompt_input_runs_out_before_limit_aborts():\n    # hide_input=True: the limit works the same and input running out\n    # before the limit is reached raises Abort as today.\n    result, calls = _invoke(\n        lambda: click.prompt(\"Secret\", type=int, hide_input=True, max_attempts=3),\n        \"hunter2\\n\",\n    )\n    assert isinstance(result.exception, click.Abort)\n    assert calls == []\n    assert \"hunter2\" not in result.output\n    assert result.output.count(\"Error:\") == 1\n\n    # No input at all.\n    result, calls = _invoke(\n        lambda: click.prompt(\"Secret\", hide_input=True, max_attempts=2), \"\"\n    )\n    assert isinstance(result.exception, click.Abort)\n    assert calls == []\n    assert \"Error:\" not in result.output\n\n\ndef test_hidden_confirmation_prompt_input_runs_out_before_limit_aborts():\n    result, calls = _invoke(\n        lambda: click.prompt(\n            \"Pw\", hide_input=True, confirmation_prompt=True, max_attempts=3\n        ),\n        \"a\\nb\\n\",\n    )\n    assert isinstance(result.exception, click.Abort)\n    assert calls == []\n    assert result.output.count(\"Error: The two entered values do not match.\") == 1\n    assert \"a\\n\" not in result.stdout.replace(\"Pw\", \"\")\n\n\ndef test_hidden_option_prompt_input_runs_out_aborted_exit_1():\n    ran = []\n\n    @click.command()\n    @click.option(\n        \"--secret\", type=int, prompt=True, hide_input=True, prompt_max_attempts=3\n    )\n    def cmd(secret):\n        ran.append(secret)\n\n    result = CliRunner().invoke(cmd, [], input=\"abc\\n\")\n    assert result.exit_code == 1, result.output\n    assert \"Aborted!\" in result.stderr\n    assert result.stdout.count(\"Error:\") == 1\n    assert \"abc\" not in result.output\n    assert ran == []\n\n",
+ "output": {
+  "tests": [
+   {
+    "name": "test_prompt_and_confirm_unlimited_when_max_attempts_none",
+    "behaviour_ids": [
+     "B1"
+    ]
+   },
+   {
+    "name": "test_prompt_aborts_after_max_attempts_exact_output",
+    "behaviour_ids": [
+     "B3"
+    ]
+   },
+   {
+    "name": "test_prompt_valid_answer_within_limit_and_eof",
+    "behaviour_ids": [
+     "B4"
+    ]
+   },
+   {
+    "name": "test_confirmation_mismatch_counts_and_shared_per_call_counter",
+    "behaviour_ids": [
+     "B4",
+     "B5",
+     "B14"
+    ]
+   },
+   {
+    "name": "test_empty_input_does_not_count",
+    "behaviour_ids": [
+     "B6"
+    ]
+   },
+   {
+    "name": "test_confirm_max_attempts",
+    "behaviour_ids": [
+     "B4",
+     "B7"
+    ]
+   },
+   {
+    "name": "test_confirm_valid_answers_never_count",
+    "behaviour_ids": [
+     "B8"
+    ]
+   },
+   {
+    "name": "test_max_attempts_value_error_before_any_output",
+    "behaviour_ids": [
+     "B2",
+     "B17"
+    ]
+   },
+   {
+    "name": "test_max_attempts_type_error_before_any_output",
+    "behaviour_ids": [
+     "B4",
+     "B7",
+     "B15"
+    ]
+   },
+   {
+    "name": "test_option_prompt_max_attempts_callback_and_conversion",
+    "behaviour_ids": [
+     "B5",
+     "B9"
+    ]
+   },
+   {
+    "name": "test_option_prompt_max_attempts_attribute_and_info_dict",
+    "behaviour_ids": [
+     "B9",
+     "B12"
+    ]
+   },
+   {
+    "name": "test_bool_flag_prompt_max_attempts",
+    "behaviour_ids": [
+     "B10"
+    ]
+   },
+   {
+    "name": "test_option_prompt_max_attempts_validation",
+    "behaviour_ids": [
+     "B11",
+     "B16",
+     "B17"
+    ]
+   },
+   {
+    "name": "test_hidden_input_and_err_stream_preserved",
+    "behaviour_ids": [
+     "B3",
+     "B7",
+     "B13"
+    ]
+   },
+   {
+    "name": "test_docstrings_document_new_parameters",
+    "behaviour_ids": [
+     "B18"
+    ]
+   },
+   {
+    "name": "test_value_proc_errors_and_default_conversion",
+    "behaviour_ids": [
+     "B3",
+     "B4",
+     "B14",
+     "B19"
+    ]
+   },
+   {
+    "name": "test_hidden_prompt_input_runs_out_before_limit_aborts",
+    "behaviour_ids": [
+     "B13"
+    ]
+   },
+   {
+    "name": "test_hidden_confirmation_prompt_input_runs_out_before_limit_aborts",
+    "behaviour_ids": [
+     "B5",
+     "B13"
+    ]
+   },
+   {
+    "name": "test_hidden_option_prompt_input_runs_out_aborted_exit_1",
+    "behaviour_ids": [
+     "B9",
+     "B13"
+    ]
+   }
+  ]
+ }
+}

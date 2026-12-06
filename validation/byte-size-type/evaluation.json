@@ -1,0 +1,96 @@
+{
+  "task": "byte-size-type",
+  "instruction": {
+    "words": 2735,
+    "numbered_requirements": 20,
+    "feature_tests": 16
+  },
+  "patch_coverage": {
+    "added_executable_lines": 59,
+    "covered": 59,
+    "line_coverage": 1.0,
+    "uncovered": []
+  },
+  "blind_solve": {
+    "strong": {
+      "model": "claude-opus-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 163,
+      "implementation_distance": 0.302,
+      "quality": {
+        "lint_new": 0,
+        "lint_new_by_code": {},
+        "type_errors_new": 0,
+        "functions_touched": 8,
+        "max_cc_touched": 9,
+        "mean_cc_touched": 2.62,
+        "complex_functions_introduced": [],
+        "added_lines": 163,
+        "maintainability": 1.0
+      }
+    },
+    "weak": {
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 167,
+      "implementation_distance": 0.651,
+      "quality": {
+        "lint_new": 0,
+        "lint_new_by_code": {},
+        "type_errors_new": 1,
+        "functions_touched": 7,
+        "max_cc_touched": 9,
+        "mean_cc_touched": 3.0,
+        "complex_functions_introduced": [],
+        "added_lines": 167,
+        "maintainability": 0.9
+      }
+    }
+  },
+  "difficulty": {
+    "label": "easy",
+    "inconclusive": false,
+    "rule": "majority of k independent blind attempts (weak, then strong)"
+  },
+  "reference_quality": {
+    "lint_new": 0,
+    "lint_new_by_code": {},
+    "type_errors_new": 1,
+    "functions_touched": 8,
+    "max_cc_touched": 9,
+    "mean_cc_touched": 2.62,
+    "complex_functions_introduced": [],
+    "added_lines": 167,
+    "maintainability": 0.9
+  }
+}

@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-06__02-46-50",
+    "jobs_dir": "~/innodata-hackathon/validation/harbor_jobs/option-abbreviation",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "~/innodata-hackathon/tasks/click-8.5.1/option-abbreviation"
+        }
+    ]
+}

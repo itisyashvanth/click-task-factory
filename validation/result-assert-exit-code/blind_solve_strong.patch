@@ -1,0 +1,174 @@
+diff --git a/src/click/testing.py b/src/click/testing.py
+index 58696e9..5ef5404 100644
+--- a/src/click/testing.py
++++ b/src/click/testing.py
+@@ -8,6 +8,7 @@ import pdb
+ import shlex
+ import sys
+ import tempfile
++import traceback
+ import typing as t
+ from types import TracebackType
+ 
+@@ -309,6 +310,161 @@ class Result:
+             "\r\n", "\n"
+         )
+ 
++    def assert_exit_code(
++        self,
++        expected: int | cabc.Iterable[int] = 0,
++        *,
++        match: str | None = None,
++        stream: t.Literal["output", "stdout", "stderr"] = "output",
++        strip_ansi: bool = False,
++        show_traceback: bool = False,
++    ) -> Result:
++        """Check that the exit code matches ``expected``, and optionally
++        that the captured output contains ``match``.
++
++        On failure, an :exc:`AssertionError` is raised that includes the
++        captured output. If the command raised an exception other than
++        :exc:`SystemExit`, the error is chained to it.
++
++        :param expected: The expected exit code, or an iterable of allowed
++            exit codes. Defaults to ``0``.
++        :param match: If given, a substring that must appear in the
++            selected captured stream.
++        :param stream: Which captured stream to search with ``match`` and to
++            show in failure messages. One of ``"output"`` (mixed stdout and
++            stderr), ``"stdout"`` or ``"stderr"``.
++        :param strip_ansi: Strip ANSI style codes from the selected stream
++            before matching and displaying it.
++        :param show_traceback: Append the formatted traceback of the
++            command's exception (other than :exc:`SystemExit`) to failure
++            messages.
++        :return: This result, to allow chaining.
++        :raises AssertionError: If the exit code does not match, or the
++            output does not contain ``match``.
++        :raises TypeError: If ``expected`` contains a non-integer (or
++            ``bool``) exit code, ``match`` is not a ``str``, or
++            ``strip_ansi`` or ``show_traceback`` is not a ``bool``.
++        :raises ValueError: If ``expected`` is an empty iterable, or
++            ``stream`` is not a valid value.
++
++        .. versionadded:: 8.6.0
++        """
++
++        def _type_error(value: object) -> TypeError:
++            return TypeError(
++                f"Exit codes must be integers, got {type(value).__name__}."
++            )
++
++        codes: list[int] = []
++
++        if isinstance(expected, bool):
++            raise _type_error(expected)
++        elif isinstance(expected, int):
++            codes.append(expected)
++        elif isinstance(expected, (str, bytes, bytearray)):
++            raise _type_error(expected)
++        elif isinstance(expected, cabc.Iterable):
++            for code in expected:
++                if isinstance(code, bool) or not isinstance(code, int):
++                    raise _type_error(code)
++
++                codes.append(code)
++
++            if not codes:
++                raise ValueError("Expected at least one exit code.")
++        else:
++            raise _type_error(expected)
++
++        if match is not None and not isinstance(match, str):
++            raise TypeError(f"match must be a str, got {type(match).__name__}.")
++
++        if not (
++            isinstance(stream, str) and stream in ("output", "stdout", "stderr")
++        ):
++            raise ValueError(
++                "stream must be 'output', 'stdout' or 'stderr',"
++                f" got {stream!r}."
++            )
++
++        if not isinstance(strip_ansi, bool):
++            raise TypeError(
++                f"strip_ansi must be a bool, got {type(strip_ansi).__name__}."
++            )
++
++        if not isinstance(show_traceback, bool):
++            raise TypeError(
++                "show_traceback must be a bool,"
++                f" got {type(show_traceback).__name__}."
++            )
++
++        if stream == "stdout":
++            label = "Stdout"
++        elif stream == "stderr":
++            label = "Stderr"
++        else:
++            label = "Output"
++
++        def _read_text() -> str:
++            if stream == "stdout":
++                text = self.stdout
++            elif stream == "stderr":
++                text = self.stderr
++            else:
++                text = self.output
++
++            if strip_ansi:
++                text = termui.unstyle(text)
++
++            return text
++
++        exc = self.exception
++        cause: BaseException | None = None
++
++        if exc is not None and not isinstance(exc, SystemExit):
++            cause = exc
++
++        def _fail(header: str, text: str) -> t.NoReturn:
++            message = f"{header}\n{label}:\n{text if text != '' else '(no output)'}"
++
++            if show_traceback and cause is not None:
++                if self.exc_info is not None:
++                    tb = "".join(traceback.format_exception(*self.exc_info))
++                else:
++                    tb = "".join(
++                        traceback.format_exception(
++                            type(cause), cause, cause.__traceback__
++                        )
++                    )
++
++                message = f"{message}\nException:\n{tb}"
++
++            error = AssertionError(message)
++
++            if cause is not None:
++                raise error from cause
++
++            raise error
++
++        if not any(self.exit_code == code for code in codes):
++            unique = sorted({int(code) for code in codes})
++            got = int(self.exit_code)
++
++            if len(unique) == 1:
++                header = f"Expected exit code {unique[0]}, got {got}."
++            else:
++                joined = ", ".join(str(code) for code in unique)
++                header = f"Expected one of exit codes [{joined}], got {got}."
++
++            _fail(header, _read_text())
++
++        if match is not None:
++            text = _read_text()
++
++            if match not in text:
++                _fail(f"Expected output to contain {match!r}.", text)
++
++        return self
++
+     def __repr__(self) -> str:
+         exc_str = repr(self.exception) if self.exception else "okay"
+         return f"<{type(self).__name__} {exc_str}>"

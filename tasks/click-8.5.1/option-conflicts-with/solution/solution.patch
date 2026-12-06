@@ -1,0 +1,278 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..c6f6e23 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -957,6 +957,114 @@ class Context:
+         return self._parameter_source.get(name)
+ 
+ 
++def _check_conflicts_names_known(params: cabc.Sequence[Parameter]) -> None:
++    """Raise :exc:`ValueError` for the first ``conflicts_with`` entry, in
++    declaration order, that does not name a parameter in ``params``.
++    """
++    known_names = {param.name for param in params if param.name}
++
++    for param in params:
++        for name in param.conflicts_with:
++            if name not in known_names:
++                raise ValueError(f"Unknown parameter name {name!r} in conflicts_with.")
++
++
++def _is_conflict_name_provided(ctx: Context, name: str) -> bool:
++    """Whether the parameter ``name`` was explicitly provided, from the command
++    line or the environment. The empty name is never provided.
++    """
++    if not name:
++        return False
++
++    return ctx.get_parameter_source(name) in (
++        ParameterSource.COMMANDLINE,
++        ParameterSource.ENVIRONMENT,
++    )
++
++
++def _find_conflict(
++    ctx: Context, params: cabc.Sequence[Parameter]
++) -> tuple[str, str] | None:
++    """Return the first pair of provided parameter names that conflict, in
++    declaration order then ``conflicts_with`` order, or ``None``.
++    """
++    for param in params:
++        if not _is_conflict_name_provided(ctx, param.name):
++            continue
++
++        for other_name in param.conflicts_with:
++            if other_name != param.name and _is_conflict_name_provided(
++                ctx, other_name
++            ):
++                return param.name, other_name
++
++    return None
++
++
++def _first_sharer_on_command_line(
++    sharers: cabc.Sequence[Parameter], param_order: cabc.Sequence[Parameter]
++) -> Parameter | None:
++    """Return the first sharer, in declaration order, given on the command
++    line, or ``None``.
++    """
++    for sharer in sharers:
++        if any(sharer is p for p in param_order):
++            return sharer
++
++    return None
++
++
++def _first_sharer_from_envvar(
++    ctx: Context, sharers: cabc.Sequence[Parameter]
++) -> Parameter | None:
++    """Return the first sharer, in declaration order, with a value from the
++    environment, or ``None``.
++    """
++    for sharer in sharers:
++        if sharer.value_from_envvar(ctx) is not None:
++            return sharer
++
++    return None
++
++
++def _conflict_representative(
++    ctx: Context,
++    params: cabc.Sequence[Parameter],
++    param_order: cabc.Sequence[Parameter],
++    name: str,
++) -> Parameter:
++    """Return the parameter that represents ``name`` in a conflict message.
++    When several parameters share the name, prefer the one that actually
++    provided the value.
++    """
++    sharers = [param for param in params if param.name == name]
++
++    if len(sharers) == 1:
++        return sharers[0]
++
++    source = ctx.get_parameter_source(name)
++    found: Parameter | None = None
++
++    if source is ParameterSource.COMMANDLINE:
++        found = _first_sharer_on_command_line(sharers, param_order)
++    elif source is ParameterSource.ENVIRONMENT:
++        found = _first_sharer_from_envvar(ctx, sharers)
++
++    return found if found is not None else sharers[0]
++
++
++def _conflict_display_name(param: Parameter) -> str:
++    """Return the name shown for ``param`` in a conflict message."""
++    if isinstance(param, Option):
++        if param.opts:
++            return param.opts[0]
++
++        if param.secondary_opts:
++            return param.secondary_opts[0]
++
++    return param.human_readable_name
++
++
+ class Command:
+     """Commands are the basic building block of command line interfaces in
+     Click.  A basic command handles command line parsing and might dispatch
+@@ -1370,8 +1478,9 @@ class Command:
+ 
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
++        params = self.get_params(ctx)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        for param in iter_params_for_processing(param_order, params):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+@@ -1384,6 +1493,8 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        self._check_conflicts(ctx, params, param_order)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -1397,6 +1508,43 @@ class Command:
+         ctx._opt_prefixes.update(parser._opt_prefixes)
+         return args
+ 
++    def _check_conflicts(
++        self,
++        ctx: Context,
++        params: cabc.Sequence[Parameter],
++        param_order: cabc.Sequence[Parameter],
++    ) -> None:
++        """Validate the :attr:`Parameter.conflicts_with` declarations of this
++        command's parameters and fail if two conflicting parameters were both
++        explicitly provided, from the command line or the environment.
++
++        Unknown names raise :exc:`ValueError`, as they are a programming
++        error. A conflict is reported with :meth:`Context.fail`. Nothing is
++        checked during resilient parsing.
++
++        :meta private:
++        """
++        if ctx.resilient_parsing or not any(param.conflicts_with for param in params):
++            return
++
++        _check_conflicts_names_known(params)
++        pair = _find_conflict(ctx, params)
++
++        if pair is None:
++            return
++
++        first = _conflict_representative(ctx, params, param_order, pair[0])
++        second = _conflict_representative(ctx, params, param_order, pair[1])
++        kind = first.param_type_name
++        kind = kind[:1].upper() + kind[1:]
++        ctx.fail(
++            _("{kind} '{first}' cannot be used together with '{second}'.").format(
++                kind=kind,
++                first=_conflict_display_name(first),
++                second=_conflict_display_name(second),
++            )
++        )
++
+     def invoke(self, ctx: Context) -> t.Any:
+         """Given a context, this invokes the attached callback (if it exists)
+         in the right way.
+@@ -2255,6 +2403,14 @@ class Parameter(ABC):
+                         cannot be required, a ValueError will be raised otherwise.
+     :param help: the help string. It is dedented and get a deprecated label if
+         appropriate.
++    :param conflicts_with: names (not option strings) of other parameters of
++        the same command that cannot be used together with this one. A string
++        is treated as a single name. If this parameter and one of the named
++        parameters are both provided from the command line or the environment,
++        a usage error is raised before the command callback is invoked.
++
++    .. versionchanged:: 8.6.0
++        Added the ``conflicts_with`` parameter.
+ 
+     .. versionchanged:: 8.5.1
+         New ``help`` parameter to replace the one from :class:`Option` and
+@@ -2324,6 +2480,7 @@ class Parameter(ABC):
+     )
+     deprecated: bool | str
+     help: str | None
++    conflicts_with: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -2352,10 +2509,12 @@ class Parameter(ABC):
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        conflicts_with: cabc.Sequence[str] | None = None,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+         )
++        self.conflicts_with = self._normalize_conflicts_with(conflicts_with)
+         self.type: types.ParamType[t.Any] = types.convert_type(type, default)
+ 
+         # Default nargs to what the type tells us if we have that
+@@ -2406,6 +2565,37 @@ class Parameter(ABC):
+                     f"{self.param_type_name} cannot be required."
+                 )
+ 
++    def _normalize_conflicts_with(
++        self, conflicts_with: cabc.Sequence[str] | None
++    ) -> tuple[str, ...]:
++        """Validate and normalize the ``conflicts_with`` argument into a tuple
++        of parameter names.
++
++        :meta private:
++        """
++        if conflicts_with is None:
++            names: tuple[t.Any, ...] = ()
++        elif isinstance(conflicts_with, str):
++            names = (conflicts_with,)
++        elif isinstance(conflicts_with, cabc.Sequence):
++            names = tuple(conflicts_with)
++        else:
++            raise TypeError(
++                "'conflicts_with' must be a string or a sequence of strings,"
++                f" got {type(conflicts_with).__name__}."
++            )
++
++        for entry in names:
++            if not isinstance(entry, str):
++                raise TypeError(
++                    f"Each entry in 'conflicts_with' must be a string, got {entry!r}."
++                )
++
++        if self.name == "" and names:
++            raise TypeError("'conflicts_with' requires the parameter to have a name.")
++
++        return names
++
+     @staticmethod
+     def _hide_unset(value: t.Any) -> t.Any:
+         """Present the internal :data:`UNSET` sentinel as ``None`` at a boundary that
+@@ -2426,7 +2616,7 @@ class Parameter(ABC):
+ 
+         .. versionadded:: 8.0
+         """
+-        return {
++        info_dict = {
+             "name": self.name,
+             "param_type_name": self.param_type_name,
+             "opts": self.opts,
+@@ -2440,6 +2630,11 @@ class Parameter(ABC):
+             "help": self.help,
+         }
+ 
++        if self.conflicts_with:
++            info_dict["conflicts_with"] = list(self.conflicts_with)
++
++        return info_dict
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 

@@ -1,0 +1,21 @@
+[
+ "test_feature.py::test_bool_flag_prompt_uses_confirm_with_limit",
+ "test_feature.py::test_confirm_max_attempts",
+ "test_feature.py::test_context_limit_inheritance_and_overrides",
+ "test_feature.py::test_context_limit_scope_only_option_prompts",
+ "test_feature.py::test_context_prompt_max_attempts_validation",
+ "test_feature.py::test_effective_limit_resolution_in_prompt_for_value",
+ "test_feature.py::test_env_var_source_subcommands",
+ "test_feature.py::test_env_var_source_top_level",
+ "test_feature.py::test_hidden_input_err_routing_and_value_proc_exceptions",
+ "test_feature.py::test_hidden_prompt_eof_before_limit_aborts_and_masks_input",
+ "test_feature.py::test_invalid_env_values_raise_click_exception",
+ "test_feature.py::test_option_prompt_eof_before_limit_standalone_aborted",
+ "test_feature.py::test_option_prompt_max_attempts_conversion_and_callback",
+ "test_feature.py::test_option_prompt_max_attempts_validation_signature_and_info_dict",
+ "test_feature.py::test_prompt_aborts_with_exact_output_and_counter_is_per_call",
+ "test_feature.py::test_prompt_and_confirm_validate_max_attempts_before_output",
+ "test_feature.py::test_prompt_counting_rules_empty_default_and_confirmation",
+ "test_feature.py::test_prompt_eof_before_limit_aborts",
+ "test_feature.py::test_resilient_contexts_and_make_sub_context_env"
+]

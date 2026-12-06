@@ -1,0 +1,20 @@
+{
+ "test_fc55380bed.py::test_command_name_c55": "failed",
+ "test_fc55380bed.py::test_conflict_on_command_line_is_usage_error": "failed",
+ "test_fc55380bed.py::test_conflicts_with_construction_errors": "failed",
+ "test_fc55380bed.py::test_conflicts_with_normalisation": "failed",
+ "test_fc55380bed.py::test_declaration_order_determines_reported_pair": "failed",
+ "test_fc55380bed.py::test_display_names_and_kind": "failed",
+ "test_fc55380bed.py::test_eager_and_processing_errors_take_precedence": "failed",
+ "test_fc55380bed.py::test_expose_value_false_parameters": "failed",
+ "test_fc55380bed.py::test_feature_switch_representatives": "failed",
+ "test_fc55380bed.py::test_group_and_subcommand_scope": "failed",
+ "test_fc55380bed.py::test_no_error_when_not_both_provided": "failed",
+ "test_fc55380bed.py::test_option_default_fc5": "failed",
+ "test_fc55380bed.py::test_provided_only_from_commandline_or_environment": "failed",
+ "test_fc55380bed.py::test_resilient_parsing_skips_check": "failed",
+ "test_fc55380bed.py::test_secondary_multiple_count_and_hidden_options_count_as_provided": "failed",
+ "test_fc55380bed.py::test_to_info_dict_and_help_unchanged": "failed",
+ "test_fc55380bed.py::test_unknown_name_precedence": "failed",
+ "test_fc55380bed.py::test_unknown_name_raises_value_error": "failed"
+}

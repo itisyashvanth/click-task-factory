@@ -1,0 +1,157 @@
+{
+  "behaviours": [
+    {
+      "id": "B1",
+      "description": "prompt() and confirm() with max_attempts=None (default) keep re-prompting indefinitely on invalid input, unchanged behaviour."
+    },
+    {
+      "id": "B2",
+      "description": "prompt() and confirm() raise ValueError('max_attempts must be at least 1.') for an int max_attempts < 1, before any output."
+    },
+    {
+      "id": "B3",
+      "description": "prompt(type=int, max_attempts=2) with input 'abc\\nxyz\\n' prints both 'Error: ... is not a valid integer.' lines then raises click.Abort without a third prompt; exact output \"Port: abc\\nError: 'abc' is not a valid integer.\\nPort: xyz\\nError: 'xyz' is not a valid integer.\\n\"."
+    },
+    {
+      "id": "B4",
+      "description": "A valid answer on or before the last allowed attempt is returned normally (e.g. 'abc\\n42\\n' with max_attempts=2 returns 42)."
+    },
+    {
+      "id": "B5",
+      "description": "Confirmation mismatch counts as one failed attempt; with max_attempts=1 prints 'Error: The two entered values do not match.' once then raises Abort."
+    },
+    {
+      "id": "B6",
+      "description": "Empty input to prompt with no default is silently re-prompted and does not count toward max_attempts."
+    },
+    {
+      "id": "B7",
+      "description": "confirm() invalid input prints 'Error: invalid input' and counts; reaching max_attempts raises Abort; empty input with default=None counts as invalid."
+    },
+    {
+      "id": "B8",
+      "description": "confirm(abort=True) with a valid negative answer still raises Abort; valid answers are never counted as failures."
+    },
+    {
+      "id": "B9",
+      "description": "Option(prompt_max_attempts=N) / click.option(..., prompt_max_attempts=N) limits prompting: non-bool-flag options prompt via prompt(..., max_attempts=self.prompt_max_attempts) with a value_proc that runs type conversion and the parameter callback (process_value), so conversion failures and callback UsageErrors are caught by prompt's loop, print 'Error: <e.message>' (bare message, no 'Invalid value for' prefix, e.g. 'Error: must be even') and count; on reaching the limit click.Abort (not the last BadParameter) is raised, giving 'Aborted!' and exit code 1 in standalone mode without invoking the command callback; Option.prompt_max_attempts stores the value (default None)."
+    },
+    {
+      "id": "B10",
+      "description": "Boolean-flag options (is_bool_flag) with prompt=True prompt via confirm(..., max_attempts=self.prompt_max_attempts); each non-yes/no answer prints 'Error: invalid input' and counts; reaching the limit aborts with 'Aborted!' and exit code 1; a valid y/n answer within the limit is accepted."
+    },
+    {
+      "id": "B11",
+      "description": "Option with an int prompt_max_attempts < 1 raises ValueError('prompt_max_attempts must be at least 1.') at construction, regardless of whether prompt is set."
+    },
+    {
+      "id": "B12",
+      "description": "Option.to_info_dict() does not include prompt_max_attempts and is otherwise unchanged."
+    },
+    {
+      "id": "B13",
+      "description": "Hidden input masking and err=True stream routing of error messages are preserved when max_attempts is set."
+    },
+    {
+      "id": "B14",
+      "description": "Attempt counter is per call; conversion failures and confirmation mismatches add to the same counter."
+    },
+    {
+      "id": "B15",
+      "description": "prompt() and confirm() raise TypeError('max_attempts must be an integer or None.') when max_attempts is not None and is a bool, float (including 2.0), str or any other non-int, before any output; no coercion; the type check precedes the range check (e.g. 0.0 and False raise TypeError); int subclasses other than bool are accepted."
+    },
+    {
+      "id": "B16",
+      "description": "Option raises TypeError('prompt_max_attempts must be an integer or None.') at construction when prompt_max_attempts is a bool, float, str or any other non-int (non-None), regardless of whether prompt is set."
+    },
+    {
+      "id": "B17",
+      "description": "prompt_max_attempts validation is the first statement of Option.__init__, so its TypeError/ValueError takes precedence over any other invalid Option argument; max_attempts validation in prompt/confirm precedes convert_type/_build_prompt so it takes precedence over setup errors."
+    },
+    {
+      "id": "B18",
+      "description": "Docstrings of prompt, confirm and Option document the new parameter with a '.. versionchanged:: 8.6.0' note placed newest-first (above the first existing version directive)."
+    },
+    {
+      "id": "B19",
+      "description": "Exceptions from value_proc (or an option callback) that are not UsageError are not caught, not counted, and propagate unchanged."
+    }
+  ],
+  "tests": {
+    "test_feature.py::test_prompt_and_confirm_unlimited_when_max_attempts_none": [
+      "B1"
+    ],
+    "test_feature.py::test_prompt_aborts_after_max_attempts_exact_output": [
+      "B3"
+    ],
+    "test_feature.py::test_prompt_valid_answer_within_limit_and_eof": [
+      "B4"
+    ],
+    "test_feature.py::test_confirmation_mismatch_counts_and_shared_per_call_counter": [
+      "B14",
+      "B4",
+      "B5"
+    ],
+    "test_feature.py::test_empty_input_does_not_count": [
+      "B6"
+    ],
+    "test_feature.py::test_confirm_max_attempts": [
+      "B4",
+      "B7"
+    ],
+    "test_feature.py::test_confirm_valid_answers_never_count": [
+      "B8"
+    ],
+    "test_feature.py::test_max_attempts_value_error_before_any_output": [
+      "B17",
+      "B2"
+    ],
+    "test_feature.py::test_max_attempts_type_error_before_any_output": [
+      "B15",
+      "B4",
+      "B7"
+    ],
+    "test_feature.py::test_option_prompt_max_attempts_callback_and_conversion": [
+      "B5",
+      "B9"
+    ],
+    "test_feature.py::test_option_prompt_max_attempts_attribute_and_info_dict": [
+      "B12",
+      "B9"
+    ],
+    "test_feature.py::test_bool_flag_prompt_max_attempts": [
+      "B10"
+    ],
+    "test_feature.py::test_option_prompt_max_attempts_validation": [
+      "B11",
+      "B16",
+      "B17"
+    ],
+    "test_feature.py::test_hidden_input_and_err_stream_preserved": [
+      "B13",
+      "B3",
+      "B7"
+    ],
+    "test_feature.py::test_docstrings_document_new_parameters": [
+      "B18"
+    ],
+    "test_feature.py::test_value_proc_errors_and_default_conversion": [
+      "B14",
+      "B19",
+      "B3",
+      "B4"
+    ],
+    "test_feature.py::test_hidden_prompt_input_runs_out_before_limit_aborts": [
+      "B13"
+    ],
+    "test_feature.py::test_hidden_confirmation_prompt_input_runs_out_before_limit_aborts": [
+      "B13",
+      "B5"
+    ],
+    "test_feature.py::test_hidden_option_prompt_input_runs_out_aborted_exit_1": [
+      "B13",
+      "B9"
+    ]
+  },
+  "behaviours_without_tests": []
+}

@@ -1,0 +1,15 @@
+03:06:26 INFO    mutation: 13/13 killed (1 invalid)
+03:06:32 INFO    mutation: 10/10 killed (4 invalid)
+03:06:40 INFO    mutation: 11/12 killed (2 invalid)
+03:17:01 INFO    mutation: 13/13 killed (1 invalid)
+03:17:08 INFO    mutation: 10/10 killed (4 invalid)
+03:17:16 INFO    mutation: 11/12 killed (2 invalid)
+03:21:25 INFO    mutation: 13/14 killed (0 invalid)
+03:21:35 INFO    mutation: 12/12 killed (2 invalid)
+03:21:35 INFO    mutation: {'byte-size-type': {'valid': 13, 'killed': 13, 'kill_rate': 1.0}, 'option-abbreviation': {'valid': 10, 'killed': 10, 'kill_rate': 1.0}, 'option-conflicts-with': {'valid': 12, 'killed': 11, 'kill_rate': 0.917}, 'prompt-max-attempts': {'valid': 14, 'killed': 13, 'kill_rate': 0.929}, 'result-assert-exit-code': {'valid': 12, 'killed': 12, 'kill_rate': 1.0}}
+03:22:20 INFO    mutation: 13/13 killed (1 invalid; 0 by existing tests)
+03:22:27 INFO    mutation: 10/10 killed (4 invalid; 0 by existing tests)
+03:22:39 INFO    mutation: 11/12 killed (2 invalid; 0 by existing tests)
+03:26:52 INFO    mutation: 13/14 killed (0 invalid; 0 by existing tests)
+03:27:02 INFO    mutation: 12/12 killed (2 invalid; 0 by existing tests)
+03:27:02 INFO    mutation: {'byte-size-type': {'valid': 13, 'killed': 13, 'kill_rate': 1.0, 'feature_kill_rate': 1.0}, 'option-abbreviation': {'valid': 10, 'killed': 10, 'kill_rate': 1.0, 'feature_kill_rate': 1.0}, 'option-conflicts-with': {'valid': 12, 'killed': 11, 'kill_rate': 0.917, 'feature_kill_rate': 0.917}, 'prompt-max-attempts': {'valid': 14, 'killed': 13, 'kill_rate': 0.929, 'feature_kill_rate': 0.929}, 'result-assert-exit-code': {'valid': 12, 'killed': 12, 'kill_rate': 1.0, 'feature_kill_rate': 1.0}}

@@ -1,0 +1,57 @@
+................FF                                                       [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_5dc ____________________________
+
+    def test_option_default_5dc():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-5dc3f73eb0'
+E       AssertionError: assert 'cli' == 'tf-5dc3f73eb0'
+E         
+E         - tf-5dc3f73eb0
+E         + cli
+
+test_5dc3f73eb0.py:584: AssertionError
+____________________________ test_command_name_dc3 _____________________________
+
+    def test_command_name_dc3():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-5dc3f73eb0'
+E       AssertionError: assert 'cli' == 'tf-5dc3f73eb0'
+E         
+E         - tf-5dc3f73eb0
+E         + cli
+
+test_5dc3f73eb0.py:595: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_5dc3f73eb0.py::test_context_setting_resolution_and_info_dict
+PASSED test_5dc3f73eb0.py::test_off_by_default_and_no_match_unchanged
+PASSED test_5dc3f73eb0.py::test_unique_prefix_resolves_with_values
+PASSED test_5dc3f73eb0.py::test_exact_match_wins_over_prefix
+PASSED test_5dc3f73eb0.py::test_ambiguous_prefix_runner_output
+PASSED test_5dc3f73eb0.py::test_ambiguous_exception_attributes_one_entry_per_option
+PASSED test_5dc3f73eb0.py::test_aliases_resolve_and_error_names
+PASSED test_5dc3f73eb0.py::test_boolean_flag_sides_are_distinct_options
+PASSED test_5dc3f73eb0.py::test_token_normalize_func_applied_before_matching
+PASSED test_5dc3f73eb0.py::test_only_two_char_prefix_long_options_abbreviate
+PASSED test_5dc3f73eb0.py::test_ignore_unknown_passthrough_and_resilient_parsing
+PASSED test_5dc3f73eb0.py::test_actions_work_with_abbreviations
+PASSED test_5dc3f73eb0.py::test_builtin_and_hidden_options_are_candidates
+PASSED test_5dc3f73eb0.py::test_subcommands_inherit_and_override
+PASSED test_5dc3f73eb0.py::test_option_parser_attribute
+PASSED test_5dc3f73eb0.py::test_docstring_and_changelog
+FAILED test_5dc3f73eb0.py::test_option_default_5dc - AssertionError: assert '...
+FAILED test_5dc3f73eb0.py::test_command_name_dc3 - AssertionError: assert 'cl...
+2 failed, 16 passed in 0.08s

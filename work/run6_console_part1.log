@@ -1,0 +1,29 @@
+21:26:37 INFO    base suite at cf19179e8e2f: {'passed': 2434, 'xfailed': 1, 'skipped': 24}
+21:26:38 INFO    ideas: 11 generated, 10 eligible, 5 selected
+21:26:38 INFO    === building option-conflicts-with (parameter_validation)
+21:26:50 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+21:27:11 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+21:27:12 INFO      polish: maintainability 0.8 -> 1.0, kept
+21:27:25 INFO    validation: ok=False f2p=17 p2p=2434 problems=['2 feature test(s) fail even with the reference patch']
+21:27:25 INFO      strengthen: coverage 0.9506 -> None, f2p 16 -> 17, rejected
+21:27:25 INFO    === building byte-size-type (type_conversion)
+21:27:36 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+21:27:53 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+21:27:54 INFO      polish: maintainability 0.9 -> 0.9, rejected
+21:27:56 INFO    === building option-abbreviation (command_dispatch)
+21:28:07 INFO    validation: ok=False f2p=14 p2p=2434 problems=['2 feature test(s) fail even with the reference patch']
+21:28:19 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+21:29:32 INFO      model claude-haiku-5-5 (claude-code): 15178 in / 17298 out tokens, 73s
+21:30:43 INFO      model claude-opus-5-5 (claude-code): 15155 in / 7977 out tokens, 67s
+21:32:30 INFO      model claude-opus-5-5 (claude-code): 15236 in / 12113 out tokens, 107s
+21:33:45 INFO      model claude-opus-5-5 (claude-code): 15200 in / 8579 out tokens, 75s
+21:34:07 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+21:34:08 INFO      polish: maintainability 0.8 -> 1.0, kept
+21:34:10 INFO    === building prompt-max-attempts (interactive_io)
+21:34:14 INFO    validation: ok=False f2p=0 p2p=0 problems=['the feature test file fails to import/collect even with the patch', '2434 existing test(s) fail with the patch', '16 feature test(s) fail even with the reference patch', 'only 0 fail-to-pass tests (need >= 4)']
+21:34:32 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+21:38:17 INFO      model claude-opus-5-5 (claude-code): 78616 in / 26331 out tokens, 221s
+21:38:54 INFO      model claude-haiku-5-5 (claude-code): 75702 in / 7441 out tokens, 37s
+21:39:47 INFO      model claude-opus-5-5 (claude-code): 75644 in / 6939 out tokens, 53s
+21:39:49 WARNING   testgen attempt 1 failed: claude CLI error: success You've hit your 5-hour limit · resets 10:40pm (Asia/Calcutta)
+21:39:51 WARNING   testgen attempt 2 failed: claude CLI error: success You've hit your 5-hour limit · resets 10:40pm (Asia/Calcutta)

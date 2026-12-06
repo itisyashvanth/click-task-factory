@@ -1,0 +1,150 @@
+{
+  "feature_kill_rate": 0.929,
+  "candidates": 53,
+  "tested": 14,
+  "valid": 14,
+  "killed": 13,
+  "kill_rate": 0.929,
+  "mutants": [
+    {
+      "file": "src/click/core.py",
+      "line": 3621,
+      "operator": "not-removed",
+      "original": "            if self.prompt_max_attempts is not None",
+      "mutated": "            if self.prompt_max_attempts is None",
+      "status": "killed",
+      "failing_tests": 6,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 98,
+      "operator": "lt->le",
+      "original": "    if value < 1:",
+      "mutated": "    if value <= 1:",
+      "status": "killed",
+      "failing_tests": 11,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 177,
+      "operator": "return-none",
+      "original": "        return value",
+      "mutated": "        return None",
+      "status": "killed",
+      "failing_tests": 6,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 109,
+      "operator": "ge->gt",
+      "original": "    if max_attempts is not None and failed_attempts >= max_attempts:",
+      "mutated": "    if max_attempts is not None and failed_attempts > max_attempts:",
+      "status": "killed",
+      "failing_tests": 10,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 141,
+      "operator": "string-altered",
+      "original": "    envvar = f\"{prefix}_PROMPT_MAX_ATTEMPTS\"",
+      "mutated": "    envvar = f\"MUTATED {prefix}_PROMPT_MAX_ATTEMPTS\"",
+      "status": "killed",
+      "failing_tests": 4,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 160,
+      "operator": "true->false",
+      "original": "    while True:",
+      "mutated": "    while False:",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 134,
+      "operator": "raise-removed",
+      "original": "            raise Abort() from None",
+      "mutated": "            pass",
+      "status": "killed",
+      "failing_tests": 19,
+      "killed_by": "timeout"
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 163,
+      "operator": "or->and",
+      "original": "        if value2 or is_empty:",
+      "mutated": "        if value2 and is_empty:",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 98,
+      "operator": "int+1",
+      "original": "    if value < 1:",
+      "mutated": "    if value < 2:",
+      "status": "killed",
+      "failing_tests": 11,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 162,
+      "operator": "and->or",
+      "original": "        is_empty = not value and not value2",
+      "mutated": "        is_empty = not value or not value2",
+      "status": "survived",
+      "failing_tests": 0,
+      "killed_by": ""
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 180,
+      "operator": "not-removed",
+      "original": "        parent is not None and parent.resilient_parsing",
+      "mutated": "        parent is None and parent.resilient_parsing",
+      "status": "killed",
+      "failing_tests": 17,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/core.py",
+      "line": 176,
+      "operator": "not-removed",
+      "original": "    if value is not None:",
+      "mutated": "    if value is None:",
+      "status": "killed",
+      "failing_tests": 8,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 136,
+      "operator": "return-none",
+      "original": "    return prompt_func",
+      "mutated": "    return None",
+      "status": "killed",
+      "failing_tests": 12,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/termui.py",
+      "line": 164,
+      "operator": "return-none",
+      "original": "            return value2",
+      "mutated": "            return None",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    }
+  ]
+}

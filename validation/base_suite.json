@@ -1,0 +1,12 @@
+{
+  "repo": "pallets/click",
+  "base_tag": "8.5.1",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "image": "taskfactory/click:cf19179e8e2f-1e8a71f2",
+  "base_suite": {
+    "passed": 2434,
+    "xfailed": 1,
+    "skipped": 24
+  },
+  "seconds": 5.5
+}

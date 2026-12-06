@@ -1,0 +1,47 @@
+20:07:45 INFO    evaluating option-conflicts-with
+20:08:35 INFO      model claude-opus-5-5 (claude-code): 61225 in / 6088 out tokens, 49s
+20:10:04 INFO      model claude-haiku-5-5 (claude-code): 61255 in / 22332 out tokens, 85s
+20:10:09 INFO      coverage 0.9412, blind solve strong=1.0 weak=0.9375
+{
+ "task": "option-conflicts-with",
+ "instruction": {
+  "words": 3426,
+  "numbered_requirements": 24,
+  "feature_tests": 16
+ },
+ "patch_coverage": {
+  "added_executable_lines": 68,
+  "covered": 64,
+  "line_coverage": 0.9412,
+  "uncovered": [
+   "src/click/core.py:1433: return False",
+   "src/click/core.py:1457: return sharers[0]",
+   "src/click/core.py:1464: if param.secondary_opts:",
+   "src/click/core.py:1465: return param.secondary_opts[0]"
+  ]
+ },
+ "blind_solve": {
+  "strong": {
+   "model": "claude-opus-5-5",
+   "reward": 1.0,
+   "edit_attempts": 1,
+   "feature_passed": 16,
+   "feature_total": 16,
+   "regression_broken": 0,
+   "failed_tests": [],
+   "patch_lines": 128
+  },
+  "weak": {
+   "model": "claude-haiku-5-5",
+   "reward": 0.9375,
+   "edit_attempts": 1,
+   "feature_passed": 15,
+   "feature_total": 16,
+   "regression_broken": 0,
+   "failed_tests": [
+    "test_feature.py::test_conflicts_with_construction_errors"
+   ],
+   "patch_lines": 122
+  }
+ }
+}

@@ -1,0 +1,155 @@
+{
+  "behaviours": [
+    {
+      "id": "B1",
+      "description": "Context accepts allow_option_abbreviation (default None). It resolves to an explicit bool if given, otherwise the parent's value, otherwise False. It can be set through context_settings."
+    },
+    {
+      "id": "B2",
+      "description": "With the setting off (the default), an abbreviated long option such as --verb fails with the existing 'No such option' error for '--verb' (with the existing 'Did you mean' suggestion), and the output is unchanged."
+    },
+    {
+      "id": "B3",
+      "description": "With the setting on, a unique prefix such as --verb resolves to --verbose and behaves the same as the full option."
+    },
+    {
+      "id": "B4",
+      "description": "An exact match wins over prefix matching: --ver selects --ver even when --verbose exists."
+    },
+    {
+      "id": "B5",
+      "description": "A prefix whose matching names belong to two or more parser options raises NoSuchOption(token, message=..., ctx=self.ctx) with no possibilities. option_name is the token, the exception's ctx is the parser's context, and the message is \"Option '--ver' is ambiguous, could be: '--verbose', '--version-file'.\" The list has one entry per parser option (its sorted-first matching name), sorted, with no 'Did you mean' text. Example: --colour/--color plus --cold with token --col gives \"could be: '--cold', '--color'.\" Runner output includes usage and the help hint like the existing unknown-option error, ends with the Error line, and the exit code is 2."
+    },
+    {
+      "id": "B6",
+      "description": "When all prefix matches belong to the same parser option (aliases), the prefix resolves to that option, and messages use the sorted-first matching name (the representative). The on and off sides of a boolean flag are distinct parser options."
+    },
+    {
+      "id": "B7",
+      "description": "token_normalize_func is applied before prefix matching, and error messages show the normalized token."
+    },
+    {
+      "id": "B8",
+      "description": "--prefix=VALUE resolves only the part before the first '=' and uses VALUE as the value (e.g. --out=result sets --output to 'result'). --prefix VALUE also works."
+    },
+    {
+      "id": "B9",
+      "description": "Errors after a prefix resolution use the representative name: \"Option '--verbose' does not take a value.\" and \"Option '--output' requires an argument.\" Exact matches keep the typed (normalized) name, including non-representative aliases: --colour=x on a --colour/--color flag gives \"Option '--colour' does not take a value.\""
+    },
+    {
+      "id": "B10",
+      "description": "Abbreviation applies only to long options with a two-character prefix and at least one character after it. Single-dash long options and short option clusters are unaffected."
+    },
+    {
+      "id": "B11",
+      "description": "A token with no prefix match keeps the existing No such option behaviour and suggestions."
+    },
+    {
+      "id": "B12",
+      "description": "With ignore_unknown_options enabled, an ambiguous prefix is passed through unchanged (including =value) to the leftover args, with no error."
+    },
+    {
+      "id": "B13",
+      "description": "Resolved abbreviations work for flags, count (--verbose count=True: --verb --verbo -> 2), multiple (--include multiple=True as the only --inc* option: --inc a --incl b -> ('a','b')), boolean on/off flags and optional-value flags. The parameter source is COMMANDLINE."
+    },
+    {
+      "id": "B14",
+      "description": "The help option, version options and hidden options are abbreviation candidates. For example, --he shows help."
+    },
+    {
+      "id": "B15",
+      "description": "Subcommands inherit the group's setting and can override it. Subcommand names are not abbreviated."
+    },
+    {
+      "id": "B16",
+      "description": "_OptionParser has an allow_option_abbreviation attribute: False when created without a context, otherwise copied from ctx."
+    },
+    {
+      "id": "B17",
+      "description": "Context.to_info_dict() output is unchanged and does not include the new setting."
+    },
+    {
+      "id": "B18",
+      "description": "The Context docstring in src/click/core.py documents the parameter with '.. versionadded:: 8.4', and CHANGES.md has the specified entry under the 'Version 8.4.0' section (created with 'Unreleased' if missing). src/click/__init__.py is not changed."
+    }
+  ],
+  "tests": {
+    "test_feature.py::test_context_setting_resolution_and_info_dict": [
+      "B1",
+      "B17"
+    ],
+    "test_feature.py::test_off_by_default_and_no_match_unchanged": [
+      "B11",
+      "B2"
+    ],
+    "test_feature.py::test_unique_prefix_resolves_with_values": [
+      "B13",
+      "B3",
+      "B8"
+    ],
+    "test_feature.py::test_exact_match_wins_over_prefix": [
+      "B3",
+      "B4"
+    ],
+    "test_feature.py::test_ambiguous_prefix_runner_output": [
+      "B5",
+      "B8"
+    ],
+    "test_feature.py::test_ambiguous_exception_attributes_one_entry_per_option": [
+      "B5",
+      "B6",
+      "B8"
+    ],
+    "test_feature.py::test_aliases_resolve_and_error_names": [
+      "B13",
+      "B3",
+      "B6",
+      "B8",
+      "B9"
+    ],
+    "test_feature.py::test_boolean_flag_sides_are_distinct_options": [
+      "B13",
+      "B3",
+      "B5",
+      "B6"
+    ],
+    "test_feature.py::test_token_normalize_func_applied_before_matching": [
+      "B3",
+      "B5",
+      "B7"
+    ],
+    "test_feature.py::test_only_two_char_prefix_long_options_abbreviate": [
+      "B10",
+      "B11"
+    ],
+    "test_feature.py::test_ignore_unknown_passthrough_and_resilient_parsing": [
+      "B1",
+      "B12",
+      "B5"
+    ],
+    "test_feature.py::test_actions_work_with_abbreviations": [
+      "B13",
+      "B3",
+      "B8"
+    ],
+    "test_feature.py::test_builtin_and_hidden_options_are_candidates": [
+      "B14",
+      "B3",
+      "B5"
+    ],
+    "test_feature.py::test_subcommands_inherit_and_override": [
+      "B15",
+      "B2",
+      "B3"
+    ],
+    "test_feature.py::test_option_parser_attribute": [
+      "B16",
+      "B2",
+      "B3"
+    ],
+    "test_feature.py::test_docstring_and_changelog": [
+      "B18"
+    ]
+  },
+  "behaviours_without_tests": []
+}

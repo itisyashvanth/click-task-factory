@@ -1,0 +1,101 @@
+{
+  "task": "option-abbreviation",
+  "instruction": {
+    "words": 2112,
+    "numbered_requirements": 19,
+    "feature_tests": 16
+  },
+  "patch_coverage": {
+    "added_executable_lines": 32,
+    "covered": 32,
+    "line_coverage": 1.0,
+    "uncovered": []
+  },
+  "blind_solve": {
+    "strong": {
+      "model": "claude-opus-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 71,
+      "implementation_distance": 0.806,
+      "quality": {
+        "lint_new": 0,
+        "lint_new_by_code": {},
+        "type_errors_new": 0,
+        "functions_touched": 4,
+        "max_cc_touched": 30,
+        "mean_cc_touched": 12.0,
+        "complex_functions_introduced": [
+          "src/click/core.py:Context.__init__ (cc 28 -> 30)",
+          "src/click/parser.py:_OptionParser._resolve_long_opt (cc None -> 11)"
+        ],
+        "added_lines": 71,
+        "maintainability": 0.8
+      }
+    },
+    "weak": {
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 71,
+      "implementation_distance": 0.67,
+      "quality": {
+        "lint_new": 0,
+        "lint_new_by_code": {},
+        "type_errors_new": 0,
+        "functions_touched": 4,
+        "max_cc_touched": 30,
+        "mean_cc_touched": 12.0,
+        "complex_functions_introduced": [
+          "src/click/core.py:Context.__init__ (cc 28 -> 30)"
+        ],
+        "added_lines": 71,
+        "maintainability": 0.9
+      }
+    }
+  },
+  "difficulty": {
+    "label": "easy",
+    "inconclusive": false,
+    "rule": "majority of k independent blind attempts (weak, then strong)"
+  },
+  "reference_quality": {
+    "lint_new": 0,
+    "lint_new_by_code": {},
+    "type_errors_new": 0,
+    "functions_touched": 5,
+    "max_cc_touched": 28,
+    "mean_cc_touched": 9.8,
+    "complex_functions_introduced": [],
+    "added_lines": 84,
+    "maintainability": 1.0
+  }
+}

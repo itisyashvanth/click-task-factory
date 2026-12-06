@@ -1,0 +1,115 @@
+{
+ "reward": 1.0,
+ "regression_total": 2434,
+ "regression_broken": [],
+ "regression_broken_count": 0,
+ "feature_total": 14,
+ "feature_passed": 14,
+ "feature_failed": [],
+ "collection_errors": [],
+ "canaries_checked": 4,
+ "requirements": {
+  "B1": {
+   "description": "assert_exit_code(expected) returns the same Result object (`is result`) and raises nothing when exit_code matches expected and, if match is given, match is found.",
+   "tests": 14,
+   "passed": 14,
+   "status": "met"
+  },
+  "B2": {
+   "description": "expected defaults to 0: assert_exit_code() succeeds for a command that finishes normally and raises AssertionError for a non-zero exit code.",
+   "tests": 2,
+   "passed": 2,
+   "status": "met"
+  },
+  "B3": {
+   "description": "AssertionError, TypeError and ValueError are raised explicitly, never with an assert statement, so they are still raised under python -O.",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  },
+  "B4": {
+   "description": "On a single-code mismatch with default stream/strip_ansi/show_traceback, str(error) is exactly f\"Expected exit code {int(expected)}, got {int(result.exit_code)}.\\nOutput:\\n{result.output}\". The output",
+   "tests": 11,
+   "passed": 11,
+   "status": "met"
+  },
+  "B5": {
+   "description": "When the displayed text (selected stream, after optional ANSI stripping) is \"\", the text part of every AssertionError message (exit-code, multi-code and match) is the literal '(no output)', for every ",
+   "tests": 8,
+   "passed": 8,
+   "status": "met"
+  },
+  "B6": {
+   "description": "For any AssertionError raised by the method, if result.exception is set and is not a SystemExit, error.__cause__ is result.exception.",
+   "tests": 2,
+   "passed": 2,
+   "status": "met"
+  },
+  "B7": {
+   "description": "For any AssertionError raised by the method, if result.exception is None or is a SystemExit (usage error, ctx.exit(n), sys.exit(n)), error.__cause__ is None.",
+   "tests": 4,
+   "passed": 4,
+   "status": "met"
+  },
+  "B8": {
+   "description": "The code comparison looks only at the exit code: a command that raised an unhandled exception (exit_code 1) passes assert_exit_code(1).",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  },
+  "B9": {
+   "description": "The method works on directly built Result objects. Per call, the selected stream property is read exactly once when an AssertionError message is built or match is not None (that single value is reused",
+   "tests": 2,
+   "passed": 2,
+   "status": "met"
+  },
+  "B10": {
+   "description": "Usage error with an unknown option: assert_exit_code(2) succeeds, and assert_exit_code(0) raises with the usage error text in the message.",
+   "tests": 2,
+   "passed": 2,
+   "status": "met"
+  },
+  "B11": {
+   "description": "Chaining works: runner.invoke(cli).assert_exit_code().output returns the captured output.",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  },
+  "B12": {
+   "description": "expected may be an iterable of ints (detected only with isinstance(expected, cabc.Iterable), and not str/bytes/bytearray), consumed once in a single pass. The check succeeds if exit_code == any member",
+   "tests": 5,
+   "passed": 5,
+   "status": "met"
+  },
+  "B13": {
+   "description": "expected is validated in this order before any comparison: bool -> reject; int (including IntEnum) -> single code; str/bytes/bytearray -> reject as a whole; cabc.Iterable -> iterate; anything else (No",
+   "tests": 5,
+   "passed": 5,
+   "status": "met"
+  },
+  "B14": {
+   "description": "Keyword-only match: a non-None, non-str value raises TypeError(f'match must be a str, got {type(match).__name__}.') after expected validation and before the stream check and code check. An exit-code m",
+   "tests": 10,
+   "passed": 10,
+   "status": "met"
+  },
+  "B15": {
+   "description": "Keyword-only stream in {'output','stdout','stderr'} (isinstance str required) selects the property (self.output/self.stdout/self.stderr) used for match and display, with labels 'Output'/'Stdout'/'Stde",
+   "tests": 7,
+   "passed": 7,
+   "status": "met"
+  },
+  "B16": {
+   "description": "Keyword-only strip_ansi must be a bool, else TypeError(f'strip_ansi must be a bool, got {type(strip_ansi).__name__}.') after the stream check. When True, the selected stream text is passed through cli",
+   "tests": 5,
+   "passed": 5,
+   "status": "met"
+  },
+  "B17": {
+   "description": "Keyword-only show_traceback must be a bool, else TypeError(f'show_traceback must be a bool, got {type(show_traceback).__name__}.') as the last validation step. When True and result.exception is set an",
+   "tests": 4,
+   "passed": 4,
+   "status": "met"
+  }
+ }
+}

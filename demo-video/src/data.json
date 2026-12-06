@@ -1,0 +1,66 @@
+{
+  "repo": "pallets/click",
+  "release": "8.5.1",
+  "commit": "cf19179",
+  "existing_tests": 2434,
+  "tasks_total": 7,
+  "ladder": {
+    "easy": 5,
+    "medium": 1,
+    "hard": 1
+  },
+  "mutation_min": 92,
+  "mutation_max": 100,
+  "audit_checks": "9",
+  "audit_all_pass": true,
+  "example_task": "deprecated-option-names",
+  "example_f2p": 17,
+  "rejected_example": "command-aliases",
+  "github": "github.com/itisyashvanth/click-task-factory",
+  "example_title": "Deprecated alternative option names with usage-time warnings",
+  "example_excerpt": [
+    "A common CLI migration is renaming an option, for example `--old-name` to `--new-name`, while existing scripts keep working. Click's `deprecated=` argument marks the whole option as deprecated, so it can't say \"this spelling is deprecated, use that one instead\".",
+    "This feature adds a `deprecated_opts` argument to `click.Option`, and so to `@click.option`. It takes extra option strings that the parser still accepts. Using one prints a deprecation warning. These strings are hidden from help, completion and \"Did you mean\" suggestions."
+  ],
+  "example_tests": [
+    "test_option_attribute_storage_inference_and_info_dict",
+    "test_validation_errors",
+    "test_validation_order_and_primary_name_requirement",
+    "test_validation_runs_under_python_O",
+    "test_parser_internals_storage_recording_and_collisions",
+    "test_parsing_forms_values_sources_and_prefixes",
+    "test_warning_text_styling_order_and_count",
+    "test_warning_timing_with_later_errors_and_parser_errors",
+    "test_hidden_from_help_completion_suggestions_and_resilient",
+    "test_deprecated_param_envvar_defaults_and_double_dash",
+    "test_group_reparse_and_warn_once_per_tree",
+    "test_warn_deprecated_opts_context_setting",
+    "test_get_deprecated_opts_used_record",
+    "test_help_option_names_exclude_deprecated",
+    "test_reject_deprecated_opts",
+    "test_get_deprecated_opts_used_inherit",
+    "test_prompting_through_deprecated_name"
+  ],
+  "example_label": "hard",
+  "label_line": "In blind attempts, even the strong model couldn't solve it reliably. So it's measured as hard.",
+  "tasks_phrase": "7 tasks so far",
+  "board": {
+    "ceiling": {
+      "agent": "baseline-oracle",
+      "mean": 1.0,
+      "ci": [
+        1.0,
+        1.0
+      ]
+    },
+    "floor": {
+      "agent": "baseline-nop",
+      "mean": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "real_agents": 0
+  }
+}

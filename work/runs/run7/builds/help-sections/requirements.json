@@ -1,0 +1,280 @@
+{
+  "behaviours": [
+    {
+      "id": "B1",
+      "description": "Option accepts help_section keyword (default None) stored as Option.help_section; @click.option forwards it."
+    },
+    {
+      "id": "B2",
+      "description": "Command/Group/CommandCollection accept help_section (default None) stored as Command.help_section; decorators forward it."
+    },
+    {
+      "id": "B3",
+      "description": "Blank help_section stored as None on Option and Command; other strings stored exactly."
+    },
+    {
+      "id": "B4",
+      "description": "Argument / @click.argument with help_section raises TypeError."
+    },
+    {
+      "id": "B5",
+      "description": "format_options writes default section first, heading from current-call click.core._('Options'), containing options with effective section None or equal to that heading, in get_params order."
+    },
+    {
+      "id": "B6",
+      "description": "Custom option sections follow, headed verbatim, in first-visible-appearance order unless reordered; options keep declaration order."
+    },
+    {
+      "id": "B7",
+      "description": "Option sections without visible records are omitted, including the default heading."
+    },
+    {
+      "id": "B8",
+      "description": "Effective section equal to current-call _('Options') merges into default section."
+    },
+    {
+      "id": "B9",
+      "description": "Each section is a separate write_dl call; per-section column widths."
+    },
+    {
+      "id": "B10",
+      "description": "format_commands writes default section (heading from current-call _('Commands')) then custom command sections in first-visible-appearance order unless reordered."
+    },
+    {
+      "id": "B11",
+      "description": "Hidden commands skipped; empty command sections omitted; no default Commands heading when all visible commands are in custom sections."
+    },
+    {
+      "id": "B12",
+      "description": "Command effective section equal to current-call _('Commands') merges into default section."
+    },
+    {
+      "id": "B13",
+      "description": "Short-help limit uses longest visible command name across all sections, excluding hidden-section commands."
+    },
+    {
+      "id": "B14",
+      "description": "Option sections precede command sections; same name in both blocks yields two headings."
+    },
+    {
+      "id": "B15",
+      "description": "Positional arguments section unchanged and before option sections."
+    },
+    {
+      "id": "B16",
+      "description": "Option/Command to_info_dict include stored 'help_section' only when not None; Argument never."
+    },
+    {
+      "id": "B17",
+      "description": "Without new parameters, settings or hook overrides, help output and to_info_dict are byte-for-byte unchanged."
+    },
+    {
+      "id": "B18",
+      "description": "A command's help_section affects only its listing in the parent; nested groups and CommandCollection supported."
+    },
+    {
+      "id": "B19",
+      "description": "Non-str help_section raises TypeError at construction; never str()-converted. Option validates help_section first, before Parameter.__init__, so its TypeError precedes every other Option construction error."
+    },
+    {
+      "id": "B20",
+      "description": "Under monkeypatched translation, English literal is an ordinary custom section; custom headings never translated."
+    },
+    {
+      "id": "B21",
+      "description": "Default headings looked up via click.core._ on every call; never cached."
+    },
+    {
+      "id": "B22",
+      "description": "Context.help_section_order annotated list[str] | tuple[str, ...] | None; runtime accepts only list/tuple instances (str, set, range and other Sequences raise exact TypeError 'got {type_name}.'); elements validated in order with exact messages; stored as tuple; None inherits, () does not."
+    },
+    {
+      "id": "B23",
+      "description": "help_section_order reorders custom option and command sections independently; default first; unmatched entries ignored; inherited."
+    },
+    {
+      "id": "B24",
+      "description": "Context.help_option_section: non-str raises exact TypeError; blank normalised to None before inheritance."
+    },
+    {
+      "id": "B25",
+      "description": "Default get_option_help_section places only the automatic help option (identity) via ctx.help_option_section at render time; never mutates the cached option."
+    },
+    {
+      "id": "B26",
+      "description": "Group.to_info_dict adds 'command_sections' mirroring format_commands only when a visible subcommand has a non-None effective section."
+    },
+    {
+      "id": "B27",
+      "description": "Group.subcommand_help_section validated first in Group.__init__ (before super().__init__) with exact TypeError, blank->None, injected by Group.command/group after the bare-callable assert and after the existing cls/command_class/group_class handling, only when 'help_section' key absent; a cls rejecting help_section raises its own TypeError unchanged and the command is not registered; not applied by add_command/commands=/sources; not inherited; no key forwarded when None."
+    },
+    {
+      "id": "B28",
+      "description": "Context.hidden_help_sections annotated and validated like help_section_order (list/tuple only) with 'hidden_help_sections' messages; None inherits, () overrides; '*' is literal."
+    },
+    {
+      "id": "B29",
+      "description": "Items whose effective custom section is listed in hidden_help_sections are hidden from rendering, ordering, limit and section introspection; default section never hidden; parsing/usage/completion/'params'/'commands' unaffected."
+    },
+    {
+      "id": "B30",
+      "description": "Command.to_info_dict adds 'option_sections' mirroring format_options only when a listed option has a non-None effective section; help option reported as '_click_default_help'."
+    },
+    {
+      "id": "B31",
+      "description": "'*' entry in help_section_order is a placeholder: sections listed before it, then unlisted sections in first-appearance order (including a section literally named '*'), then sections listed after it; default first; same order for rendering and introspection; at most one '*' via duplicate check."
+    },
+    {
+      "id": "B32",
+      "description": "Context.command_help_sections: validated (exact TypeError for non-mapping, non-str key, non-str value; exact ValueError for blank value), stored as a dict copy, NOT inherited; default Group.get_command_help_section uses it keyed by listed name, overriding the command's own help_section (can move into default or hidden sections); never mutates Command.help_section."
+    },
+    {
+      "id": "B33",
+      "description": "Public hooks Command.get_option_help_section and Group.get_command_help_section determine effective sections for every code path (render, merge, hidden, order, limit, option_sections, command_sections); default option hook returns ctx.help_option_section for the automatic help option (if set), else param.help_section for Option instances, else None (no getattr fallback); return values normalised (blank->None) and non-str returns raise exact TypeError; never called for Arguments, record-less options, None or hidden=True commands; overrides without super() bypass help_option_section/command_help_sections."
+    },
+    {
+      "id": "B34",
+      "description": "Context.__init__ validates the new settings after all existing processing, in the fixed order help_section_order, help_option_section, hidden_help_sections, command_help_sections, each fully before the next; the first failure raises. Because make_context builds the context before parse_args, a Context setting error is raised before NoArgsIsHelpError, usage errors and any (including eager --help/--version) callback."
+    }
+  ],
+  "tests": {
+    "test_feature.py::test_help_section_construction_and_validation": [
+      "B1",
+      "B19",
+      "B2",
+      "B3",
+      "B4"
+    ],
+    "test_feature.py::test_docker_example_default_layout_and_info_dict": [
+      "B10",
+      "B11",
+      "B14",
+      "B16",
+      "B18",
+      "B25",
+      "B26",
+      "B30",
+      "B5",
+      "B6",
+      "B9"
+    ],
+    "test_feature.py::test_docker_example_order_and_help_option_section": [
+      "B10",
+      "B11",
+      "B14",
+      "B16",
+      "B23",
+      "B24",
+      "B25",
+      "B30",
+      "B33",
+      "B5",
+      "B6",
+      "B9"
+    ],
+    "test_feature.py::test_unused_feature_keeps_output_unchanged": [
+      "B16",
+      "B17",
+      "B26",
+      "B3",
+      "B30"
+    ],
+    "test_feature.py::test_translation_lookup_each_call": [
+      "B10",
+      "B12",
+      "B20",
+      "B21",
+      "B26",
+      "B30",
+      "B5",
+      "B6",
+      "B8"
+    ],
+    "test_feature.py::test_layout_positional_and_per_section_columns": [
+      "B10",
+      "B14",
+      "B15",
+      "B5",
+      "B6",
+      "B9"
+    ],
+    "test_feature.py::test_list_settings_validation_and_inheritance": [
+      "B22",
+      "B28",
+      "B31"
+    ],
+    "test_feature.py::test_help_option_section_and_validation_order": [
+      "B22",
+      "B24",
+      "B28",
+      "B34"
+    ],
+    "test_feature.py::test_context_errors_raised_before_parsing": [
+      "B22",
+      "B24",
+      "B28",
+      "B34"
+    ],
+    "test_feature.py::test_hidden_help_sections": [
+      "B13",
+      "B26",
+      "B28",
+      "B29",
+      "B30"
+    ],
+    "test_feature.py::test_star_placeholder_ordering": [
+      "B10",
+      "B12",
+      "B16",
+      "B2",
+      "B23",
+      "B26",
+      "B30",
+      "B31",
+      "B32",
+      "B7"
+    ],
+    "test_feature.py::test_command_help_sections": [
+      "B12",
+      "B16",
+      "B18",
+      "B26",
+      "B29",
+      "B32"
+    ],
+    "test_feature.py::test_subcommand_help_section": [
+      "B10",
+      "B2",
+      "B27",
+      "B29",
+      "B3"
+    ],
+    "test_feature.py::test_hook_overrides_control_all_paths": [
+      "B10",
+      "B11",
+      "B23",
+      "B26",
+      "B28",
+      "B29",
+      "B30",
+      "B33",
+      "B6"
+    ],
+    "test_feature.py::test_default_option_hook_and_bad_hook_returns": [
+      "B25",
+      "B30",
+      "B33",
+      "B5",
+      "B6"
+    ],
+    "test_feature.py::test_custom_only_options_and_hidden_items": [
+      "B25",
+      "B30",
+      "B5",
+      "B6",
+      "B7",
+      "B8"
+    ]
+  },
+  "behaviours_without_tests": []
+}

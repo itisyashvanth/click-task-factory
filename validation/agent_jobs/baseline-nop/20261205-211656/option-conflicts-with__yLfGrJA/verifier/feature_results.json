@@ -1,0 +1,20 @@
+{
+ "test_c47fab1eef.py::test_command_name_47f": "failed",
+ "test_c47fab1eef.py::test_conflict_on_command_line_is_usage_error": "failed",
+ "test_c47fab1eef.py::test_conflicts_with_construction_errors": "failed",
+ "test_c47fab1eef.py::test_conflicts_with_normalisation": "failed",
+ "test_c47fab1eef.py::test_declaration_order_determines_reported_pair": "failed",
+ "test_c47fab1eef.py::test_display_names_and_kind": "failed",
+ "test_c47fab1eef.py::test_eager_and_processing_errors_take_precedence": "failed",
+ "test_c47fab1eef.py::test_expose_value_false_parameters": "failed",
+ "test_c47fab1eef.py::test_feature_switch_representatives": "failed",
+ "test_c47fab1eef.py::test_group_and_subcommand_scope": "failed",
+ "test_c47fab1eef.py::test_no_error_when_not_both_provided": "failed",
+ "test_c47fab1eef.py::test_option_default_c47": "failed",
+ "test_c47fab1eef.py::test_provided_only_from_commandline_or_environment": "failed",
+ "test_c47fab1eef.py::test_resilient_parsing_skips_check": "failed",
+ "test_c47fab1eef.py::test_secondary_multiple_count_and_hidden_options_count_as_provided": "failed",
+ "test_c47fab1eef.py::test_to_info_dict_and_help_unchanged": "failed",
+ "test_c47fab1eef.py::test_unknown_name_precedence": "failed",
+ "test_c47fab1eef.py::test_unknown_name_raises_value_error": "failed"
+}

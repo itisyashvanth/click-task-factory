@@ -1,0 +1,150 @@
+{
+  "feature_kill_rate": 1.0,
+  "candidates": 51,
+  "tested": 14,
+  "valid": 13,
+  "killed": 13,
+  "kill_rate": 1.0,
+  "mutants": [
+    {
+      "file": "src/click/types.py",
+      "line": 1070,
+      "operator": "return-none",
+      "original": "        return rv",
+      "mutated": "        return None",
+      "status": "killed",
+      "failing_tests": 8,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1007,
+      "operator": "string-altered",
+      "original": "            _(\"{value!r} is not a valid byte size.\").format(value=value), param, ctx",
+      "mutated": "            _(\"MUTATED {value!r} is not a valid byte size.\").format(value=value), param, ctx",
+      "status": "killed",
+      "failing_tests": 6,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1045,
+      "operator": "lt->le",
+      "original": "            if value < 0:",
+      "mutated": "            if value <= 0:",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 929,
+      "operator": "int+1",
+      "original": "    \"gb\": 10**9,",
+      "mutated": "    \"gb\": 11**9,",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1007,
+      "operator": "not-removed",
+      "original": "            _(\"{value!r} is not a valid byte size.\").format(value=value), param, ctx",
+      "mutated": "            _(\"{value!r} is a valid byte size.\").format(value=value), param, ctx",
+      "status": "killed",
+      "failing_tests": 6,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 950,
+      "operator": "in->not-in",
+      "original": "    for i in range(0, len(digits), _BYTE_SIZE_CHUNK):",
+      "mutated": "    for i not in range(0, len(digits), _BYTE_SIZE_CHUNK):",
+      "status": "invalid",
+      "failing_tests": 0,
+      "killed_by": ""
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1061,
+      "operator": "gt->ge",
+      "original": "        if self.max is not None and rv > self.max:",
+      "mutated": "        if self.max is not None and rv >= self.max:",
+      "status": "killed",
+      "failing_tests": 2,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1061,
+      "operator": "and->or",
+      "original": "        if self.max is not None and rv > self.max:",
+      "mutated": "        if self.max is not None or rv > self.max:",
+      "status": "killed",
+      "failing_tests": 9,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1025,
+      "operator": "or->and",
+      "original": "        frac_part = frac_part or \"\"",
+      "mutated": "        frac_part = frac_part and \"\"",
+      "status": "killed",
+      "failing_tests": 9,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 932,
+      "operator": "string-altered",
+      "original": "    \"kib\": 2**10,",
+      "mutated": "    \"MUTATED kib\": 2**10,",
+      "status": "killed",
+      "failing_tests": 5,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1073,
+      "operator": "return-none",
+      "original": "        return \"ByteSize\"",
+      "mutated": "        return None",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 930,
+      "operator": "int+1",
+      "original": "    \"t\": 10**12,",
+      "mutated": "    \"t\": 11**12,",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 933,
+      "operator": "string-altered",
+      "original": "    \"mib\": 2**20,",
+      "mutated": "    \"MUTATED mib\": 2**20,",
+      "status": "killed",
+      "failing_tests": 2,
+      "killed_by": "feature"
+    },
+    {
+      "file": "src/click/types.py",
+      "line": 1001,
+      "operator": "string-altered",
+      "original": "        return \"SIZE\"",
+      "mutated": "        return \"MUTATED SIZE\"",
+      "status": "killed",
+      "failing_tests": 1,
+      "killed_by": "feature"
+    }
+  ]
+}

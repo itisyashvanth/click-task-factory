@@ -1,0 +1,57 @@
+................FF                                                       [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_8ee ____________________________
+
+    def test_option_default_8ee():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-8ee24e2146'
+E       AssertionError: assert 'cli' == 'tf-8ee24e2146'
+E         
+E         - tf-8ee24e2146
+E         + cli
+
+test_8ee24e2146.py:826: AssertionError
+____________________________ test_command_name_ee2 _____________________________
+
+    def test_command_name_ee2():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-8ee24e2146'
+E       AssertionError: assert 'cli' == 'tf-8ee24e2146'
+E         
+E         - tf-8ee24e2146
+E         + cli
+
+test_8ee24e2146.py:837: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_8ee24e2146.py::test_conflicts_with_normalisation
+PASSED test_8ee24e2146.py::test_conflicts_with_construction_errors
+PASSED test_8ee24e2146.py::test_conflict_on_command_line_is_usage_error
+PASSED test_8ee24e2146.py::test_provided_only_from_commandline_or_environment
+PASSED test_8ee24e2146.py::test_declaration_order_determines_reported_pair
+PASSED test_8ee24e2146.py::test_display_names_and_kind
+PASSED test_8ee24e2146.py::test_secondary_multiple_count_and_hidden_options_count_as_provided
+PASSED test_8ee24e2146.py::test_unknown_name_raises_value_error
+PASSED test_8ee24e2146.py::test_unknown_name_precedence
+PASSED test_8ee24e2146.py::test_eager_and_processing_errors_take_precedence
+PASSED test_8ee24e2146.py::test_resilient_parsing_skips_check
+PASSED test_8ee24e2146.py::test_to_info_dict_and_help_unchanged
+PASSED test_8ee24e2146.py::test_group_and_subcommand_scope
+PASSED test_8ee24e2146.py::test_no_error_when_not_both_provided
+PASSED test_8ee24e2146.py::test_feature_switch_representatives
+PASSED test_8ee24e2146.py::test_expose_value_false_parameters
+FAILED test_8ee24e2146.py::test_option_default_8ee - AssertionError: assert '...
+FAILED test_8ee24e2146.py::test_command_name_ee2 - AssertionError: assert 'cl...
+2 failed, 16 passed in 0.10s

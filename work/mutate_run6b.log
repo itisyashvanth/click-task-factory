@@ -1,0 +1,6 @@
+03:17:01 INFO    mutation: 13/13 killed (1 invalid)
+03:17:08 INFO    mutation: 10/10 killed (4 invalid)
+03:17:16 INFO    mutation: 11/12 killed (2 invalid)
+03:21:25 INFO    mutation: 13/14 killed (0 invalid)
+03:21:35 INFO    mutation: 12/12 killed (2 invalid)
+03:21:35 INFO    mutation: {'byte-size-type': {'valid': 13, 'killed': 13, 'kill_rate': 1.0}, 'option-abbreviation': {'valid': 10, 'killed': 10, 'kill_rate': 1.0}, 'option-conflicts-with': {'valid': 12, 'killed': 11, 'kill_rate': 0.917}, 'prompt-max-attempts': {'valid': 14, 'killed': 13, 'kill_rate': 0.929}, 'result-assert-exit-code': {'valid': 12, 'killed': 12, 'kill_rate': 1.0}}

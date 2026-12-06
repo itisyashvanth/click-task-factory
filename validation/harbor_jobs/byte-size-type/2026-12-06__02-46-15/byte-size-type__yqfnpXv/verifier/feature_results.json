@@ -1,0 +1,20 @@
+{
+ "test_3c2e9fe2b3.py::test_backward_compatibility": "failed",
+ "test_3c2e9fe2b3.py::test_check_order": "failed",
+ "test_3c2e9fe2b3.py::test_command_error_formatting": "failed",
+ "test_3c2e9fe2b3.py::test_command_name_c2e": "failed",
+ "test_3c2e9fe2b3.py::test_defaults_envvar_and_multiple": "failed",
+ "test_3c2e9fe2b3.py::test_import_and_constructor": "failed",
+ "test_3c2e9fe2b3.py::test_info_dict_repr_and_shell_complete": "failed",
+ "test_3c2e9fe2b3.py::test_integer_input_and_negative_int": "failed",
+ "test_3c2e9fe2b3.py::test_invalid_grammar_strings": "failed",
+ "test_3c2e9fe2b3.py::test_long_digit_strings_independent_of_int_limit": "failed",
+ "test_3c2e9fe2b3.py::test_max_bound": "failed",
+ "test_3c2e9fe2b3.py::test_metavar_and_help": "failed",
+ "test_3c2e9fe2b3.py::test_min_bound": "failed",
+ "test_3c2e9fe2b3.py::test_non_ascii_whitespace_digits_and_letters_invalid": "failed",
+ "test_3c2e9fe2b3.py::test_option_default_3c2": "failed",
+ "test_3c2e9fe2b3.py::test_other_non_string_input_rejected": "failed",
+ "test_3c2e9fe2b3.py::test_valid_string_conversions": "failed",
+ "test_3c2e9fe2b3.py::test_whole_number_and_exact_arithmetic": "failed"
+}

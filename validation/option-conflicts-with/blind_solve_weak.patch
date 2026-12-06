@@ -1,0 +1,192 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..35a88a9 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -99,6 +99,112 @@ def _check_nested_chain(
+     raise RuntimeError(message)
+ 
+ 
++def _normalize_conflicts_with(conflicts_with: t.Any, name: str) -> tuple[str, ...]:
++    """Validate the ``conflicts_with`` argument of a parameter and return it as a
++    tuple of parameter names. The order of the given names is preserved.
++
++    :meta private:
++    """
++    if conflicts_with is None:
++        entries: tuple[t.Any, ...] = ()
++    elif isinstance(conflicts_with, str):
++        entries = (conflicts_with,)
++    elif isinstance(conflicts_with, cabc.Sequence):
++        entries = tuple(conflicts_with)
++    else:
++        raise TypeError(
++            "'conflicts_with' must be a string or a sequence of strings,"
++            f" got {type(conflicts_with).__name__}."
++        )
++
++    for entry in entries:
++        if not isinstance(entry, str):
++            raise TypeError(
++                f"Each entry in 'conflicts_with' must be a string, got {entry!r}."
++            )
++
++    if entries and not name:
++        raise TypeError("'conflicts_with' requires the parameter to have a name.")
++
++    return t.cast("tuple[str, ...]", entries)
++
++
++def _conflict_display_name(param: Parameter) -> str:
++    """Return the name a conflict error uses for ``param``."""
++    if isinstance(param, Option):
++        return (param.opts or param.secondary_opts)[0]
++
++    return param.human_readable_name
++
++
++def _conflict_representative(
++    ctx: Context, params: list[Parameter], name: str, param_order: list[Parameter]
++) -> Parameter:
++    """Return the parameter that stands for the parameter name ``name`` in a
++    conflict error.
++    """
++    sharers = [param for param in params if param.name == name]
++    source = ctx.get_parameter_source(name)
++
++    if len(sharers) > 1:
++        if source is ParameterSource.COMMANDLINE:
++            for param in sharers:
++                if param in param_order:
++                    return param
++        elif source is ParameterSource.ENVIRONMENT:
++            for param in sharers:
++                if param.value_from_envvar(ctx) is not None:
++                    return param
++
++    return sharers[0]
++
++
++def _check_conflicts(
++    ctx: Context, params: list[Parameter], param_order: list[Parameter]
++) -> None:
++    """Validate the ``conflicts_with`` declarations of a command once its
++    parameters have been parsed.
++
++    An unknown parameter name raises :exc:`ValueError`. Two provided parameter
++    names that conflict raise a :exc:`UsageError` through :meth:`Context.fail`.
++    """
++    if not any(param.conflicts_with for param in params):
++        return
++
++    known_names = {param.name for param in params if param.name}
++
++    for param in params:
++        for name in param.conflicts_with:
++            if name not in known_names:
++                raise ValueError(f"Unknown parameter name {name!r} in conflicts_with.")
++
++    provided = {
++        name
++        for name in known_names
++        if ctx.get_parameter_source(name)
++        in (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT)
++    }
++
++    for param in params:
++        if param.name not in provided:
++            continue
++
++        for other in param.conflicts_with:
++            if other == param.name or other not in provided:
++                continue
++
++            first = _conflict_representative(ctx, params, param.name, param_order)
++            second = _conflict_representative(ctx, params, other, param_order)
++            kind = first.param_type_name[:1].upper() + first.param_type_name[1:]
++            ctx.fail(
++                _("{kind} '{first}' cannot be used together with '{second}'.").format(
++                    kind=kind,
++                    first=_conflict_display_name(first),
++                    second=_conflict_display_name(second),
++                )
++            )
++
++
+ def _echo_aborted() -> None:
+     """Write the final abort message to standard error."""
+     echo(_("Aborted!"), file=sys.stderr)
+@@ -1371,7 +1477,9 @@ class Command:
+         parser = self.make_parser(ctx)
+         opts, args, param_order = parser.parse_args(args=args)
+ 
+-        for param in iter_params_for_processing(param_order, self.get_params(ctx)):
++        params = self.get_params(ctx)
++
++        for param in iter_params_for_processing(param_order, params):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+@@ -1384,6 +1492,9 @@ class Command:
+             if value is UNSET:
+                 ctx.params[name] = None
+ 
++        if not ctx.resilient_parsing:
++            _check_conflicts(ctx, params, param_order)
++
+         if args and not ctx.allow_extra_args and not ctx.resilient_parsing:
+             ctx.fail(
+                 ngettext(
+@@ -2256,6 +2367,11 @@ class Parameter(ABC):
+     :param help: the help string. It is dedented and get a deprecated label if
+         appropriate.
+ 
++    :param conflicts_with: names of other parameters that cannot be provided
++        together with this one. The names are parameter names, not option
++        strings. A conflict is reported when both parameters are given on the
++        command line or from the environment.
++
+     .. versionchanged:: 8.5.1
+         New ``help`` parameter to replace the one from :class:`Option` and
+         :class:`Argument`.
+@@ -2324,6 +2440,7 @@ class Parameter(ABC):
+     )
+     deprecated: bool | str
+     help: str | None
++    conflicts_with: tuple[str, ...]
+ 
+     def __init__(
+         self,
+@@ -2352,10 +2469,12 @@ class Parameter(ABC):
+         | None = None,
+         deprecated: bool | str = False,
+         help: str | None = None,
++        conflicts_with: cabc.Sequence[str] | None = None,
+     ) -> None:
+         self.name, self.opts, self.secondary_opts = self._parse_decls(
+             param_decls or (), expose_value
+         )
++        self.conflicts_with = _normalize_conflicts_with(conflicts_with, self.name)
+         self.type: types.ParamType[t.Any] = types.convert_type(type, default)
+ 
+         # Default nargs to what the type tells us if we have that
+@@ -2426,7 +2545,7 @@ class Parameter(ABC):
+ 
+         .. versionadded:: 8.0
+         """
+-        return {
++        info_dict: dict[str, t.Any] = {
+             "name": self.name,
+             "param_type_name": self.param_type_name,
+             "opts": self.opts,
+@@ -2440,6 +2559,11 @@ class Parameter(ABC):
+             "help": self.help,
+         }
+ 
++        if self.conflicts_with:
++            info_dict["conflicts_with"] = list(self.conflicts_with)
++
++        return info_dict
++
+     def __repr__(self) -> str:
+         return f"<{self.__class__.__name__} {self.name}>"
+ 

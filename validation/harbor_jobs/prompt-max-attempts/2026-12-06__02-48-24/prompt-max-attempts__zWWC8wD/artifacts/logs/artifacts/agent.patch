@@ -1,0 +1,458 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..f549f80 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -37,6 +37,7 @@ from .globals import pop_context
+ from .globals import push_context
+ from .parser import _OptionParser
+ from .parser import _split_opt
++from .termui import _check_max_attempts
+ from .termui import confirm
+ from .termui import prompt
+ from .termui import style
+@@ -121,6 +122,74 @@ def _format_deprecated_suffix(deprecated: bool | str) -> str:
+     return ""
+ 
+ 
++def _prompt_max_attempts_from_envvar(
++    prefix: str | None, ignore_invalid: bool
++) -> int | None:
++    """Read the ``<PREFIX>_PROMPT_MAX_ATTEMPTS`` environment variable.
++
++    Returns ``None`` if there is no prefix, or if the variable is missing
++    or empty. An invalid value raises :exc:`ClickException`, unless
++    ``ignore_invalid`` is set, in which case it is treated as unset.
++
++    :param prefix: The resolved automatic environment variable prefix.
++    :param ignore_invalid: Treat an invalid value as unset instead of
++        raising, used for resilient parsing.
++    """
++    if prefix is None:
++        return None
++
++    envvar = f"{prefix}_PROMPT_MAX_ATTEMPTS"
++    raw = os.environ.get(envvar)
++
++    # An empty variable is treated as unset, like parameter envvars.
++    if not raw:
++        return None
++
++    stripped = raw.strip()
++
++    if stripped.isascii() and stripped.isdigit() and int(stripped) >= 1:
++        return int(stripped)
++
++    if ignore_invalid:
++        return None
++
++    raise ClickException(
++        _(
++            "Invalid value for environment variable {name!r}:"
++            " {value!r} is not a positive integer."
++        ).format(name=envvar, value=raw)
++    )
++
++
++def _resolve_prompt_max_attempts(
++    value: int | None,
++    prefix: str | None,
++    parent: Context | None,
++    resilient_parsing: bool,
++) -> int | None:
++    """Resolve the prompt attempt limit of a new context.
++
++    The explicit value wins, then the context's own environment variable,
++    then the parent's value. Invalid environment values are ignored when
++    the new context or its parent parses resiliently.
++    """
++    if value is not None:
++        return value
++
++    ignore_invalid = resilient_parsing or (
++        parent is not None and parent.resilient_parsing
++    )
++    env_value = _prompt_max_attempts_from_envvar(prefix, ignore_invalid)
++
++    if env_value is not None:
++        return env_value
++
++    if parent is not None:
++        return parent.prompt_max_attempts
++
++    return None
++
++
+ def batch(iterable: cabc.Iterable[V], batch_size: int) -> list[tuple[V, ...]]:
+     return list(zip(*repeat(iter(iterable), batch_size), strict=False))
+ 
+@@ -280,6 +349,16 @@ class Context:
+         value is not set, it defaults to the value from the parent
+         context. ``Command.show_default`` overrides this default for the
+         specific command.
++    :param prompt_max_attempts: The default maximum number of invalid
++        answers accepted by option prompts in this context before
++        aborting. Options can override it with their own
++        ``prompt_max_attempts``. If not given, it is read from the
++        ``<PREFIX>_PROMPT_MAX_ATTEMPTS`` environment variable when an
++        :attr:`auto_envvar_prefix` is set, and otherwise inherited from
++        the parent context. ``None`` means no limit.
++
++    .. versionchanged:: 8.6.0
++        Added the ``prompt_max_attempts`` parameter.
+ 
+     .. versionchanged:: 8.2
+         The ``protected_args`` attribute is deprecated and will be removed in
+@@ -336,6 +415,7 @@ class Context:
+     auto_envvar_prefix: str | None
+     color: bool | None
+     show_default: bool | None
++    prompt_max_attempts: int | None
+     _close_callbacks: list[t.Callable[[], t.Any]]
+     _depth: int
+     _parameter_source: dict[str, ParameterSource]
+@@ -360,7 +440,10 @@ class Context:
+         token_normalize_func: t.Callable[[str], str] | None = None,
+         color: bool | None = None,
+         show_default: bool | None = None,
++        prompt_max_attempts: int | None = None,
+     ) -> None:
++        _check_max_attempts(prompt_max_attempts, "prompt_max_attempts")
++
+         #: the parent context or `None` if none exists.
+         self.parent = parent
+         #: the :class:`Command` for this context.
+@@ -495,6 +578,14 @@ class Context:
+ 
+         self.auto_envvar_prefix = auto_envvar_prefix
+ 
++        #: The default maximum number of invalid answers accepted by
++        #: option prompts before aborting. ``None`` means no limit.
++        #:
++        #: .. versionadded:: 8.6.0
++        self.prompt_max_attempts = _resolve_prompt_max_attempts(
++            prompt_max_attempts, self.auto_envvar_prefix, parent, resilient_parsing
++        )
++
+         if color is None and parent is not None:
+             color = parent.color
+ 
+@@ -2933,6 +3024,13 @@ class Option(Parameter):
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
+     :param attrs: Other command arguments described in :class:`Parameter`.
++    :param prompt_max_attempts: The maximum number of invalid answers to
++        accept when prompting for this option before aborting. If
++        ``None``, the limit of :attr:`Context.prompt_max_attempts` is
++        used.
++
++    .. versionchanged:: 8.6.0
++        Added the ``prompt_max_attempts`` parameter.
+ 
+     .. versionchanged:: 8.4.0
+         Non-basic ``flag_value`` types (not ``str``, ``int``, ``float``, or
+@@ -2965,6 +3063,7 @@ class Option(Parameter):
+     prompt: str | None
+     confirmation_prompt: bool | str
+     prompt_required: bool
++    prompt_max_attempts: int | None
+     hide_input: bool
+     hidden: bool
+ 
+@@ -2999,8 +3098,11 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        prompt_max_attempts: int | None = None,
+         **attrs: t.Any,
+     ) -> None:
++        _check_max_attempts(prompt_max_attempts, "prompt_max_attempts")
++
+         super().__init__(
+             param_decls,
+             type=type,
+@@ -3025,6 +3127,7 @@ class Option(Parameter):
+         self.prompt = prompt_text
+         self.confirmation_prompt = confirmation_prompt
+         self.prompt_required = prompt_required
++        self.prompt_max_attempts = prompt_max_attempts
+         self.hide_input = hide_input
+         self.hidden = hidden
+ 
+@@ -3511,6 +3614,14 @@ class Option(Parameter):
+         """
+         assert self.prompt is not None
+ 
++        # The option's own limit wins, otherwise fall back to the context's
++        # limit as it is at prompt time.
++        max_attempts = (
++            self.prompt_max_attempts
++            if self.prompt_max_attempts is not None
++            else ctx.prompt_max_attempts
++        )
++
+         # Calculate the default before prompting anything to lock in the value before
+         # attempting any user interaction.
+         default = self.get_default(ctx)
+@@ -3531,7 +3642,7 @@ class Option(Parameter):
+             # get [Y/n] or [y/N] depending on the truthy value of the default.
+             else:
+                 default = bool(default)
+-            return confirm(self.prompt, default)
++            return confirm(self.prompt, default, max_attempts=max_attempts)
+ 
+         # If show_default is given, provide this to `prompt` as well,
+         # otherwise we use `prompt`'s default behavior
+@@ -3549,6 +3660,7 @@ class Option(Parameter):
+             show_choices=self.show_choices,
+             confirmation_prompt=self.confirmation_prompt,
+             value_proc=lambda x: self.process_value(ctx, x),
++            max_attempts=max_attempts,
+             **prompt_kwargs,
+         )
+ 
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..1e299b5 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -76,12 +76,94 @@ def _mask_hidden_input(message: str, value: str) -> str:
+     return message
+ 
+ 
++def _check_max_attempts(value: object, name: str) -> None:
++    """Validate a limit on the number of invalid answers to a prompt.
++
++    ``None`` disables the limit. Otherwise the value must be an ``int``
++    (``bool`` is rejected) that is at least ``1``. Values are never
++    converted.
++
++    :param value: The value to validate.
++    :param name: The parameter name used in the error message.
++    :raises TypeError: If the value is not an integer or ``None``.
++    :raises ValueError: If the value is less than ``1``.
++    """
++    if value is None:
++        return
++
++    # bool is an int subclass, but True and False are not meaningful limits.
++    if not isinstance(value, int) or isinstance(value, bool):
++        raise TypeError(f"{name} must be an integer or None.")
++
++    if value < 1:
++        raise ValueError(f"{name} must be at least 1.")
++
++
++def _count_failed_attempt(failed_attempts: int, max_attempts: int | None) -> int:
++    """Record one invalid answer and return the new number of failures.
++
++    :raises Abort: If the number of failures reached ``max_attempts``.
++    """
++    failed_attempts += 1
++
++    if max_attempts is not None and failed_attempts >= max_attempts:
++        raise Abort() from None
++
++    return failed_attempts
++
++
+ def hidden_prompt_func(prompt: str) -> str:
+     import getpass
+ 
+     return getpass.getpass(prompt)
+ 
+ 
++def _make_prompt_func(hide_input: bool, err: bool) -> t.Callable[[str], str]:
++    """Create the function :func:`prompt` uses to read one line of input."""
++
++    def prompt_func(text: str) -> str:
++        f = hidden_prompt_func if hide_input else visible_prompt_func
++        try:
++            return _readline_prompt(f, text, err)
++        except (KeyboardInterrupt, EOFError):
++            # getpass doesn't print a newline if the user aborts input with ^C.
++            # Allegedly this behavior is inherited from getpass(3).
++            # A doc bug has been filed at https://bugs.python.org/issue24711
++            if hide_input:
++                echo(None, err=err)
++            raise Abort() from None
++
++    return prompt_func
++
++
++def _read_prompt_value(
++    prompt_func: t.Callable[[str], str], prompt: str, default: object | None
++) -> str:
++    """Read a value, asking again on empty input unless there is a default."""
++    while True:
++        value = prompt_func(prompt)
++        if value:
++            return value
++        if default is not None:
++            # Defaults of any type are accepted and round trip through
++            # value_proc like typed input, so the annotation is only
++            # accurate for typed input.
++            return t.cast("str", default)
++
++
++def _read_confirmation_value(
++    prompt_func: t.Callable[[str], str], confirmation_prompt: str, value: str
++) -> str:
++    """Read the confirmation value, asking again on empty input unless the
++    first value was empty too.
++    """
++    while True:
++        value2 = prompt_func(confirmation_prompt)
++        is_empty = not value and not value2
++        if value2 or is_empty:
++            return value2
++
++
+ def _readline_prompt(func: t.Callable[[str], str], text: str, err: bool) -> str:
+     """Call a prompt function, passing the full prompt so readline can
+     handle line editing and cursor positioning correctly.
+@@ -147,6 +229,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
+ ) -> str: ...
+ 
+ 
+@@ -162,6 +245,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
+ ) -> V: ...
+ 
+ 
+@@ -176,6 +260,7 @@ def prompt(
+     show_default: bool | str = True,
+     err: bool = False,
+     show_choices: bool = True,
++    max_attempts: int | None = None,
+ ) -> V:
+     """Prompts a user for input.  This is a convenience function that can
+     be used to prompt a user for input later.
+@@ -205,6 +290,14 @@ def prompt(
+                          For example if type is a Choice of either day or week,
+                          show_choices is true and text is "Group by" then the
+                          prompt will be "Group by (day, week): ".
++    :param max_attempts: The maximum number of invalid answers to accept
++        before raising :exc:`Abort`. A value that fails conversion and a
++        mismatched confirmation each count as one invalid answer. Empty
++        input without a default does not count. ``None`` (the default)
++        prompts until a valid value is given.
++
++    .. versionchanged:: 8.6.0
++        Added the ``max_attempts`` parameter.
+ 
+     .. versionchanged:: 8.5.0
+         Generically typed: the return type is narrowed by ``type``,
+@@ -231,18 +324,9 @@ def prompt(
+         Added the `err` parameter.
+ 
+     """
++    _check_max_attempts(max_attempts, "max_attempts")
+ 
+-    def prompt_func(text: str) -> str:
+-        f = hidden_prompt_func if hide_input else visible_prompt_func
+-        try:
+-            return _readline_prompt(f, text, err)
+-        except (KeyboardInterrupt, EOFError):
+-            # getpass doesn't print a newline if the user aborts input with ^C.
+-            # Allegedly this behavior is inherited from getpass(3).
+-            # A doc bug has been filed at https://bugs.python.org/issue24711
+-            if hide_input:
+-                echo(None, err=err)
+-            raise Abort() from None
++    prompt_func = _make_prompt_func(hide_input, err)
+ 
+     if value_proc is None:
+         value_proc = convert_type(type, default)
+@@ -257,33 +341,24 @@ def prompt(
+ 
+         confirmation_prompt = _build_prompt(confirmation_prompt, prompt_suffix)
+ 
++    failed_attempts = 0
++
+     while True:
+-        while True:
+-            value = prompt_func(prompt)
+-            if value:
+-                break
+-            elif default is not None:
+-                # Defaults of any type are accepted and round trip through
+-                # value_proc like typed input, so the annotation is only
+-                # accurate for typed input.
+-                value = t.cast("str", default)
+-                break
++        value = _read_prompt_value(prompt_func, prompt, default)
+         try:
+             result = value_proc(value)
+         except UsageError as e:
+             message = _mask_hidden_input(e.message, value) if hide_input else e.message
+             echo(_("Error: {message}").format(message=message), err=err)
++            failed_attempts = _count_failed_attempt(failed_attempts, max_attempts)
+             continue
+         if not confirmation_prompt:
+             return result
+-        while True:
+-            value2 = prompt_func(confirmation_prompt)
+-            is_empty = not value and not value2
+-            if value2 or is_empty:
+-                break
++        value2 = _read_confirmation_value(prompt_func, confirmation_prompt, value)
+         if value == value2:
+             return result
+         echo(_("Error: The two entered values do not match."), err=err)
++        failed_attempts = _count_failed_attempt(failed_attempts, max_attempts)
+ 
+ 
+ def confirm(
+@@ -293,6 +368,7 @@ def confirm(
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    max_attempts: int | None = None,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -308,6 +384,12 @@ def confirm(
+     :param show_default: shows or hides the default value in the prompt.
+     :param err: if set to true the file defaults to ``stderr`` instead of
+                 ``stdout``, the same as with echo.
++    :param max_attempts: The maximum number of invalid answers to accept
++        before raising :exc:`Abort`. ``None`` (the default) asks until a
++        valid answer is given.
++
++    .. versionchanged:: 8.6.0
++        Added the ``max_attempts`` parameter.
+ 
+     .. versionchanged:: 8.3.1
+         A space is no longer appended to the prompt.
+@@ -318,6 +400,8 @@ def confirm(
+     .. versionadded:: 4.0
+         Added the ``err`` parameter.
+     """
++    _check_max_attempts(max_attempts, "max_attempts")
++
+     prompt = _build_prompt(
+         text,
+         prompt_suffix,
+@@ -325,6 +409,8 @@ def confirm(
+         "y/n" if default is None else ("Y/n" if default else "y/N"),
+     )
+ 
++    failed_attempts = 0
++
+     while True:
+         try:
+             value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
+@@ -338,6 +424,7 @@ def confirm(
+             rv = default
+         else:
+             echo(_("Error: invalid input"), err=err)
++            failed_attempts = _count_failed_attempt(failed_attempts, max_attempts)
+             continue
+         break
+     if abort and not rv:

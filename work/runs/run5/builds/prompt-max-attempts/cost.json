@@ -1,0 +1,8 @@
+{
+  "calls": 12,
+  "input_tokens": 387850,
+  "output_tokens": 92214,
+  "model_seconds": 706.2,
+  "cost_usd": 4.2211,
+  "cost_complete": true
+}

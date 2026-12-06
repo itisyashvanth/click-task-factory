@@ -1,0 +1,60 @@
+...................FF                                                    [100%]
+=================================== FAILURES ===================================
+___________________________ test_option_default_f51 ____________________________
+
+    def test_option_default_f51():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-f51aeadd12'
+E       AssertionError: assert 'cli' == 'tf-f51aeadd12'
+E         
+E         - tf-f51aeadd12
+E         + cli
+
+test_f51aeadd12.py:545: AssertionError
+____________________________ test_command_name_51a _____________________________
+
+    def test_command_name_51a():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-f51aeadd12'
+E       AssertionError: assert 'cli' == 'tf-f51aeadd12'
+E         
+E         - tf-f51aeadd12
+E         + cli
+
+test_f51aeadd12.py:556: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED test_f51aeadd12.py::test_prompt_and_confirm_unlimited_when_max_attempts_none
+PASSED test_f51aeadd12.py::test_prompt_aborts_after_max_attempts_exact_output
+PASSED test_f51aeadd12.py::test_prompt_valid_answer_within_limit_and_eof
+PASSED test_f51aeadd12.py::test_confirmation_mismatch_counts_and_shared_per_call_counter
+PASSED test_f51aeadd12.py::test_empty_input_does_not_count
+PASSED test_f51aeadd12.py::test_confirm_max_attempts
+PASSED test_f51aeadd12.py::test_confirm_valid_answers_never_count
+PASSED test_f51aeadd12.py::test_max_attempts_value_error_before_any_output
+PASSED test_f51aeadd12.py::test_max_attempts_type_error_before_any_output
+PASSED test_f51aeadd12.py::test_option_prompt_max_attempts_callback_and_conversion
+PASSED test_f51aeadd12.py::test_option_prompt_max_attempts_attribute_and_info_dict
+PASSED test_f51aeadd12.py::test_bool_flag_prompt_max_attempts
+PASSED test_f51aeadd12.py::test_option_prompt_max_attempts_validation
+PASSED test_f51aeadd12.py::test_hidden_input_and_err_stream_preserved
+PASSED test_f51aeadd12.py::test_docstrings_document_new_parameters
+PASSED test_f51aeadd12.py::test_value_proc_errors_and_default_conversion
+PASSED test_f51aeadd12.py::test_hidden_prompt_input_runs_out_before_limit_aborts
+PASSED test_f51aeadd12.py::test_hidden_confirmation_prompt_input_runs_out_before_limit_aborts
+PASSED test_f51aeadd12.py::test_hidden_option_prompt_input_runs_out_aborted_exit_1
+FAILED test_f51aeadd12.py::test_option_default_f51 - AssertionError: assert '...
+FAILED test_f51aeadd12.py::test_command_name_51a - AssertionError: assert 'cl...
+2 failed, 19 passed in 0.09s

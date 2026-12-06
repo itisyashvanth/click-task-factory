@@ -1,0 +1,138 @@
+{
+ "reward": 0.0,
+ "regression_total": 2434,
+ "regression_broken": [],
+ "regression_broken_count": 0,
+ "feature_total": 16,
+ "feature_passed": 0,
+ "feature_failed": [
+  "test_feature.py::test_actions_work_with_abbreviations",
+  "test_feature.py::test_aliases_resolve_and_error_names",
+  "test_feature.py::test_ambiguous_exception_attributes_one_entry_per_option",
+  "test_feature.py::test_ambiguous_prefix_runner_output",
+  "test_feature.py::test_boolean_flag_sides_are_distinct_options",
+  "test_feature.py::test_builtin_and_hidden_options_are_candidates",
+  "test_feature.py::test_context_setting_resolution_and_info_dict",
+  "test_feature.py::test_docstring_and_changelog",
+  "test_feature.py::test_exact_match_wins_over_prefix",
+  "test_feature.py::test_ignore_unknown_passthrough_and_resilient_parsing",
+  "test_feature.py::test_off_by_default_and_no_match_unchanged",
+  "test_feature.py::test_only_two_char_prefix_long_options_abbreviate",
+  "test_feature.py::test_option_parser_attribute",
+  "test_feature.py::test_subcommands_inherit_and_override",
+  "test_feature.py::test_token_normalize_func_applied_before_matching",
+  "test_feature.py::test_unique_prefix_resolves_with_values"
+ ],
+ "collection_errors": [],
+ "canaries_checked": 4,
+ "requirements": {
+  "B1": {
+   "description": "Context accepts allow_option_abbreviation (default None). It resolves to an explicit bool if given, otherwise the parent's value, otherwise False. It can be set through context_settings.",
+   "tests": 2,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B2": {
+   "description": "With the setting off (the default), an abbreviated long option such as --verb fails with the existing 'No such option' error for '--verb' (with the existing 'Did you mean' suggestion), and the output ",
+   "tests": 3,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B3": {
+   "description": "With the setting on, a unique prefix such as --verb resolves to --verbose and behaves the same as the full option.",
+   "tests": 9,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B4": {
+   "description": "An exact match wins over prefix matching: --ver selects --ver even when --verbose exists.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B5": {
+   "description": "A prefix whose matching names belong to two or more parser options raises NoSuchOption(token, message=..., ctx=self.ctx) with no possibilities. option_name is the token, the exception's ctx is the par",
+   "tests": 6,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B6": {
+   "description": "When all prefix matches belong to the same parser option (aliases), the prefix resolves to that option, and messages use the sorted-first matching name (the representative). The on and off sides of a ",
+   "tests": 3,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B7": {
+   "description": "token_normalize_func is applied before prefix matching, and error messages show the normalized token.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B8": {
+   "description": "--prefix=VALUE resolves only the part before the first '=' and uses VALUE as the value (e.g. --out=result sets --output to 'result'). --prefix VALUE also works.",
+   "tests": 5,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B9": {
+   "description": "Errors after a prefix resolution use the representative name: \"Option '--verbose' does not take a value.\" and \"Option '--output' requires an argument.\" Exact matches keep the typed (normalized) name, ",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B10": {
+   "description": "Abbreviation applies only to long options with a two-character prefix and at least one character after it. Single-dash long options and short option clusters are unaffected.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B11": {
+   "description": "A token with no prefix match keeps the existing No such option behaviour and suggestions.",
+   "tests": 2,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B12": {
+   "description": "With ignore_unknown_options enabled, an ambiguous prefix is passed through unchanged (including =value) to the leftover args, with no error.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B13": {
+   "description": "Resolved abbreviations work for flags, count (--verbose count=True: --verb --verbo -> 2), multiple (--include multiple=True as the only --inc* option: --inc a --incl b -> ('a','b')), boolean on/off fl",
+   "tests": 4,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B14": {
+   "description": "The help option, version options and hidden options are abbreviation candidates. For example, --he shows help.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B15": {
+   "description": "Subcommands inherit the group's setting and can override it. Subcommand names are not abbreviated.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B16": {
+   "description": "_OptionParser has an allow_option_abbreviation attribute: False when created without a context, otherwise copied from ctx.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B17": {
+   "description": "Context.to_info_dict() output is unchanged and does not include the new setting.",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  },
+  "B18": {
+   "description": "The Context docstring in src/click/core.py documents the parameter with '.. versionadded:: 8.4', and CHANGES.md has the specified entry under the 'Version 8.4.0' section (created with 'Unreleased' if ",
+   "tests": 1,
+   "passed": 0,
+   "status": "not met"
+  }
+ }
+}

@@ -1,0 +1,10 @@
+{
+    "job_name": "20261205-211732",
+    "jobs_dir": "~/innodata-hackathon/validation/agent_jobs/baseline-oracle",
+    "quiet": true,
+    "datasets": [
+        {
+            "path": "~/innodata-hackathon/tasks/click-8.5.1"
+        }
+    ]
+}

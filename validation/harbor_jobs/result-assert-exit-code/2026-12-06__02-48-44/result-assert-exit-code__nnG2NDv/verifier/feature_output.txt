@@ -1,0 +1,314 @@
+FFFFFFFFFFFFFFFF                                                         [100%]
+=================================== FAILURES ===================================
+_____________ test_success_returns_self_default_zero_and_chaining ______________
+
+    def test_success_returns_self_default_zero_and_chaining():
+        runner = CliRunner()
+    
+        @click.command()
+        def cli():
+            click.echo("hello")
+    
+        result = runner.invoke(cli)
+>       assert result.assert_exit_code() is result
+               ^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:45: AttributeError
+________________________ test_single_code_message_exact ________________________
+
+    def test_single_code_message_exact():
+        runner = CliRunner()
+    
+        @click.command()
+        def hello():
+            click.echo("hello")
+    
+        r = runner.invoke(hello)
+        with pytest.raises(AssertionError) as ei:
+>           r.assert_exit_code(2)
+            ^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:90: AttributeError
+_____________ test_cause_chaining_and_matching_code_with_exception _____________
+
+    def test_cause_chaining_and_matching_code_with_exception():
+        runner = CliRunner()
+    
+        @click.command()
+        def boom():
+            click.echo("before")
+            raise ValueError("boom")
+    
+        r = runner.invoke(boom)
+        assert r.exit_code == 1
+        assert isinstance(r.exception, ValueError)
+>       assert r.assert_exit_code(1) is r
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:151: AttributeError
+_______________________________ test_usage_error _______________________________
+
+    def test_usage_error():
+        runner = CliRunner()
+    
+        @click.command()
+        def cli():
+            click.echo("ran")
+    
+        r = runner.invoke(cli, ["--bad"])
+        assert r.exit_code == 2
+>       assert r.assert_exit_code(2) is r
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:210: AttributeError
+_________________________ test_multiple_expected_codes _________________________
+
+    def test_multiple_expected_codes():
+        r0 = _make(0)
+        r2 = _make(2)
+>       assert r0.assert_exit_code((0, 2)) is r0
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:229: AttributeError
+___________________________ test_expected_validation ___________________________
+
+    def test_expected_validation():
+        r0 = _make(0)
+        r1 = _make(1)
+    
+        with pytest.raises(TypeError) as ei:
+>           r1.assert_exit_code(True)
+            ^^^^^^^^^^^^^^^^^^^
+E           AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:305: AttributeError
+_____________________________ test_match_behaviour _____________________________
+
+    def test_match_behaviour():
+        r = _make(0, stdout=b"hello\n")
+>       assert r.assert_exit_code(match="ell") is r
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:370: AttributeError
+____________________________ test_stream_selection _____________________________
+
+    def test_stream_selection():
+        runner = CliRunner()
+    
+        @click.command()
+        def cli():
+            click.echo("out")
+            click.echo("err", err=True)
+    
+        r = runner.invoke(cli)
+>       assert r.assert_exit_code(0, match="err") is r
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:433: AttributeError
+_______________________________ test_strip_ansi ________________________________
+
+    def test_strip_ansi():
+        runner = CliRunner()
+    
+        @click.command()
+        def styled():
+            click.echo(click.style("ok", fg="red"))
+    
+        r = runner.invoke(styled, color=True)
+        assert r.output == "\x1b[31mok\x1b[0m\n"
+    
+>       assert r.assert_exit_code(match="ok") is r
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:492: AttributeError
+_____________________________ test_show_traceback ______________________________
+
+    def test_show_traceback():
+        runner = CliRunner()
+    
+        @click.command()
+        def boom():
+            click.echo("before")
+            raise ValueError("boom")
+    
+        r = runner.invoke(boom)
+        assert r.exc_info is not None
+>       assert r.assert_exit_code(1, show_traceback=True) is r
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:554: AttributeError
+_______________________ test_stream_property_read_counts _______________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffff8932a150>
+
+    def test_stream_property_read_counts(monkeypatch):
+        from click.testing import Result
+    
+        counts = {"output": 0, "stdout": 0, "stderr": 0}
+        values = {"output": "mixed\n", "stdout": "out\n", "stderr": "err\n"}
+    
+        def make_prop(name):
+            def getter(self):
+                counts[name] += 1
+                return values[name]
+    
+            return property(getter)
+    
+        for name in list(counts):
+            monkeypatch.setattr(Result, name, make_prop(name))
+    
+        def check(output=0, stdout=0, stderr=0):
+            assert counts == {"output": output, "stdout": stdout, "stderr": stderr}
+            for k in counts:
+                counts[k] = 0
+    
+        r0 = _make(0)
+        r1 = _make(1, exception=ValueError("boom"))
+    
+>       assert r0.assert_exit_code() is r0
+               ^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:638: AttributeError
+_____________________ test_direct_result_with_runner_none ______________________
+
+    def test_direct_result_with_runner_none():
+        r = _make(0, runner=None)
+>       assert r.assert_exit_code(0) is r
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:694: AttributeError
+_________________________ test_keyword_only_parameters _________________________
+
+    def test_keyword_only_parameters():
+        r = _make(0, stdout=b"hello\n")
+>       assert r.assert_exit_code(expected=0, match="hello") is r
+               ^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'Result' object has no attribute 'assert_exit_code'
+
+test_6dbff06a36.py:730: AttributeError
+___________________ test_errors_raised_under_python_optimize ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-1/test_errors_raised_under_pytho0')
+
+    def test_errors_raised_under_python_optimize(tmp_path):
+        script = textwrap.dedent(
+            """
+            import sys
+            from click.testing import CliRunner, Result
+    
+            if __debug__:
+                sys.exit("not optimized")
+    
+            def expect(exc, fn):
+                try:
+                    fn()
+                except exc:
+                    return
+                sys.exit("missing " + exc.__name__)
+    
+            r = Result(CliRunner(), b"hi\\n", b"", b"hi\\n", None, 1, None)
+            expect(AssertionError, lambda: r.assert_exit_code(0))
+            expect(AssertionError, lambda: r.assert_exit_code((0, 2)))
+            expect(AssertionError, lambda: r.assert_exit_code(1, match="nope"))
+            expect(TypeError, lambda: r.assert_exit_code(True))
+            expect(TypeError, lambda: r.assert_exit_code(1, match=b"x"))
+            expect(TypeError, lambda: r.assert_exit_code(1, strip_ansi=1))
+            expect(TypeError, lambda: r.assert_exit_code(1, show_traceback=None))
+            expect(ValueError, lambda: r.assert_exit_code([]))
+            expect(ValueError, lambda: r.assert_exit_code(1, stream="bogus"))
+            if r.assert_exit_code(1) is not r:
+                sys.exit("not self")
+            print("OK")
+            """
+        )
+        path = tmp_path / "check_optimize.py"
+        path.write_text(script, encoding="utf-8")
+        env = dict(os.environ)
+        src = os.path.dirname(os.path.dirname(os.path.abspath(click.__file__)))
+        existing = env.get("PYTHONPATH")
+        env["PYTHONPATH"] = src + (os.pathsep + existing if existing else "")
+        proc = subprocess.run(
+            [sys.executable, "-O", str(path)],
+            cwd=str(tmp_path),
+            env=env,
+            capture_output=True,
+            text=True,
+        )
+>       assert proc.returncode == 0, proc.stderr + proc.stdout
+E       AssertionError: Traceback (most recent call last):
+E           File "/tmp/pytest-of-root/pytest-1/test_errors_raised_under_pytho0/check_optimize.py", line 16, in <module>
+E             expect(AssertionError, lambda: r.assert_exit_code(0))
+E           File "/tmp/pytest-of-root/pytest-1/test_errors_raised_under_pytho0/check_optimize.py", line 10, in expect
+E             fn()
+E           File "/tmp/pytest-of-root/pytest-1/test_errors_raised_under_pytho0/check_optimize.py", line 16, in <lambda>
+E             expect(AssertionError, lambda: r.assert_exit_code(0))
+E                                            ^^^^^^^^^^^^^^^^^^
+E         AttributeError: 'Result' object has no attribute 'assert_exit_code'
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '-O', '/tmp/pytest-of-root/pytest-1/test_errors_raised_under_pytho0/ch...                        ^^^^^^^^^^^^^^^^^^\nAttributeError: \'Result\' object has no attribute \'assert_exit_code\'\n').returncode
+
+test_6dbff06a36.py:781: AssertionError
+___________________________ test_option_default_6db ____________________________
+
+    def test_option_default_6db():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-6dbff06a36'
+E       AssertionError: assert 'cli' == 'tf-6dbff06a36'
+E         
+E         - tf-6dbff06a36
+E         + cli
+
+test_6dbff06a36.py:793: AssertionError
+____________________________ test_command_name_dbf _____________________________
+
+    def test_command_name_dbf():
+        import click
+    
+        @click.command()
+        @click.option('--n', default=1)
+        def cli(n):
+            click.echo(n)
+    
+>       assert cli.name == 'tf-6dbff06a36'
+E       AssertionError: assert 'cli' == 'tf-6dbff06a36'
+E         
+E         - tf-6dbff06a36
+E         + cli
+
+test_6dbff06a36.py:804: AssertionError
+=========================== short test summary info ============================
+FAILED test_6dbff06a36.py::test_success_returns_self_default_zero_and_chaining
+FAILED test_6dbff06a36.py::test_single_code_message_exact - AttributeError: '...
+FAILED test_6dbff06a36.py::test_cause_chaining_and_matching_code_with_exception
+FAILED test_6dbff06a36.py::test_usage_error - AttributeError: 'Result' object...
+FAILED test_6dbff06a36.py::test_multiple_expected_codes - AttributeError: 'Re...
+FAILED test_6dbff06a36.py::test_expected_validation - AttributeError: 'Result...
+FAILED test_6dbff06a36.py::test_match_behaviour - AttributeError: 'Result' ob...
+FAILED test_6dbff06a36.py::test_stream_selection - AttributeError: 'Result' o...
+FAILED test_6dbff06a36.py::test_strip_ansi - AttributeError: 'Result' object ...
+FAILED test_6dbff06a36.py::test_show_traceback - AttributeError: 'Result' obj...
+FAILED test_6dbff06a36.py::test_stream_property_read_counts - AttributeError:...
+FAILED test_6dbff06a36.py::test_direct_result_with_runner_none - AttributeErr...
+FAILED test_6dbff06a36.py::test_keyword_only_parameters - AttributeError: 'Re...
+FAILED test_6dbff06a36.py::test_errors_raised_under_python_optimize - Asserti...
+FAILED test_6dbff06a36.py::test_option_default_6db - AssertionError: assert '...
+FAILED test_6dbff06a36.py::test_command_name_dbf - AssertionError: assert 'cl...
+16 failed in 0.32s

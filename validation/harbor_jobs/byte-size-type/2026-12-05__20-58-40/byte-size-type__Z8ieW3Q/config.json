@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "~/innodata-hackathon/tasks/click-8.5.1/byte-size-type"
+    },
+    "trial_name": "byte-size-type__Z8ieW3Q",
+    "trials_dir": "~/innodata-hackathon/validation/harbor_jobs/byte-size-type/2026-12-05__20-58-40",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "16a4394d-d31d-4ef2-a349-3bed21cf48e2"
+}

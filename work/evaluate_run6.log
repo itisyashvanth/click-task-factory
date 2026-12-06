@@ -1,0 +1,23 @@
+03:42:04 INFO    evaluating byte-size-type
+03:43:00 INFO      model claude-opus-5-5 (claude-code): 28028 in / 5215 out tokens, 47s
+03:43:21 INFO      coverage 1.0, blind solve strong=1.0 weak=1.0
+03:43:21 INFO    evaluating option-abbreviation
+03:44:18 INFO      model claude-opus-5-5 (claude-code): 64566 in / 6291 out tokens, 56s
+03:45:12 INFO      model claude-opus-5-5 (claude-code): 64419 in / 5577 out tokens, 50s
+03:46:06 INFO      model claude-opus-5-5 (claude-code): 64423 in / 5519 out tokens, 50s
+03:47:12 INFO      model claude-haiku-5-5 (claude-code): 64451 in / 14594 out tokens, 57s
+03:48:30 INFO      model claude-haiku-5-5 (claude-code): 64449 in / 19022 out tokens, 75s
+03:48:39 INFO      coverage 1.0, blind solve strong=1.0 weak=1.0
+03:48:39 INFO    evaluating option-conflicts-with
+03:49:07 INFO      coverage 0.9506, blind solve strong=1.0 weak=0.9583
+03:49:07 INFO    evaluating prompt-max-attempts
+03:50:02 INFO      model claude-opus-5-5 (claude-code): 80655 in / 6888 out tokens, 54s
+03:51:02 INFO      model claude-opus-5-5 (claude-code): 80666 in / 7270 out tokens, 56s
+03:52:05 INFO      model claude-opus-5-5 (claude-code): 80674 in / 7469 out tokens, 59s
+03:52:25 INFO      coverage 1.0, blind solve strong=1.0 weak=1.0
+03:52:25 INFO    evaluating result-assert-exit-code
+03:53:04 INFO      model claude-opus-5-5 (claude-code): 24977 in / 4350 out tokens, 37s
+03:53:45 INFO      model claude-opus-5-5 (claude-code): 24988 in / 4475 out tokens, 37s
+03:54:21 INFO      model claude-opus-5-5 (claude-code): 24987 in / 3961 out tokens, 32s
+03:54:40 INFO      coverage 1.0, blind solve strong=1.0 weak=1.0
+03:54:40 INFO    report: all_harbor_ok=True distinct=True -> ~/innodata-hackathon/validation/REPORT.md

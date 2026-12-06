@@ -1,0 +1,382 @@
+{
+  "idea": {
+    "id": "help-sections",
+    "title": "Named help sections for options and subcommands",
+    "kind": "help_output",
+    "summary": "Options and commands accept `help_section`, the heading they appear under on the help page. Unsectioned items stay in the default `Options` / `Commands` sections. Custom sections follow in the order they first appear. Hidden items, empty sections and column alignment are all handled for each section separately.",
+    "motivation": "Large CLIs such as docker or kubectl-style tools group dozens of options and commands under headings like 'Network' or 'Management Commands'. Today click users must override format_options and format_commands themselves or depend on a third-party library.",
+    "api_sketch": "Option.__init__(..., help_section: str | None = None)\nCommand.__init__(..., help_section: str | None = None)\n\n@click.option(\"--proxy\", help_section=\"Network\", help=\"Proxy URL.\")\n@cli.command(help_section=\"Admin\")\n\nRules:\n- Command.format_options writes the `Options` section first. It contains every visible option with no help_section, including the automatic help option. Then it writes one section per distinct help_section string, in order of first appearance in `get_params(ctx)`. A section is omitted if it has no visible records.\n- Group.format_commands does the same for subcommands: first `Commands` with the unsectioned commands (sorted as list_commands returns them), then custom sections in the order of first appearance in list_commands. Hidden commands are skipped, and a section whose commands are all hidden is omitted.\n- Each section is a separate `formatter.section(name)` + `write_dl` call, so column widths are computed per section. The short-help limit calculation is unchanged.\n- The `Positional arguments` section is unaffected. Arguments do not accept help_section (TypeError from the normal unexpected-kwarg path is fine).\n- Option.to_info_dict and Command.to_info_dict include \"help_section\".",
+    "primary_module": "src/click/core.py",
+    "new_public_names": [
+      "help_section"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  "ok": true,
+  "error": "",
+  "seconds": 21538.5,
+  "attempts": [
+    {
+      "step": "critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Normalisation only specifies that the empty string becomes None. A whitespace-only value such as \"  \" is not covered. One implementation stores it as-is and renders a heading like \"  :\", another strips it and treats it as unsectioned. Whether values are stripped, and what whitespace-only means, must be stated.",
+        "No type handling is specified for non-string values such as help_section=1 or help_section=b'x'. Validation or coercion is unspecified, so the behaviour (TypeError, str() coercion, or storing as-is and failing later in formatter.section) can differ between implementations.",
+        "The Argument error is described only as 'the usual unexpected keyword argument path'. In the current source, Argument.__init__ forwards **attrs to Parameter.__init__, which has no **kwargs, so the message is \"Parameter.__init__() got an unexpected keyword argument 'help_section'\". The instruction should say whether the exact message is part of the contract or only the TypeError class.",
+        "Whether the automatic help option can receive a section (for example via @click.help_option(help_section=...) or via help_option forwarding kwargs) is not stated. Requirement 2 says the help option never has a help_section, but it does not say whether this is enforced or merely the default.",
+        "Requirements 4 and 12 compare help_section with _(\"Options\") and _(\"Commands\") as 'exactly equal'. Under an active translation catalogue these return translated strings, so it is unclear whether the comparison is against the translated heading or the English literal. The 'without a translation' note does not settle this."
+      ]
+    },
+    {
+      "step": "critique-2",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Terminal width is not pinned. The example says 'at the default 80-column width', but the source only states that Context.max_content_width defaults to 80 and that terminal_width is auto-detected when no context sets it. The rendered output, and therefore the column alignment in the example, depends on the environment unless the test sets terminal_width or max_content_width. The instruction should say how the width is fixed for tests.",
+        "The translation-dependent behaviour (Options/Commands headings compared against _(\"Options\") / _(\"Commands\") at runtime, and the 'Optionen' example) does not say how a test activates a catalogue. In core.py, _ is a module-level name bound at import time from gettext, so a test must either monkeypatch click.core._ or install a real gettext translation. The instruction should specify the mechanism, or the test outcome for these cases is not reproducible.",
+        "Requirements 2 and 10 say the default heading is written as _(\"Options\") and _(\"Commands\"), but the comparison in requirements 4 and 12 is made against the translated string returned when format_options / format_commands runs. Implementations that cache or compute the translated string at a different time (for example at import, or at the start of help rendering) could behave differently if a catalogue is switched between calls. The instruction should state that the lookup happens on each call."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py"
+      ]
+    },
+    {
+      "step": "validate-1",
+      "ok": false,
+      "problems": [
+        "1 feature test(s) fail even with the reference patch",
+        "2 feature test(s) already pass on the unmodified repo"
+      ],
+      "f2p": 13
+    },
+    {
+      "step": "repair",
+      "fix": "tests",
+      "instruction_amended": false,
+      "diagnosis": "The implementation follows the instruction. The tests are what's wrong.\n\n1) test_short_help_limit_across_sections fails even with the patch. It uses a 40-character subcommand name and expects the row \"  <name>  L\" on a single line. Click's HelpFormatter.write_dl has col_max=30, so any first-column entry longer than 30 characters is printed on its own line with the help text indented on the next line. That is existing formatter behaviour that the instruction doesn't change, so the test's expectation is invalid. Fix: use a 28-character name. It stays on one line, and limit = 80 - 6 - 28 = 46 sti"
+    },
+    {
+      "step": "validate-2",
+      "ok": true,
+      "problems": [],
+      "f2p": 16
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 97
+    },
+    {
+      "step": "harden1-critique-1",
+      "ok": true,
+      "is_bug_fix": false,
+      "issues": [
+        "Non-blocking: the instruction leaves open whether `@click.help_option(...)` forwards a `help_section` keyword to `Option` (it says the feature makes no claim, because `decorators.py` is not changed). Tests should not pass `help_section` through `help_option`, or should not assert on the result.",
+        "Non-blocking: the `Context.__init__` annotation for `help_section_order` is `cabc.Sequence[str] | None`, but the validation rule accepts only `list` and `tuple` (subclasses allowed) and rejects every other `Sequence`, such as `range` or a custom sequence. The rule is explicit and testable, so this is a documentation mismatch, not an ambiguity in behaviour. Implementers should follow the rule and not the annotation.",
+        "Non-blocking: when `Option.__init__` or `Command.__init__` receives several invalid arguments at once, the order of the errors is unspecified. The instruction already says this, so tests must not depend on it."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py"
+      ]
+    },
+    {
+      "step": "harden1-validate-1",
+      "ok": false,
+      "problems": [
+        "2 feature test(s) fail even with the reference patch"
+      ],
+      "f2p": 13
+    },
+    {
+      "step": "repair",
+      "fix": "tests",
+      "instruction_amended": false,
+      "diagnosis": "The reference implementation matches the instruction. Two tests fail because they look for substrings ending in \"\\n\" in the last section of a `get_help()` result. `Command.get_help` strips trailing newlines (`formatter.getvalue().rstrip(\"\\n\")`), which is base behaviour the patch does not change. So the final section never ends with \"\\n\". The rendered output in the failure log is otherwise exactly what the instruction requires: per-section alignment, and verbatim ' Network' / 'Network' / 'network' headings. The fix is to add a final \"\\n\" to the `get_help()` result in those two places before che"
+    },
+    {
+      "step": "harden1-validate-2",
+      "ok": true,
+      "problems": [],
+      "f2p": 15
+    },
+    {
+      "step": "harden-1",
+      "ok": true,
+      "goal": "hard",
+      "from": "easy",
+      "f2p": 15
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 15,
+      "feature_total": 15,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 234
+    },
+    {
+      "step": "harden2-critique-1",
+      "ok": true,
+      "is_bug_fix": false,
+      "issues": [
+        "Validation order between `help_section_order` and `help_option_section` in Context.__init__ is not stated. Requirement 9 places hidden_help_sections after both, but the relative order of the first two is unspecified. Only observable when both are invalid at once, so tests should not combine them.",
+        "Requirement 24 says Group.to_info_dict looks up _(\"Commands\") on every call, but does not say whether the lookup happens when no command_sections key is emitted. Only observable if a test counts gettext calls via a patched _, so tests should not assert call counts.",
+        "Requirement 23 and the 'Automatic help option' section say the decorator `@click.help_option(...)` makes no claim about accepting `help_section`. Tests must not rely on it either way."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py"
+      ]
+    },
+    {
+      "step": "harden2-validate-1",
+      "ok": true,
+      "problems": [],
+      "f2p": 17
+    },
+    {
+      "step": "harden-2",
+      "ok": true,
+      "goal": "hard",
+      "from": "easy",
+      "f2p": 17
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 0,
+      "solves": 0,
+      "solve_rate": null,
+      "reward": null,
+      "solved": null,
+      "rewards": [
+        null,
+        null,
+        null
+      ],
+      "errors": [
+        "model error: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.",
+        "model error: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.",
+        "model error: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable."
+      ],
+      "error": "model error: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable."
+    },
+    {
+      "step": "probe-strong",
+      "model": "claude-opus-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 3,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 17,
+      "feature_total": 17,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 357
+    },
+    {
+      "step": "harden3-critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Requirement 30 contradicts itself for non-Option parameters: it says the default returns `param.help_section` for an `Option` and `None` for any other parameter type, then says to use `getattr(param, \"help_section\", None)` for robustness. For a custom non-Option, non-Argument `Parameter` subclass that defines a `help_section` attribute, the two readings give different effective sections (None vs. the attribute value). The spec must pick one.",
+        "Requirement 25 only defines the behaviour when `Group.subcommand_help_section is None` (the `cls` keyword then keeps working). When it is set and the decorator's `cls` (explicit, or from `command_class` / `group_class`) does not accept `help_section`, the spec does not say whether the resulting TypeError propagates unchanged, is wrapped, or the key is skipped. Two implementers could differ here.",
+        "Requirements 6, 7 and 9 annotate `help_section_order` and `hidden_helpsections` as `cabc.Sequence[str]`, but the runtime rule (requirement 7 and 9) accepts only `list` or `tuple` and rejects every other Sequence, such as `range` or a custom Sequence subclass. The public annotation/docstring and the accepted types disagree; the spec should say which is authoritative for the docstring and for tests.",
+        "Requirement 25 says the subcommand default is applied to `Group.command` / `Group.group` calls, but `Group.group` uses `self.group_class` and `group_class=type` rewrites `cls` to `type(self)`. It is not stated whether the injected `help_section` key is added before or after that `cls` rewrite. This does not change the final kwargs, but the ordering is unspecified for implementers who write the injection in a different place."
+      ]
+    },
+    {
+      "step": "harden3-critique-2",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Validation order between the Context settings is only partly specified. Requirement 9 says hidden_help_sections is validated after help_section_order and help_option_section, and Requirement 11 places command_help_sections after hidden_help_sections. Nothing states whether help_section_order or help_option_section is checked first when both are invalid. Context errors have exact messages, so a test that passes two invalid settings can observe different messages.",
+        "Requirement 3 leaves the precedence of errors between Option/Command arguments unspecified, and Requirement 7 says Context validation errors come from Context construction. The relative order of a Context error and a make_context/parse-time error is not stated, though this is unlikely to matter for the contract."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py"
+      ]
+    },
+    {
+      "step": "harden3-validate-1",
+      "ok": false,
+      "problems": [
+        "1 feature test(s) fail even with the reference patch"
+      ],
+      "f2p": 15
+    },
+    {
+      "step": "repair",
+      "fix": "tests",
+      "instruction_amended": false,
+      "diagnosis": "The only failure is in the test file itself: test_default_option_hook_and_bad_hook_returns defines a custom `Weird(click.Parameter)` subclass that implements `_parse_decls` but not the other abstract method `Parameter.add_to_parser`, so instantiating it raises \"Can't instantiate abstract class\". This is a broken test setup, not an implementation problem: the reference patch's default `get_option_help_section` correctly returns None for non-Option parameters (requirement 30), which is what the test intends to verify. Fix: give `Weird` a no-op `add_to_parser` implementation. Help rendering never"
+    },
+    {
+      "step": "harden3-validate-2",
+      "ok": true,
+      "problems": [],
+      "f2p": 16
+    },
+    {
+      "step": "harden-3",
+      "ok": true,
+      "goal": "hard",
+      "from": "medium",
+      "f2p": 16
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 1,
+      "solves": 1,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        1.0,
+        null,
+        null
+      ],
+      "errors": [
+        "model error: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable.",
+        "model error: claude CLI error: success API Error: Claude's response exceeded the 32000 output token maximum. To configure this behavior, set the CLAUDE_CODE_MAX_OUTPUT_TOKENS environment variable."
+      ],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 334
+    },
+    {
+      "step": "difficulty",
+      "label": "easy",
+      "goal": "hard",
+      "inconclusive": false,
+      "weak_solve_rate": 1.0,
+      "strong_solve_rate": null
+    },
+    {
+      "step": "polish",
+      "maintainability_before": 0.8,
+      "lint_new": 0,
+      "type_errors_new": 0,
+      "complex": [
+        "src/click/core.py:Context.__init__ (cc 28 -> 34)",
+        "src/click/core.py:_order_help_sections (cc None -> 12)"
+      ],
+      "ok": true,
+      "maintainability_after": 1.0,
+      "valid": true,
+      "lost_tests": [],
+      "problems": []
+    },
+    {
+      "step": "strengthen",
+      "coverage_before": 1.0,
+      "uncovered": 0,
+      "ok": true,
+      "note": "nothing uncovered"
+    },
+    {
+      "step": "fact-check-paths",
+      "ok": false,
+      "unknown_paths": [
+        "click/__init__.py"
+      ]
+    },
+    {
+      "step": "fairness",
+      "fair": true,
+      "missing": []
+    },
+    {
+      "step": "map-tests",
+      "ok": true,
+      "unmapped_tests": [],
+      "behaviours_without_tests": []
+    }
+  ],
+  "fairness": {
+    "fair": true,
+    "unjustified_assertions": [],
+    "missing_from_instruction": []
+  },
+  "difficulty": "easy",
+  "fail_to_pass": [
+    "test_feature.py::test_command_help_sections",
+    "test_feature.py::test_context_errors_raised_before_parsing",
+    "test_feature.py::test_custom_only_options_and_hidden_items",
+    "test_feature.py::test_default_option_hook_and_bad_hook_returns",
+    "test_feature.py::test_docker_example_default_layout_and_info_dict",
+    "test_feature.py::test_docker_example_order_and_help_option_section",
+    "test_feature.py::test_help_option_section_and_validation_order",
+    "test_feature.py::test_help_section_construction_and_validation",
+    "test_feature.py::test_hidden_help_sections",
+    "test_feature.py::test_hook_overrides_control_all_paths",
+    "test_feature.py::test_layout_positional_and_per_section_columns",
+    "test_feature.py::test_list_settings_validation_and_inheritance",
+    "test_feature.py::test_star_placeholder_ordering",
+    "test_feature.py::test_subcommand_help_section",
+    "test_feature.py::test_translation_lookup_each_call",
+    "test_feature.py::test_unused_feature_keeps_output_unchanged"
+  ],
+  "files_changed": [
+    "src/click/core.py"
+  ]
+}

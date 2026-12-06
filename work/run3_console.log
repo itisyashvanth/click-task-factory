@@ -1,0 +1,23 @@
+19:50:19 INFO    base suite at cf19179e8e2f: {'passed': 2434, 'xfailed': 1, 'skipped': 24}
+19:50:19 INFO    ideas: 11 generated, 10 eligible, 5 selected
+19:50:19 INFO    === building option-conflicts-with (parameter_validation)
+19:51:43 INFO      model claude-opus-5-5 (claude-code): 53987 in / 8919 out tokens, 83s
+19:52:18 INFO      model claude-haiku-5-5 (claude-code): 56537 in / 6832 out tokens, 35s
+19:53:44 INFO      model claude-opus-5-5 (claude-code): 58889 in / 10687 out tokens, 86s
+19:54:21 INFO      model claude-haiku-5-5 (claude-code): 58696 in / 7700 out tokens, 37s
+19:57:06 INFO      model claude-opus-5-5 (claude-code): 61813 in / 19744 out tokens, 165s
+19:58:03 INFO      model claude-opus-5-5 (claude-code): 61372 in / 6998 out tokens, 57s
+20:01:54 INFO      model claude-opus-5-5 (claude-code): 13304 in / 29131 out tokens, 231s
+20:02:06 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+20:02:43 INFO      model claude-opus-5-5 (claude-code): 22066 in / 3640 out tokens, 38s
+20:02:43 INFO    === building byte-size-type (type_conversion)
+20:03:57 INFO      model claude-opus-5-5 (claude-code): 21974 in / 8198 out tokens, 73s
+20:04:20 INFO      model claude-haiku-5-5 (claude-code): 24449 in / 4513 out tokens, 23s
+20:06:08 INFO      model claude-opus-5-5 (claude-code): 27512 in / 13196 out tokens, 108s
+20:06:32 INFO      model claude-haiku-5-5 (claude-code): 27013 in / 4667 out tokens, 24s
+20:08:08 INFO      model claude-opus-5-5 (claude-code): 30849 in / 12682 out tokens, 96s
+20:08:57 INFO      model claude-opus-5-5 (claude-code): 28162 in / 5580 out tokens, 48s
+20:10:02 INFO      model claude-opus-5-5 (claude-code): 12378 in / 8523 out tokens, 65s
+20:10:14 INFO    validation: ok=True f2p=16 p2p=2434 problems=[]
+20:10:37 INFO      model claude-opus-5-5 (claude-code): 14608 in / 2051 out tokens, 23s
+20:10:37 INFO    === building option-abbreviation (command_dispatch)

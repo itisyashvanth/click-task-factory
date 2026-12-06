@@ -1,0 +1,18 @@
+[
+ "test_feature.py::test_backward_compatibility",
+ "test_feature.py::test_check_order",
+ "test_feature.py::test_command_error_formatting",
+ "test_feature.py::test_defaults_envvar_and_multiple",
+ "test_feature.py::test_import_and_constructor",
+ "test_feature.py::test_info_dict_repr_and_shell_complete",
+ "test_feature.py::test_integer_input_and_negative_int",
+ "test_feature.py::test_invalid_grammar_strings",
+ "test_feature.py::test_long_digit_strings_independent_of_int_limit",
+ "test_feature.py::test_max_bound",
+ "test_feature.py::test_metavar_and_help",
+ "test_feature.py::test_min_bound",
+ "test_feature.py::test_non_ascii_whitespace_digits_and_letters_invalid",
+ "test_feature.py::test_other_non_string_input_rejected",
+ "test_feature.py::test_valid_string_conversions",
+ "test_feature.py::test_whole_number_and_exact_arithmetic"
+]

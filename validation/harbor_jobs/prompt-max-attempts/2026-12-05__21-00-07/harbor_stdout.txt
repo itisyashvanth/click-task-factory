@@ -1,0 +1,28 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:13 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 13s
+Results written to 
+~/innodata-hackathon/validation/harbor_jobs/prompt-max-attempts/202
+6-12-05__21-00-07/result.json
+Inspect results by running `harbor view 
+~/innodata-hackathon/validation/harbor_jobs/prompt-max-attempts`
+Share results by running `harbor upload 
+~/innodata-hackathon/validation/harbor_jobs/prompt-max-attempts/202
+6-12-05__21-00-07`
+
+
+--- stderr ---
+fatal: bad revision 'HEAD'

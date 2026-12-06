@@ -1,0 +1,32 @@
+{
+  "calls_total": 65,
+  "calls_live": 0,
+  "calls_cached": 65,
+  "input_tokens": 0,
+  "output_tokens": 0,
+  "by_stage": {
+    "amend-instruction": 1,
+    "blind-solve-strong": 4,
+    "blind-solve-weak": 5,
+    "critique": 10,
+    "fairness": 5,
+    "harden": 1,
+    "ideate": 1,
+    "implement": 6,
+    "map-tests": 5,
+    "polish": 5,
+    "repair": 2,
+    "spec": 5,
+    "spec-revise": 8,
+    "strengthen": 2,
+    "testgen": 5
+  },
+  "original_cost": {
+    "calls": 65,
+    "input_tokens": 2059135,
+    "output_tokens": 566229,
+    "model_seconds": 4040.9,
+    "cost_usd": 19.7663,
+    "cost_complete": true
+  }
+}

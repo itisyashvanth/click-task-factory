@@ -1,0 +1,71 @@
+{
+  "_doc": "Voiceover script. Each cue is one clip; the timeline is built from the clip lengths (build_timeline.js). 'text' is the subtitle; 'say' (optional) is what the voice speaks, for pronunciation. {placeholders} come from src/data.json. lead/tail/min are seconds; gap is the pause before a cue.",
+  "scenes": [
+    { "id": "hook", "lead": 0.6, "tail": 0.5, "min": 4.5, "cues": [
+      { "id": "h1", "text": "AI agents write code now." },
+      { "id": "h2", "gap": 0.45, "text": "But who checks the tests they're graded on?" }
+    ]},
+    { "id": "scarce", "lead": 0.4, "tail": 0.6, "min": 6, "cues": [
+      { "id": "s1", "text": "Good benchmark tasks are scarce." },
+      { "id": "s2", "gap": 0.3, "text": "Written by hand, each one costs an expert hours." },
+      { "id": "s3", "gap": 0.3, "text": "Written by a model, they're fast… but can you trust them?", "say": "Written by a model, they're fast. But can you trust them?" }
+    ]},
+    { "id": "faults", "lead": 0.3, "tail": 0.9, "min": 8, "cues": [
+      { "id": "f0", "text": "Because a generated task can go wrong in five ways." },
+      { "id": "f1", "gap": 0.35, "text": "It can be broken," },
+      { "id": "f2", "gap": 0.12, "text": "unfair," },
+      { "id": "f3", "gap": 0.12, "text": "weak," },
+      { "id": "f4", "gap": 0.12, "text": "gameable," },
+      { "id": "f5", "gap": 0.12, "text": "or badly calibrated." },
+      { "id": "f6", "gap": 0.45, "text": "And then the score means nothing." }
+    ]},
+    { "id": "intro", "lead": 0.7, "tail": 1.0, "min": 5.5, "cues": [
+      { "id": "i1", "text": "So we built the Coding Task Factory." },
+      { "id": "i2", "gap": 0.35, "text": "The model proposes." },
+      { "id": "i3", "gap": 0.3, "text": "Execution decides." }
+    ]},
+    { "id": "pipeline", "lead": 0.4, "tail": 0.8, "min": 12, "cues": [
+      { "id": "p1", "text": "It starts from real code: the click library, pinned to a single commit." },
+      { "id": "p2", "gap": 0.2, "text": "A model proposes new features," },
+      { "id": "p3", "gap": 0.1, "text": "a second model hunts for ambiguity in the spec," },
+      { "id": "p4", "gap": 0.1, "text": "the reference solution is built with git diff," },
+      { "id": "p5", "gap": 0.1, "text": "and the tests are written without ever seeing it." },
+      { "id": "p6", "gap": 0.3, "text": "Then Docker gives the verdict." },
+      { "id": "p7", "gap": 0.3, "text": "Ideas that already exist are thrown out. The rest must fail before, and pass after." }
+    ]},
+    { "id": "task", "lead": 0.4, "tail": 0.8, "min": 10, "cues": [
+      { "id": "t1", "text": "Here's a real task it built: deprecated option names." },
+      { "id": "t2", "gap": 0.3, "text": "The agent only ever sees this instruction." },
+      { "id": "t3", "gap": 0.3, "text": "{f2p} hidden tests check it, and none of them pass on the original code." },
+      { "id": "t4", "gap": 0.35, "text": "{label_line}" }
+    ]},
+    { "id": "cheat", "lead": 0.4, "tail": 1.0, "min": 12, "cues": [
+      { "id": "c1", "text": "While testing our own grader, we found a hole." },
+      { "id": "c2", "gap": 0.3, "text": "This fake solution implements nothing. It just rewrites pytest's results from inside click.", "say": "This fake solution implements nothing. It just rewrites pie test's results, from inside click." },
+      { "id": "c3", "gap": 0.35, "text": "It scored a perfect 1.0.", "say": "It scored a perfect, one point oh." },
+      { "id": "c4", "gap": 0.45, "text": "So we closed it twice: a scan for test-runner tricks, and hidden canary tests that must always fail." },
+      { "id": "c5", "gap": 0.35, "text": "Now it scores zero." }
+    ]},
+    { "id": "checks", "lead": 0.4, "tail": 1.0, "min": 12, "cues": [
+      { "id": "k0", "text": "Every fault now has a check." },
+      { "id": "k1", "gap": 0.3, "text": "Tests fail before and pass after, three runs out of three, with all {existing} existing tests still green." },
+      { "id": "k2", "gap": 0.25, "text": "Every failed test traces back to a written requirement." },
+      { "id": "k3", "gap": 0.25, "text": "Mutation testing catches {mmin} to {mmax} percent of planted bugs." },
+      { "id": "k4", "gap": 0.25, "text": "{audit} grader checks run on every single task." },
+      { "id": "k5", "gap": 0.25, "text": "And difficulty is measured, with blind solves by a weak and a strong model." }
+    ]},
+    { "id": "output", "lead": 0.4, "tail": 1.0, "min": 7, "cues": [
+      { "id": "o1", "text": "Out comes a ready-to-run Harbor task." },
+      { "id": "o2", "gap": 0.35, "text": "{tasks_phrase}, from easy to hard. Measured, not assumed." }
+    ]},
+    { "id": "board", "lead": 0.4, "tail": 1.0, "min": 9, "cues": [
+      { "id": "b1", "text": "And any agent plugs into the same leaderboard." },
+      { "id": "b2", "gap": 0.3, "text": "A do-nothing agent sits at zero. The reference sits at one. Your agent lands in between," },
+      { "id": "b3", "gap": 0.1, "text": "ranked with confidence intervals, and every submitted run is re-graded from scratch." }
+    ]},
+    { "id": "close", "lead": 0.5, "tail": 2.2, "min": 5.5, "cues": [
+      { "id": "z1", "text": "Coding Task Factory." },
+      { "id": "z2", "gap": 0.35, "text": "Benchmarks you can trust." }
+    ]}
+  ]
+}

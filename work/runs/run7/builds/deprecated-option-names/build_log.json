@@ -1,0 +1,477 @@
+{
+  "idea": {
+    "id": "deprecated-option-names",
+    "title": "Deprecated alternative option names with usage-time warnings",
+    "kind": "parameter_validation",
+    "summary": "Options accept `deprecated_opts`, extra option strings that still work on the command line but print a deprecation warning when used. They are hidden from help, usage, completion and 'Did you mean' suggestions. This lets a CLI rename `--old-name` to `--new-name` without breaking existing scripts.",
+    "motivation": "Renaming options is a common migration. The existing `deprecated=` marks the whole option as deprecated, which is not the same thing. Supporting a renamed spelling requires the parser to record which option string was actually typed, and Click does not currently track that.",
+    "api_sketch": "Option.__init__(..., deprecated_opts: cabc.Sequence[str] | None = None); attribute `Option.deprecated_opts: list[str]`.\n\n@click.option(\"--new-name\", \"-n\", deprecated_opts=[\"--old-name\", \"-o\"])\n\nRules:\n- Entries must start with a prefix character. Entries must not contain '/'; otherwise TypeError(\"deprecated_opts entries cannot declare secondary names.\"). They must not repeat a name already in param_decls; otherwise TypeError(f\"{name!r} is already declared for this option.\"). They never take part in name inference.\n- The parser accepts them as aliases, including short-option grouping (`-vo value`) and `--old-name=value`.\n- Each distinct deprecated string used in an invocation prints exactly one line to stderr: `DeprecationWarning: The option '--old-name' is deprecated. Use '--new-name' instead.` This happens even if the string is used several times with multiple=True. The replacement shown is the first entry of `Option.opts`. The warning is printed before the command callback runs and is not printed during resilient parsing (shell completion).\n- Values given through deprecated names have ParameterSource.COMMANDLINE.\n- Excluded from: help records, `get_help_spec`, shell completion option lists, and NoSuchOption possibilities.\n- to_info_dict includes \"deprecated_opts\": list[str].",
+    "primary_module": "src/click/parser.py",
+    "new_public_names": [
+      "deprecated_opts"
+    ],
+    "is_bug_fix": false,
+    "complexity": 4
+  },
+  "ok": true,
+  "error": "",
+  "seconds": 21872.2,
+  "attempts": [
+    {
+      "step": "critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Validation does not cover entries that are only prefix characters or contain '=' or whitespace. Entries such as \"--\", \"-\", \"+\", \"--old=x\" or \" --old\" pass all three checks (their first character is not alphanumeric and they contain no '/'), so their behaviour is unspecified. \"--\" in particular collides with the end-of-options marker that the parser handles explicitly.",
+        "No rule covers a deprecated string that collides with an option other than the declaring one. For example, option A with deprecated_opts=[\"--name\"] and option B with opts [\"--name\"] on the same command. Validation only checks the option's own names, and the spec does not say whether this raises, which option wins, or whether the collision is silently overwritten in the parser dicts.",
+        "The order of validation relative to Option's existing construction errors is unspecified. Examples: no name at all (`Option([], deprecated_opts=[\"old\"])`), or an invalid `type`/`flag` combination together with a bad deprecated entry. Two implementations could raise different TypeErrors for the same call.",
+        "The type of `deprecated_opts` is not pinned down. A bare string such as \"--old\" satisfies cabc.Sequence[str], but iterating it yields single characters. The spec does not say whether that should raise, be treated as a one-element list, or produce a particular message. Non-str entries (e.g. None or int) are also unspecified: `\"/\" in entry` would raise a different TypeError or none at all.",
+        "The spec requires the parser to record which option string was typed, but it does not define the mechanism. parse_args must still return the 3-tuple, and add_option only gets optional extra parameters. Nothing says how deprecated status is passed to _OptionParser (a new add_option keyword, a marker on the opts, or a separate map), nor how the typed string reaches the warning code. Any direct tests of _OptionParser could diverge.",
+        "The placement of the new `deprecated_opts` parameter in Option.__init__ is not stated beyond 'do not change the position of existing parameters'. Appending it at the end versus placing it near `deprecated=` changes the positional signature for callers who pass more arguments positionally, and the spec does not say which.",
+        "Warning format when a declared name contains a quote character is ambiguous. The spec writes the names as `'{name}'` literally, while the validation message uses `{name!r}`. For a name containing `'`, repr produces double quotes, so the two formats disagree. The spec should state which one the warning uses.",
+        "Warning ordering across the two sources of multi-name occurrences is only partly defined. Ordering is 'by first appearance on the command line', but for a token such as `-vo` or for a `--old-name=value` form the position of the deprecated string relative to other options in the same token is not described. Also, when the same deprecated string appears under different spellings after token normalisation (e.g. `--OLD-NAME` and `--old-name`), the spec says 'one warning per distinct string' but does not say whether 'distinct' is judged before or after normalisation. With `token_normalize_func` these can differ.",
+        "Requirement 7 says warnings are printed 'after the command's arguments have been parsed without error'. For a group, the subcommand's own parse happens later, and a subcommand parse failure after the group has already printed its warning leaves the group's warning in stderr. The spec should state explicitly that warnings are per command level and printed even if a later subcommand fails to parse."
+      ]
+    },
+    {
+      "step": "critique-2",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Missing-value error under token normalisation conflicts with the 'as typed' requirement. Edge case says `cli --old-name` with no value gives `Error: Option '--old-name' requires an argument.` and that the string is named 'as typed'. In the source, `_match_long_opt` passes the normalised `opt` into `_get_value_from_state`, so with `token_normalize_func=str.lower` and input `--OLD-NAME` the existing message names the normalised form. The instruction does not say whether the message should show the typed form (a behaviour change to existing messages, which must stay frozen) or the normalised form (which contradicts the stated text).",
+        "`NoSuchOption.possibilities` type is unspecified. Today it is the `self._long_opt` dict. The instruction requires 'a collection that contains no deprecated strings' but does not say whether it stays a dict, becomes a list, or keeps dict key order. Existing tests that inspect `possibilities` could break, and `difflib` tie-breaking in 'Did you mean' depends on order. The order of the filtered collection must be stated.",
+        "Owner selection for a duplicated deprecated string across options depends on 'the option registered with the parser later'. The instruction never defines registration order (the params iteration order in `make_parser`/`add_to_parser`, which lives in core.py and is not in the provided source). Requirement 15's example therefore cannot be implemented unambiguously from this text alone.",
+        "Non-iterable `deprecated_opts` values (for example `5` or `object()`) fall through to Python's own iteration `TypeError`. The instruction covers only str, None and per-entry type errors, so the error class and message for a non-iterable value are unspecified and would vary between implementations.",
+        "Requirement 13 leaves the order of the per-name deprecation line and the existing whole-option `deprecated=` message unspecified. That is acceptable for the feature, but any test that compares full stderr exactly would depend on an order the spec does not fix. The benchmark tests need to avoid asserting that order.",
+        "Prefix acceptance is under-specified. Rule 4 only rejects empty or alphanumeric first characters, so an entry like `_old` is accepted with prefix `_`. The parser then adds `_` to `_opt_prefixes`, so any positional token beginning with `_` is routed to option parsing and raises `NoSuchOption`. The instruction says prefix characters are 'still recognised' but does not state this side effect on positional arguments or whether it is intended."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py",
+        "src/click/parser.py"
+      ]
+    },
+    {
+      "step": "validate-1",
+      "ok": false,
+      "problems": [
+        "10 feature test(s) fail even with the reference patch"
+      ],
+      "f2p": 7
+    },
+    {
+      "step": "repair",
+      "fix": "both",
+      "instruction_amended": false,
+      "diagnosis": "Both sides have bugs. The instruction is correct as written.\n\n1. Implementation: `Command.parse_args` calls gettext's `_()` to build the deprecated-name warning. Later in the same function, `_, args = param.handle_parse_result(...)` assigns to `_`, which makes `_` a local variable for the whole function. Every command-level use of a deprecated name therefore crashes with `UnboundLocalError: cannot access local variable '_'`, and this causes the command-level test failures. Fix: build the message in a module-level helper, `_format_deprecated_opt_warning`, so `_` is resolved globally there.\n\n2. "
+    },
+    {
+      "step": "validate-2",
+      "ok": false,
+      "problems": [
+        "1 feature test(s) fail even with the reference patch"
+      ],
+      "f2p": 16
+    },
+    {
+      "step": "repair",
+      "fix": "tests",
+      "instruction_amended": true,
+      "diagnosis": "The implementation is correct. Its `_match_long_opt` still raises `NoSuchOption(opt, possibilities=self._long_opt, ctx=self.ctx)`, and deprecated strings never go into `_long_opt`. The failing assertion is `ei.value.possibilities is p._long_opt`. At the base commit, `NoSuchOption.__init__` turns the dict it receives into a list of close matches and stores that list as the `possibilities` attribute. So the attribute was never the `_long_opt` dict, with or without this feature. Requirement 11 of the instruction wrongly says the attribute \"is still the parser's `_long_opt` dict\"; that part is fix"
+    },
+    {
+      "step": "validate-3",
+      "ok": true,
+      "problems": [],
+      "f2p": 17
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 0,
+      "solve_rate": 0.0,
+      "reward": 0.1176,
+      "solved": false,
+      "rewards": [
+        0.117647,
+        0.117647,
+        0.117647
+      ],
+      "errors": [],
+      "feature_passed": 2,
+      "feature_total": 17,
+      "regression_broken": 0,
+      "failed_tests": [
+        "test_feature.py::test_combined_with_deprecated_parameter",
+        "test_feature.py::test_command_level_collisions",
+        "test_feature.py::test_command_parsing_forms_and_prefixes",
+        "test_feature.py::test_group_and_subcommand_warnings",
+        "test_feature.py::test_hidden_from_help_usage_errors_and_suggestions",
+        "test_feature.py::test_info_dict",
+        "test_feature.py::test_no_warning_from_defaults_envvars_end_of_options_and_misc",
+        "test_feature.py::test_option_attribute_signature_and_name_inference",
+        "test_feature.py::test_option_kinds_and_parameter_source",
+        "test_feature.py::test_resilient_parsing_and_completion",
+        "test_feature.py::test_validation_duplicates_and_existing_errors_first",
+        "test_feature.py::test_validation_messages",
+        "test_feature.py::test_warning_text_dedup_and_order",
+        "test_feature.py::test_warning_timing",
+        "test_feature.py::test_warning_with_token_normalization"
+      ],
+      "patch_lines": 61
+    },
+    {
+      "step": "probe-strong",
+      "model": "claude-opus-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 2,
+      "solve_rate": 0.667,
+      "reward": 0.8235,
+      "solved": true,
+      "rewards": [
+        0.470588,
+        1.0,
+        1.0
+      ],
+      "errors": [],
+      "feature_passed": 17,
+      "feature_total": 17,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 309
+    },
+    {
+      "step": "harden1-critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Requirement 3 says a deprecated string after `--` is a plain argument with no warning, but Requirement 3 also says a group re-parse via Group.resolve_command follows all rules. Source: `_process_args_for_options` drops `--` and leaves the following tokens in rargs, so for `cli -- --old-g` the leftover `--old-g` becomes the protected arg, is not a command, and `resolve_command` calls `self.parse_args(ctx, args)`. Under the spec that re-parse recognises `--old-g` and prints the group warning, then `NoSuchCommand` is raised. The spec never states this final output explicitly, and the literal 'no warning after --' rule contradicts it. Two implementers could differ on whether a warning appears here.",
+        "Requirement 5 uses `option.opts[0]` as the replacement name, but `Parameter._parse_decls` can leave `opts` empty when an option has only secondary names with an explicit identifier name (e.g. `click.Option([\"verbose\", \" /--no-x\"], deprecated_opts=[\"--x\"])`, where the leading-space first part is stripped to empty). The spec does not say what the replacement is, or whether this must raise, in that case.",
+        "The 'Prefix side effect' section says the effect is limited to the declaring command's parser. In source, `Command.parse_args` runs `ctx._opt_prefixes.update(parser._opt_prefixes)`, and `Context.__init__` copies `parent._opt_prefixes` into child contexts. So deprecated prefixes would reach the context-level `_opt_prefixes` of subcommands. The spec does not say whether that context-level set must also be left unchanged, so the 'limited to the parser' claim is incomplete."
+      ]
+    },
+    {
+      "step": "harden1-critique-2",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Help option caching conflicts with requirement 19. `Command.get_help_option` caches the help `Option` in `self._help_option` the first time it runs, built from the `get_help_option_names(ctx)` of that first context. Later calls recompute the names but still return the cached object. Requirement 19 says names are computed per command from its own params and `ctx.help_option_names`, and the spec does not say what happens when the same Command object is later run under a context with different `help_option_names` (for example via `context_settings` or `main(help_option_names=...)`). Two implementations could give different `-h` / `--help` behaviour. The spec must state whether the cache is keyed by names or bypassed.",
+        "Requirement 1 says the whole-argument check calls `iter()` and reports a `TypeError` for non-iterables, and then says the value is 'iterated exactly once'. Implementations could call `iter()` and then iterate a second time, or materialise with `list()` in step 2. The spec also does not say what happens when a generator raises `TypeError` during iteration, which would be a different error from the 'not iterable' case.",
+        "Requirement 1 does not say whether the deprecated_opts validation runs when `__debug__` is false. The existing `Option._validate` returns early under `python -O`. Implementations could skip the new checks under -O or always run them, so tests that run with -O would observe different behaviour.",
+        "Requirement 5 says the warning 'may be styled (for example fg=\"red\")' and that the line is exact only when colour is not used. It does not say whether the warning must be styled, so the exact stderr bytes under CliRunner with `color=True` are not fixed. The existing deprecation messages use `style(..., fg=\"red\")`, but the spec does not say to follow them."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py",
+        "src/click/parser.py"
+      ]
+    },
+    {
+      "step": "harden1-validate-1",
+      "ok": false,
+      "problems": [
+        "10 feature test(s) fail even with the reference patch"
+      ],
+      "f2p": 6
+    },
+    {
+      "step": "repair",
+      "fix": "patch",
+      "instruction_amended": false,
+      "diagnosis": "The implementation is wrong; the tests are correct. In `Command.parse_args`, the patch calls `_(...)` (the gettext alias) to build the deprecation message. Further down the same method, existing code assigns to `_` in `_, args = param.handle_parse_result(...)`. That assignment makes `_` a local variable for the whole function. So when the warning code calls `_(...)` earlier in the method, `_` has no value yet and Python raises `UnboundLocalError`. This happens whenever a deprecated spelling is used on the command line and warnings are enabled, which accounts for all 10 failing tests. The fix m"
+    },
+    {
+      "step": "harden1-validate-2",
+      "ok": false,
+      "problems": [
+        "1 feature test(s) fail even with the reference patch"
+      ],
+      "f2p": 15
+    },
+    {
+      "step": "repair",
+      "fix": "tests",
+      "instruction_amended": false,
+      "diagnosis": "The implementation is correct and the instruction is consistent. The single failing test, test_help_option_names_exclude_deprecated_strings, has a setup bug. It calls `grp.make_context(\"grp\", [])` on a `click.Group`, which defaults to `no_args_is_help=True`. Existing Click behaviour therefore raises NoArgsIsHelpError before any assertion runs, and this has nothing to do with the feature. The NoArgsIsHelpError output even shows the correct result: the group's help option is `--help` only. Fix: create that context with `resilient_parsing=True`, which skips the no-args-is-help check. The context "
+    },
+    {
+      "step": "harden1-validate-3",
+      "ok": true,
+      "problems": [],
+      "f2p": 16
+    },
+    {
+      "step": "harden-1",
+      "ok": true,
+      "goal": "hard",
+      "from": "medium",
+      "f2p": 16
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 0,
+      "solve_rate": 0.0,
+      "reward": 0.0625,
+      "solved": false,
+      "rewards": [
+        0.0625,
+        0.0625,
+        0.0625
+      ],
+      "errors": [],
+      "feature_passed": 1,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [
+        "test_feature.py::test_context_warn_deprecated_opts_setting",
+        "test_feature.py::test_defaults_envvars_end_of_options_groups_and_prompt",
+        "test_feature.py::test_get_deprecated_opts_used_record",
+        "test_feature.py::test_help_option_names_exclude_deprecated_strings",
+        "test_feature.py::test_hidden_from_help_completion_suggestions_and_resilient",
+        "test_feature.py::test_info_dict_and_deprecated_whole_option",
+        "test_feature.py::test_option_attribute_iterables_and_name_inference",
+        "test_feature.py::test_option_kinds_combination_source_and_collision",
+        "test_feature.py::test_parse_forms_and_prefix_side_effects",
+        "test_feature.py::test_validation_order_and_primary_name_requirement",
+        "test_feature.py::test_validation_per_entry_checks",
+        "test_feature.py::test_validation_runs_under_python_O",
+        "test_feature.py::test_validation_whole_argument",
+        "test_feature.py::test_warning_text_color_count_and_order",
+        "test_feature.py::test_warning_timing_and_parse_failures"
+      ],
+      "patch_lines": 46
+    },
+    {
+      "step": "probe-strong",
+      "model": "claude-opus-5-5",
+      "attempts": 3,
+      "conclusive": 1,
+      "solves": 1,
+      "solve_rate": 1.0,
+      "reward": 1.0,
+      "solved": true,
+      "rewards": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "errors": [
+        "edits never applied: edit 10: search text occurs 0 times in src/click/core.py (must be exactly 1): 'self._parameter_source: dict[str, ParameterSource] = {}'\n  The closest text in the file is at line 3",
+        "edits never applied: edit 10: search text occurs 0 times in src/click/core.py (must be exactly 1): 'self.show_default: bool | None = show_default'\n  The closest text in the file is at line 509:\n    50"
+      ],
+      "feature_passed": 16,
+      "feature_total": 16,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 448
+    },
+    {
+      "step": "harden2-critique-1",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Requirement 7 says warnings are printed 'after that command's own arguments have been parsed without error', but the 'In full' list says a warning is printed when the parser returned without raising and the parse was not rejected. Source shows the 'Got unexpected extra argument' check and parameter processing (MissingParameter, BadParameter) run after the parser returns. The spec never states whether those later errors suppress the warning. Example: a plain command where `--old-name x extra` has an unexpected extra argument. One implementer prints the warning and then the extra-argument error, another prints nothing. The spec must say which.",
+        "Requirement 6 says 'A deprecated string used several times ... gives one warning per parse', while requirement 20 says a pair is printed at most once per invocation tree, and the 'Calling cmd.parse_args a second time' example prints nothing. The 'per parse' sentence reads as an unconditional rule. It should say that the per-parse dedupe is a ceiling and the per-tree rule can suppress further warnings.",
+        "The parser section does not say what `_OptionParser.add_option` does with a deprecated string that `_Option.__init__` would reject, for example one starting with an alphanumeric character such as 'old' passed directly. Direct `_OptionParser` tests rely on this section. The spec should state whether the existing ValueError('Invalid start character') propagates for deprecated entries, or whether they are skipped."
+      ]
+    },
+    {
+      "step": "harden2-critique-2",
+      "ok": false,
+      "is_bug_fix": false,
+      "issues": [
+        "Requirement 3 and the Edge cases section disagree about prompts. Requirement 3 says a deprecated name 'acts exactly like the option's primary names', but the Edge cases say 'A prompt= option given through a deprecated name does not prompt.' Under the source, `Option.consume_value` prompts when the parser yields FLAG_NEEDS_VALUE (for example `prompt=..., prompt_required=False` with the flag used without a value). Two engineers could implement either 'no prompt' or 'prompt as for the primary name' for that case. The spec should state the exact expected behaviour.",
+        "The 'Edge cases' bullet 'A prompt= option given through a deprecated name does not prompt' is only true when a value is supplied on the command line. Whether the spec means only that case, or suppresses prompting in every case, is not stated."
+      ]
+    },
+    {
+      "step": "implement-1",
+      "ok": true,
+      "files": [
+        "src/click/core.py",
+        "src/click/parser.py"
+      ]
+    },
+    {
+      "step": "harden2-validate-1",
+      "ok": false,
+      "problems": [
+        "2 feature test(s) fail even with the reference patch"
+      ],
+      "f2p": 15
+    },
+    {
+      "step": "repair",
+      "fix": "tests",
+      "instruction_amended": false,
+      "diagnosis": "Both failures come from wrong test expectations; the implementation follows the instruction.\n\n1. test_validation_order_and_primary_name_requirement uses `click.Option([\"--x\"], is_flag=True, multiple=True)` as its 'existing type/flag error' baseline. `Option._validate` doesn't reject that combination, so the baseline `pytest.raises` fails. It should use a combination the current code does reject when `__debug__` is true: `count=True, multiple=True` raises \"'count' is not valid with 'multiple'.\".\n\n2. test_prompting_through_deprecated_name expects `prompt=True, prompt_required=False` to prompt wh"
+    },
+    {
+      "step": "harden2-validate-2",
+      "ok": true,
+      "problems": [],
+      "f2p": 17
+    },
+    {
+      "step": "harden-2",
+      "ok": true,
+      "goal": "hard",
+      "from": "medium",
+      "f2p": 17
+    },
+    {
+      "step": "probe-weak",
+      "model": "claude-haiku-5-5",
+      "attempts": 3,
+      "conclusive": 3,
+      "solves": 0,
+      "solve_rate": 0.0,
+      "reward": 0.0588,
+      "solved": false,
+      "rewards": [
+        0.058824,
+        0.058824,
+        0.058824
+      ],
+      "errors": [],
+      "feature_passed": 1,
+      "feature_total": 17,
+      "regression_broken": 0,
+      "failed_tests": [
+        "test_feature.py::test_deprecated_param_envvar_defaults_and_double_dash",
+        "test_feature.py::test_get_deprecated_opts_used_inherit",
+        "test_feature.py::test_get_deprecated_opts_used_record",
+        "test_feature.py::test_group_reparse_and_warn_once_per_tree",
+        "test_feature.py::test_help_option_names_exclude_deprecated",
+        "test_feature.py::test_hidden_from_help_completion_suggestions_and_resilient",
+        "test_feature.py::test_option_attribute_storage_inference_and_info_dict",
+        "test_feature.py::test_parsing_forms_values_sources_and_prefixes",
+        "test_feature.py::test_prompting_through_deprecated_name",
+        "test_feature.py::test_reject_deprecated_opts",
+        "test_feature.py::test_validation_errors",
+        "test_feature.py::test_validation_order_and_primary_name_requirement",
+        "test_feature.py::test_validation_runs_under_python_O",
+        "test_feature.py::test_warn_deprecated_opts_context_setting",
+        "test_feature.py::test_warning_text_styling_order_and_count",
+        "test_feature.py::test_warning_timing_with_later_errors_and_parser_errors"
+      ],
+      "patch_lines": 49
+    },
+    {
+      "step": "probe-strong",
+      "model": "claude-opus-5-5",
+      "attempts": 3,
+      "conclusive": 2,
+      "solves": 1,
+      "solve_rate": 0.5,
+      "reward": 0.9706,
+      "solved": false,
+      "rewards": [
+        1.0,
+        0.941176,
+        0.0
+      ],
+      "errors": [
+        "edits never applied: edit 10: search text occurs 0 times in src/click/core.py (must be exactly 1): 'self.show_default: bool | None = show_default'\n  The closest text in the file is at line 510:\n    50"
+      ],
+      "feature_passed": 17,
+      "feature_total": 17,
+      "regression_broken": 0,
+      "failed_tests": [],
+      "patch_lines": 300
+    },
+    {
+      "step": "difficulty",
+      "label": "hard",
+      "goal": "hard",
+      "inconclusive": false,
+      "weak_solve_rate": 0.0,
+      "strong_solve_rate": 0.5
+    },
+    {
+      "step": "polish",
+      "maintainability_before": 0.3,
+      "lint_new": 3,
+      "type_errors_new": 0,
+      "complex": [
+        "src/click/core.py:Context.__init__ (cc 28 -> 32)",
+        "src/click/core.py:Option._check_deprecated_opts (cc None -> 18)",
+        "src/click/parser.py:_OptionParser._match_short_opt (cc 9 -> 12)",
+        "src/click/parser.py:_OptionParser.add_option (cc 4 -> 11)"
+      ],
+      "ok": true,
+      "maintainability_after": 1.0,
+      "valid": true,
+      "lost_tests": [],
+      "problems": []
+    },
+    {
+      "step": "strengthen",
+      "coverage_before": 1.0,
+      "uncovered": 0,
+      "ok": true,
+      "note": "nothing uncovered"
+    },
+    {
+      "step": "fact-check-paths",
+      "ok": false,
+      "unknown_paths": [
+        "click/__init__.py"
+      ]
+    },
+    {
+      "step": "fairness",
+      "fair": true,
+      "missing": []
+    },
+    {
+      "step": "map-tests",
+      "ok": true,
+      "unmapped_tests": [],
+      "behaviours_without_tests": [
+        "B30"
+      ]
+    }
+  ],
+  "fairness": {
+    "fair": true,
+    "unjustified_assertions": [],
+    "missing_from_instruction": []
+  },
+  "difficulty": "hard",
+  "fail_to_pass": [
+    "test_feature.py::test_deprecated_param_envvar_defaults_and_double_dash",
+    "test_feature.py::test_get_deprecated_opts_used_inherit",
+    "test_feature.py::test_get_deprecated_opts_used_record",
+    "test_feature.py::test_group_reparse_and_warn_once_per_tree",
+    "test_feature.py::test_help_option_names_exclude_deprecated",
+    "test_feature.py::test_hidden_from_help_completion_suggestions_and_resilient",
+    "test_feature.py::test_option_attribute_storage_inference_and_info_dict",
+    "test_feature.py::test_parser_internals_storage_recording_and_collisions",
+    "test_feature.py::test_parsing_forms_values_sources_and_prefixes",
+    "test_feature.py::test_prompting_through_deprecated_name",
+    "test_feature.py::test_reject_deprecated_opts",
+    "test_feature.py::test_validation_errors",
+    "test_feature.py::test_validation_order_and_primary_name_requirement",
+    "test_feature.py::test_validation_runs_under_python_O",
+    "test_feature.py::test_warn_deprecated_opts_context_setting",
+    "test_feature.py::test_warning_text_styling_order_and_count",
+    "test_feature.py::test_warning_timing_with_later_errors_and_parser_errors"
+  ],
+  "files_changed": [
+    "src/click/core.py",
+    "src/click/parser.py"
+  ]
+}

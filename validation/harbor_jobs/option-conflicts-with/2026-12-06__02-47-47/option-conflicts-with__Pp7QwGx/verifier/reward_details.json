@@ -1,0 +1,97 @@
+{
+ "reward": 1.0,
+ "regression_total": 2434,
+ "regression_broken": [],
+ "regression_broken_count": 0,
+ "feature_total": 16,
+ "feature_passed": 16,
+ "feature_failed": [],
+ "collection_errors": [],
+ "canaries_checked": 4,
+ "requirements": {
+  "B1": {
+   "description": "Parameter/Option/Argument accept the conflicts_with keyword (also through @click.option/@click.argument). param.conflicts_with is a tuple of str: None or an empty list/tuple gives (); a plain str give",
+   "tests": 2,
+   "passed": 2,
+   "status": "met"
+  },
+  "B2": {
+   "description": "When two conflicting options are both given on the command line, a UsageError is raised (exit code 2 in standalone mode) and the command callback does not run. The output contains \"Error: Option '--js",
+   "tests": 9,
+   "passed": 9,
+   "status": "met"
+  },
+  "B3": {
+   "description": "Provided-ness is per name and depends only on ctx.get_parameter_source(name): COMMANDLINE and ENVIRONMENT count as provided; DEFAULT, DEFAULT_MAP, PROMPT and None do not. Command line plus default_map",
+   "tests": 4,
+   "passed": 4,
+   "status": "met"
+  },
+  "B4": {
+   "description": "Declaring the conflict on one side is enough. Parameters are checked in declaration order and conflicts_with entries in order; the first conflicting pair of names is reported, with the declaring name ",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  },
+  "B5": {
+   "description": "Display names: an option uses opts[0] as declared (e.g. '-j' for ('-j', '--json')), or secondary_opts[0] if opts is empty; an argument uses human_readable_name (metavar or name.upper(), e.g. 'SRC'). T",
+   "tests": 3,
+   "passed": 3,
+   "status": "met"
+  },
+  "B6": {
+   "description": "An unknown name in conflicts_with raises ValueError(\"Unknown parameter name 'x' in conflicts_with.\") at parse time, whether or not anything is provided; option strings like '--yaml' and the empty stri",
+   "tests": 5,
+   "passed": 5,
+   "status": "met"
+  },
+  "B7": {
+   "description": "The check runs after all parameters are processed: an eager --help exits first (no conflict error, no ValueError), and MissingParameter/BadParameter take precedence. It runs before the unexpected-extr",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  },
+  "B8": {
+   "description": "The check (including unknown-name validation) is skipped when ctx.resilient_parsing is true.",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  },
+  "B9": {
+   "description": "to_info_dict includes \"conflicts_with\" as a list only when it is non-empty; otherwise the dict is unchanged.",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  },
+  "B10": {
+   "description": "Conflicts and unknown names on group parameters are enforced when the group parses, and neither the group callback nor any subcommand is invoked. A subcommand's conflicts_with is checked only when the",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  },
+  "B11": {
+   "description": "If only one of the conflicting parameters is provided, or neither, there is no error and the callback receives normal values. An entry equal to the parameter's own name is ignored.",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  },
+  "B12": {
+   "description": "Construction-time validation always runs (not only under __debug__): a value that is not None, not a str and not a cabc.Sequence (set, frozenset, generator, dict, int, ...) raises TypeError(\"'conflict",
+   "tests": 2,
+   "passed": 2,
+   "status": "met"
+  },
+  "B13": {
+   "description": "Feature switches (several parameters sharing a name): a conflicts_with declared on any sharer applies to the whole name, and the name is provided if its recorded source is COMMANDLINE/ENVIRONMENT. The",
+   "tests": 2,
+   "passed": 2,
+   "status": "met"
+  },
+  "B14": {
+   "description": "Named parameters with expose_value=False take part normally (known name, source tracked, can conflict). Unnamed parameters (name '') never take part: '' is not a known name and is never treated as pro",
+   "tests": 1,
+   "passed": 1,
+   "status": "met"
+  }
+ }
+}
