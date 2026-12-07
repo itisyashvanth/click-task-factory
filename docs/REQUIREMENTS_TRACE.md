@@ -87,7 +87,7 @@ Verified from the installed Harbor package and the `harbor init` template.
 | H1 | Team of 1 to 4 | Team's responsibility |
 | H2 | No tasks that create or exploit vulnerabilities, no malicious code | The ideation prompt excludes security-exploit features. Planned features are ordinary CLI capabilities |
 | H3 | No tests needing external network or real credentials | D6 |
-| H4 | Declare all tools and models | `docs/TECHNICAL_REPORT.md` § Tools & models: Claude Opus 5.5 / Haiku 5.5 (pipeline), Claude Code (development assistant), Harbor 0.25.0, Docker, pytest, git |
+| H4 | Declare all tools and models | `docs/TECHNICAL_REPORT.md` § 5.4 Model choices: Claude Opus 5.5 / Haiku 5.5 (pipeline), Claude Code (development assistant), Harbor 0.25.0, Docker, pytest, git |
 
 ## Corrections made to the plan after this review
 

@@ -1,10 +1,24 @@
 # Technical report: SnypScore (Innodata AI Hackathon, Track 1)
 
+**Team SnypScore:** Makkena Venkat Praheesh, N. Sanjana Reddy, Namitesh Naidu (team leader), Sai Yashvanth Kanakam  
+**Repository:** pallets/click 8.5.1 (commit `cf19179e8e2fd54c601378cec9e0d21bb12b6fb1`)
+
 > Results quoted here come from `validation/summary.json` and `validation/REPORT.md`,
-> which the pipeline generates. Section 8 is filled from the final run; anything not yet
+> which the pipeline generates. Section 6.1 is filled from the final run; anything not yet
 > executed is marked as such.
 
-## 0. The problem
+This report follows the structure of the Innodata AI Hackathon *Participant Guide &
+Technical Specifications*: track objective, starter repository and commit, task package
+specification, validation matrix, the technical explanation the guide asks for (design
+decisions, core assumptions, reused components, model choices, task variation strategy),
+validation evidence, the five submission deliverables and judging criteria, and administrative rules.
+
+
+## 1. Track and objective
+
+**Track 1: Coding Task Factory.** The guide asks for an automated pipeline, not hand-crafted tasks, that reads a supplied repository and produces realistic feature-development task packages: new features or behaviour changes (no bug fixes), each starting from a real commit where all existing tests pass, with 5 or more substantively different tasks from one repository.
+
+### The problem
 
 Good coding-agent benchmark tasks are scarce: each needs a realistic request, a reference
 solution, and tests that are correct and fair, and writing them by hand takes an expert
@@ -14,10 +28,10 @@ mine for it. Model-generated tasks are fast but untrustworthy. They can be **bro
 **gameable** (the grader can be tricked) or **uncalibrated** (all easy or all
 impossible). This factory generates feature tasks and rejects or repairs every one that
 shows any of those five faults, using execution rather than a model's opinion. The README
-section "The problem we solve" maps each fault to its check. Sections 5, 6, 10 and 11
+section "Why we built it" maps each fault to its check. Sections 4, 6 and 9
 give the evidence.
 
-## 1. What we built
+### What we built
 
 A reusable pipeline that turns a pinned open-source repository into **Harbor 0.25.x
 feature-development tasks**. Each task contains an instruction, a reference patch, hidden
@@ -26,7 +40,7 @@ task is proven with the guide's validation matrix (nop → 0.0, oracle → 1.0).
 The pipeline produces the tasks; nobody hand-writes them. Running it again produces a
 new set (new ideas are proposed and re-checked against the same gates).
 
-## 2. Repository and starting commit
+## 2. Starter repository and commit selection
 
 | | |
 |---|---|
@@ -46,7 +60,128 @@ features possible.
 object*. The commit is `cf19179e…` (`git rev-parse 8.5.1^{commit}`). The factory
 verifies HEAD, the tag and a clean tree before doing anything (`taskfactory/repo.py`).
 
-## 3. Architecture
+**Pipeline language.** The pipeline is written in Python. Every generated task runs with click's own language, dependencies and test runner (Python, `pip install -e .`, `pytest`), as the guide requires.
+
+## 3. Task package specification and Harbor interface
+
+Tasks follow Harbor 0.25.x (`pip install "harbor==0.25.*"`).
+
+**Local environment requirements (as in the guide):** Docker running; the Harbor CLI 0.25.x on `PATH`; git; model API access with keys kept in environment variables (`.env`, never in code). Judges need only Docker for `make validate` and `make replay`.
+
+**Task package directory structure.** Each task is one folder with the guide's five core components:
+
+| Guide component | In every SnypScore task |
+|---|---|
+| `instruction.md` | the complete requirement document, the only file the evaluated agent sees |
+| `solution/` | `solution.patch` (the reference implementation as a git diff) and `solve.sh`, which applies it |
+| `tests/` | `test_feature.py` (new feature tests), `fail_to_pass.json`, `pass_to_pass.json` (SWE-bench style), `test.sh`, `compute_reward.py`, `tf_report.py`, `requirements.json`, `pytest.ini` |
+| `environment/` | a `Dockerfile` that builds click at the recorded commit |
+| `task.toml` | metadata: repository, `base_commit` (40 characters), licence, difficulty |
+
+### Design details (verified against Harbor 0.25.0)
+
+
+* `environment/Dockerfile` fetches **upstream** click at the base commit (no local files
+  are copied), installs it with `pytest==8.4.1`, and asserts `HEAD == base_commit` and a
+  clean tree. `less` is installed because click's own pager tests need it.
+* `solution/solve.sh` runs `git apply` on `solution/solution.patch`.
+* `tests/test.sh` runs click's suite and the feature tests **offline**. A ~40-line pytest
+  plugin (`tf_report.py`) records per-test outcomes, and `compute_reward.py` applies the
+  guide's rule:
+  any `pass_to_pass` test not passing → 0.0; otherwise the share of passing `fail_to_pass`
+  tests. Missing tests count as failing. The result goes to `/logs/verifier/reward.txt`.
+* **Separate verifier.** `verifier.environment_mode = "separate"`: tests run in a fresh
+  container. A `[[verifier.collect]]` hook snapshots the agent's changes
+  (`git diff --binary`, new files included) into `/logs/artifacts/agent.patch`, and
+  `test.sh` applies it to a clean checkout. An agent therefore can't alter pytest,
+  conftest files or site-packages to influence grading. Before grading, `test.sh` also reverts any agent change to click's
+  existing tests and pytest configuration (`tests/`, `pyproject.toml`, `conftest.py`
+  files, ...) and deletes new files outside `src/` and `docs/`, so a planted
+  `conftest.py` or `pytest.py` can't influence the result. This was checked in the task
+  image with crafted agent diffs: the oracle scores 1.0, the oracle plus a sabotaged
+  click test still scores 1.0, and a broken `click.echo` hidden behind a planted
+  `conftest.py`/`pytest.py` scores 0.0. A missing snapshot gives a null
+  reward (environment fault) rather than a silent 0.
+* `task.toml`: `[metadata].base_commit` (40 hex), `repo`, `repo_url`, `base_tag`,
+  `license`, `task_kind`, counts. Harbor 0.25 rejects an unknown top-level `base_commit`
+  key (`harbor lint`: `unknown-config-field`), so the hash lives in `[metadata]` and is
+  repeated in a header comment.
+
+## 4. Validation matrix and automated grading
+
+Every task is checked with the guide's two standard passes, exactly as specified:
+
+```bash
+harbor run -p <task_dir> -a nop    -k 1 -o <out_dir> --no-delete -y   # expected reward 0.0
+harbor run -p <task_dir> -a oracle -k 1 -o <out_dir> --no-delete -y   # expected reward 1.0
+```
+
+**Reward rule (the guide's):** if any regression test fails, the reward is 0.0; if all feature tests pass, 1.0; otherwise the share of passing feature tests. A null reward means an environment crash and fails the gate. `compute_reward.py` implements this rule and is unit-tested on all three branches.
+
+### How reference answers and tests are kept honest
+
+* **Independent derivation.** The patch and the tests come from separate model calls
+  that share only the instruction. When they disagree, the repair step must say *which
+  side contradicts the instruction*, and fixes that side.
+* **Grounded review.** The spec critic and reviser see the same source as the spec
+  writer and must check every claim about the current code against it. The existing
+  click tests are treated as frozen: the spec may not require output that they compare
+  exactly. If validation still shows the *instruction* contradicts the code or those
+  tests, the repair step may correct the instruction (logged as `instruction_amended`
+  and re-checked by the fairness pass). Both rules came from a real failure in run 2
+  (see section 6.2).
+* **Coverage-driven strengthening.** After a task validates, coverage.py finds the
+  reference patch's added lines that no test executes. The test writer is shown those
+  lines with the instruction and asked to test the *specified behaviour* behind them.
+  The new file is kept only if it still validates (fails at base, passes with the
+  patch 3×, no regressions), loses no fail-to-pass test, and raises coverage. This
+  is the one step where the test writer sees part of the reference solution; the
+  fairness review that follows and the blind-solve metric (section 6.3) guard against
+  tests that only fit the reference.
+* **Lists from execution.** `fail_to_pass` = feature tests that don't pass at base and
+  pass with the patch in **all 3** runs. `pass_to_pass` = click tests that pass at base
+  and in every patched run. The model never writes these lists.
+* **Bug fixes are excluded** three times: the ideation rules, a keyword gate
+  (`fix|bug|incorrect|crash|regression|broken`), and the critic's `is_bug_fix` verdict.
+  Structurally, a feature test can only be fail-to-pass because the behaviour doesn't
+  exist yet.
+* **Novelty** is checked against the base commit *and* the newest upstream branch,
+  including docs and changelog. The check is deliberately conservative: it rejected
+  "command aliases" because click's docs describe a do-it-yourself alias recipe.
+* **No network in tests.** `test.sh` installs nothing, `check_package` rejects any
+  installer or downloader in it, and all factory validation uses `docker run --network
+  none`. Harbor 0.25's Docker provider rejects `network_mode = "no-network"`, so we
+  enforce this ourselves.
+* **Leak check.** The instruction may not mention test names, `fail_to_pass`,
+  `test_feature.py` or the patch.
+
+### Mutation testing
+
+`taskfactory/mutate.py` injects one fault at a time into lines **added by the reference
+patch**: comparison flips, `and`/`or`, boolean flips, `not` removal, `in`/`not in`,
+removed `raise`, `return None`, integer +1, and altered message strings. Docstrings and
+comments are never mutated (prose changes no behaviour, so no test could catch them; an
+earlier version counted them and understated kill rates). Mutants that don't compile are
+discarded. Up to 14 mutants per task, chosen deterministically (seeded) and spread across
+operators.
+
+A mutant is *killed* when the real grader would give it less than full reward:
+
+* a fail-to-pass feature test stops passing (`feature_kill_rate` counts only these), or
+* the tests hang (a 240 s limit; the Harbor verifier timeout would fail it too), or
+* for a mutant the feature tests miss, an existing pass-to-pass click test breaks
+  (any such break scores 0). This matters when a reference refactors existing code.
+
+`kill_rate` is the grader's view; `feature_kill_rate` shows how much the new feature tests
+catch on their own. Some mutants are *equivalent* (the behaviour doesn't change, e.g.
+unreachable code), so a kill rate below 100% doesn't necessarily mean the tests are weak;
+survivors are listed per task in `validation/<task>/mutation.json`.
+
+## 5. Technical explanation
+
+The guide asks for design decisions, core assumptions, reused components, model choices and task variation strategies.
+
+### 5.1 Design decisions
 
 ```mermaid
 flowchart LR
@@ -89,108 +224,30 @@ flowchart LR
 | Mutation / matrix | `mutate.py` | no | deterministic fault injection; N×N patch-vs-tests matrix |
 | Report | `report.py` | no | `validation/REPORT.md`, `summary.json`, `docs/TASKS.md` |
 
-### Task package design (verified against Harbor 0.25.0)
+### 5.2 Core assumptions
 
-* `environment/Dockerfile` fetches **upstream** click at the base commit (no local files
-  are copied), installs it with `pytest==8.4.1`, and asserts `HEAD == base_commit` and a
-  clean tree. `less` is installed because click's own pager tests need it.
-* `solution/solve.sh` runs `git apply` on `solution/solution.patch`.
-* `tests/test.sh` runs click's suite and the feature tests **offline**. A ~40-line pytest
-  plugin (`tf_report.py`) records per-test outcomes, and `compute_reward.py` applies the
-  guide's rule:
-  any `pass_to_pass` test not passing → 0.0; otherwise the share of passing `fail_to_pass`
-  tests. Missing tests count as failing. The result goes to `/logs/verifier/reward.txt`.
-* **Separate verifier.** `verifier.environment_mode = "separate"`: tests run in a fresh
-  container. A `[[verifier.collect]]` hook snapshots the agent's changes
-  (`git diff --binary`, new files included) into `/logs/artifacts/agent.patch`, and
-  `test.sh` applies it to a clean checkout. An agent therefore can't alter pytest,
-  conftest files or site-packages to influence grading. Before grading, `test.sh` also reverts any agent change to click's
-  existing tests and pytest configuration (`tests/`, `pyproject.toml`, `conftest.py`
-  files, ...) and deletes new files outside `src/` and `docs/`, so a planted
-  `conftest.py` or `pytest.py` can't influence the result. This was checked in the task
-  image with crafted agent diffs: the oracle scores 1.0, the oracle plus a sabotaged
-  click test still scores 1.0, and a broken `click.echo` hidden behind a planted
-  `conftest.py`/`pytest.py` scores 0.0. A missing snapshot gives a null
-  reward (environment fault) rather than a silent 0.
-* `task.toml`: `[metadata].base_commit` (40 hex), `repo`, `repo_url`, `base_tag`,
-  `license`, `task_kind`, counts. Harbor 0.25 rejects an unknown top-level `base_commit`
-  key (`harbor lint`: `unknown-config-field`), so the hash lives in `[metadata]` and is
-  repeated in a header comment.
+* **The base commit is sound.** click's suite passes at `cf19179e…` inside the task image (2,434 passed, 24 skipped, 1 xfailed, 0 failed; 3 identical runs with no network).
+* **Execution is the ground truth.** `fail_to_pass.json` and `pass_to_pass.json` come from real test runs (3 repeats), never from a model's claim.
+* **The instruction is the whole contract.** A task's instruction and its numbered requirements define what may be tested; a test that checks an unstated detail is unfair and is fixed or the task is quarantined.
+* **A feature is new if upstream doesn't have it.** The novelty gate checks the base commit, `origin/main`, `origin/stable`, `CHANGES.md` and the docs.
+* **Blind model solves are a fair proxy for difficulty.** Single-shot solves by a weak and a strong model set the label (limits in section 10).
+* **Grading is offline.** Nothing is downloaded at grading time, and tests need no network or real credentials.
 
-## 4. Task variation strategy
+### 5.3 Reused components
 
-Variation is enforced at three levels:
+| Component | Used for |
+|---|---|
+| Harbor 0.25 | task format, `harbor lint`, nop/oracle runs, agent runs |
+| click's own test suite and pytest | regression tests (`pass_to_pass`) and the test runner |
+| Docker, `python:3.12-slim` | isolated, pinned task environments |
+| git | cloning at the base commit, reference patches as real diffs, applying agent changes |
+| Pydantic | schemas for structured model output |
+| ruff, mypy, radon | maintainability metrics, using click's own configuration |
+| Claude Code CLI / Anthropic SDK | model access (section 5.4) |
 
-1. **By construction.** Every idea carries a behaviour category (`command_dispatch`,
-   `parameter_validation`, `type_conversion`, `help_output`, `interactive_io`,
-   `context_config`, `testing_utilities`) and a primary module. The selector takes an
-   unseen category first, then an unseen module, and rejects near-duplicate summaries.
-2. **By review.** The spec critic and the fairness review keep each instruction precise,
-   so two tasks can't collapse into the same behaviour under different names.
-3. **By measurement.** The **cross-task matrix** applies each task's reference patch
-   and runs every other task's feature tests. Genuinely different tasks score 1.0 on the
-   diagonal and 0.0 elsewhere. Renaming or rewording can't pass this check.
+Built for this project: every pipeline stage and gate, the reward script and pytest reporting plugin, the mutation tester, the cross-task matrix, the grader audit, difficulty measurement, the leaderboard and `verify`, and the replay cache.
 
-## 5. How reference answers and tests are kept honest
-
-* **Independent derivation.** The patch and the tests come from separate model calls
-  that share only the instruction. When they disagree, the repair step must say *which
-  side contradicts the instruction*, and fixes that side.
-* **Grounded review.** The spec critic and reviser see the same source as the spec
-  writer and must check every claim about the current code against it. The existing
-  click tests are treated as frozen: the spec may not require output that they compare
-  exactly. If validation still shows the *instruction* contradicts the code or those
-  tests, the repair step may correct the instruction (logged as `instruction_amended`
-  and re-checked by the fairness pass). Both rules came from a real failure in run 2
-  (see section 9).
-* **Coverage-driven strengthening.** After a task validates, coverage.py finds the
-  reference patch's added lines that no test executes. The test writer is shown those
-  lines with the instruction and asked to test the *specified behaviour* behind them.
-  The new file is kept only if it still validates (fails at base, passes with the
-  patch 3×, no regressions), loses no fail-to-pass test, and raises coverage. This
-  is the one step where the test writer sees part of the reference solution; the
-  fairness review that follows and the blind-solve metric (section 10) guard against
-  tests that only fit the reference.
-* **Lists from execution.** `fail_to_pass` = feature tests that don't pass at base and
-  pass with the patch in **all 3** runs. `pass_to_pass` = click tests that pass at base
-  and in every patched run. The model never writes these lists.
-* **Bug fixes are excluded** three times: the ideation rules, a keyword gate
-  (`fix|bug|incorrect|crash|regression|broken`), and the critic's `is_bug_fix` verdict.
-  Structurally, a feature test can only be fail-to-pass because the behaviour doesn't
-  exist yet.
-* **Novelty** is checked against the base commit *and* the newest upstream branch,
-  including docs and changelog. The check is deliberately conservative: it rejected
-  "command aliases" because click's docs describe a do-it-yourself alias recipe.
-* **No network in tests.** `test.sh` installs nothing, `check_package` rejects any
-  installer or downloader in it, and all factory validation uses `docker run --network
-  none`. Harbor 0.25's Docker provider rejects `network_mode = "no-network"`, so we
-  enforce this ourselves.
-* **Leak check.** The instruction may not mention test names, `fail_to_pass`,
-  `test_feature.py` or the patch.
-
-## 6. Mutation testing
-
-`taskfactory/mutate.py` injects one fault at a time into lines **added by the reference
-patch**: comparison flips, `and`/`or`, boolean flips, `not` removal, `in`/`not in`,
-removed `raise`, `return None`, integer +1, and altered message strings. Docstrings and
-comments are never mutated (prose changes no behaviour, so no test could catch them; an
-earlier version counted them and understated kill rates). Mutants that don't compile are
-discarded. Up to 14 mutants per task, chosen deterministically (seeded) and spread across
-operators.
-
-A mutant is *killed* when the real grader would give it less than full reward:
-
-* a fail-to-pass feature test stops passing (`feature_kill_rate` counts only these), or
-* the tests hang (a 240 s limit; the Harbor verifier timeout would fail it too), or
-* for a mutant the feature tests miss, an existing pass-to-pass click test breaks
-  (any such break scores 0). This matters when a reference refactors existing code.
-
-`kill_rate` is the grader's view; `feature_kill_rate` shows how much the new feature tests
-catch on their own. Some mutants are *equivalent* (the behaviour doesn't change, e.g.
-unreachable code), so a kill rate below 100% doesn't necessarily mean the tests are weak;
-survivors are listed per task in `validation/<task>/mutation.json`.
-
-## 7. Models and tools (declared as required by the guide)
+### 5.4 Model choices (all tools and models declared, as the guide requires)
 
 | Use | Model / tool |
 |---|---|
@@ -207,13 +264,79 @@ survivors are listed per task in `validation/<task>/mutation.json`.
 ~3.5k lines), strong code reasoning, and reliable structured output. The critic only
 reads an instruction and lists ambiguities, so a cheaper model does the job.
 
-## 8. Results
+### 5.5 Task variation strategy
 
-*(Filled from the final run. See `validation/REPORT.md` for the full tables.)*
+Variation is enforced at three levels:
 
-*In progress.* The first five tasks are fully validated; their results are in `validation/REPORT.md` and `validation/summary.json`. The extended set (`taskfactory extend`, run 7) is still being built and validated. This section is regenerated from `validation/summary.json` by `taskfactory report` when it finishes.
+1. **By construction.** Every idea carries a behaviour category (`command_dispatch`,
+   `parameter_validation`, `type_conversion`, `help_output`, `interactive_io`,
+   `context_config`, `testing_utilities`) and a primary module. The selector takes an
+   unseen category first, then an unseen module, and rejects near-duplicate summaries.
+2. **By review.** The spec critic and the fairness review keep each instruction precise,
+   so two tasks can't collapse into the same behaviour under different names.
+3. **By measurement.** The **cross-task matrix** applies each task's reference patch
+   and runs every other task's feature tests. Genuinely different tasks score 1.0 on the
+   diagonal and 0.0 elsewhere. Renaming or rewording can't pass this check.
 
-## 9. Failures found and how they were handled
+## 6. Validation evidence and results
+
+The guide asks for test logs, execution metrics, failure cases and documented manual fixes, and recommends mutation testing. Raw Harbor logs are in `validation/harbor_jobs/`, failures in `validation/failures/`, manual fixes in `validation/manual_fixes.md`, and the summary in `validation/REPORT.md`.
+
+### 6.1 Results
+
+*(See `validation/REPORT.md` for the full tables.)*
+
+*Snapshot while run 7 is still running.* Run 6 produced five tasks that are fully validated (tables below). Run 7 (`taskfactory extend --add 7`) adds harder tasks; so far:
+
+| Task | Aimed for | Measured difficulty | State |
+|---|---|---|---|
+| `deprecated-option-names` | hard | hard | built |
+| `help-sections` | hard | easy | built |
+| `keyvalue-type-aggregation` | hard | easy | built |
+| `config-file-option` | hard | easy | built |
+| `prompt-for-missing` | hard | | building |
+
+Difficulty ladder so far: 7 easy, 1 medium, 1 hard. When run 7 ends, the new tasks are packaged and go through the same Harbor nop/oracle check, and `taskfactory report` regenerates this section from `validation/summary.json` with every task.
+
+#### Validated tasks (run 6)
+
+| Task | Kind | Module | +/- lines | F2P | P2P | Harbor (agent: reward) | Lint | Mutants killed | Max overlap | Score |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `byte-size-type` | type_conversion | src/click/types.py | +167/-0 | 16 | 2434 | nop: 0.0, oracle: 1.0 | ok | 13/13 (feature tests alone 100%) | 0.0 | 94.5 |
+| `option-abbreviation` | command_dispatch | src/click/parser.py | +84/-1 | 16 | 2434 | nop: 0.0, oracle: 1.0 | ok | 10/10 (feature tests alone 100%) | 0.0 | 95.0 |
+| `option-conflicts-with` | parameter_validation | src/click/core.py | +197/-2 | 16 | 2434 | nop: 0.0, oracle: 1.0 | ok | 11/12 (feature tests alone 92%) | 0.0 | 93.7 |
+| `prompt-max-attempts` | interactive_io | src/click/termui.py | +226/-27 | 19 | 2434 | nop: 0.0, oracle: 1.0 | ok | 13/14 (feature tests alone 93%) | 0.0 | 93.9 |
+| `result-assert-exit-code` | testing_utilities | src/click/testing.py | +194/-0 | 14 | 2434 | nop: 0.0, oracle: 1.0 | ok | 12/12 (feature tests alone 100%) | 0.0 | 95.0 |
+
+#### Evaluation metrics
+
+Blind solve = an implementation written from `instruction.md` and the repository source only (no reference patch, no tests, no test feedback), graded with the task's own reward rule. Coverage = share of the reference patch's added executable lines that the feature tests execute. Failures traced = every feature test a graded blind attempt failed maps to a numbered requirement of the instruction (`taskfactory/fairness_check.py`); a task that fails this is quarantined from the release, so difficulty never comes from unstated requirements.
+
+| Task | Blind solve: strong | Blind solve: weak | Measured difficulty | Failures traced | Patch coverage | Instruction words |
+|---|---|---|---|---|---|---|
+| `byte-size-type` | 1.00 | 1.00 | easy (majority of 3 attempts) | not run | 100% | 2735 |
+| `option-abbreviation` | 1.00 | 1.00 | easy (majority of 3 attempts) | not run | 100% | 2112 |
+| `option-conflicts-with` | 1.00 | 0.96 | medium (majority of 3 attempts) | not run | 95% | 3426 |
+| `prompt-max-attempts` | 1.00 | 1.00 | easy (majority of 3 attempts) | not run | 100% | 5290 |
+| `result-assert-exit-code` | 1.00 | 1.00 | easy (majority of 3 attempts) | not run | 100% | 4342 |
+
+#### Cost
+
+Grading uses no model: pytest only, so grading costs $0 in model fees. Generation cost per task (all model calls that built it, at their recorded cost; replaying from cache is free):
+
+| Task | Model calls | Model time (s) | Generation cost (USD) |
+|---|---|---|---|
+| `byte-size-type` | 13 | 712.9 | 2.4651 |
+| `option-abbreviation` | 24 | 1676.2 | 6.4872 |
+| `option-conflicts-with` | 17 | 1309.8 | 6.7807 |
+| `prompt-max-attempts` | 32 | 3754.1 | 15.5712 |
+| `result-assert-exit-code` | 28 | 4189.3 | 4.5842 |
+
+All Harbor checks as expected: **True**  
+Tasks behaviourally distinct (cross-task matrix): **True**
+
+
+### 6.2 Failures found and how they were handled
 
 All issues below were fixed **in the pipeline code**. No generated task file was
 hand-edited (see `validation/manual_fixes.md`).
@@ -232,7 +355,7 @@ hand-edited (see `validation/manual_fixes.md`).
 
 *In progress.* Dropped ideas and builds are logged in `work/runs/<run>/selection.json`; this section is regenerated by `taskfactory report` at the end of the run.
 
-## 10. Evaluation metrics and quality score
+### 6.3 Evaluation metrics and quality score
 
 Beyond the guide's nop/oracle matrix, `python -m taskfactory evaluate`
 (`taskfactory/evaluate.py`) measures every finished task:
@@ -258,7 +381,33 @@ are gates every shipped task has passed, so they're reported but not scored. The
 **triage aid, not ground truth**: it can't judge how realistic a feature is or how natural
 its instruction reads. Human review of `docs/TASKS.md` remains the real quality bar.
 
-## 11. Known weaknesses of agent benchmarks, and how this factory addresses them
+## 7. Submission deliverables and judging criteria
+
+### 7.1 The five deliverables
+
+| Deliverable (guide) | Where it is |
+|---|---|
+| **Runnable source code**: clean repository with setup and run instructions | `README.md` (Setup, Run), `Makefile` (`make factory`, `make validate`, `make replay`), `Dockerfile`, `.env.example` |
+| **Sample outputs**: inspectable task packages tagged to the starting commit | `tasks/click-8.5.1/<task>/`; every `task.toml` records `base_commit = cf19179e8e2fd54c601378cec9e0d21bb12b6fb1` |
+| **Validation evidence**: test logs, execution metrics, failure cases, manual fixes, mutation testing | `validation/` (Harbor job logs, `REPORT.md`, `summary.json`, mutation results), `validation/failures/`, `validation/manual_fixes.md`; summarised in section 6 |
+| **Technical explanation**: design decisions, core assumptions, reused components, model choices, task variation | this document, sections 5.1 to 5.5 |
+| **Walkthrough demo**: video of the pipeline end to end | demo video (script in `docs/DEMO_SCRIPT.md`, source in `demo-video/`) |
+
+### 7.2 Judging criteria
+
+| Criterion (guide) | How SnypScore addresses it |
+|---|---|
+| **Implementation & repeatability**: judges run submissions in a standardized Docker environment; automated reliability over manual fixes | `scripts/judge_run.sh validate` and `replay` need only Docker; every model answer is cached, so the full pipeline replays with no model access; manual fixes are logged, not hidden |
+| **Validity & validation evidence**: strict adherence to the validation matrix and test-suite integrity | nop = 0.0 and oracle = 1.0 on every task with the guide's commands; fail-before/pass-after over 3 runs; all 2,434 regression tests kept; mutation testing; grader audit with canary tests |
+| **Task quality & novelty**: realistic features, clear requirements, meaningful variation | features proposed from click's real extension points; novelty gate against upstream; spec critique and fairness review; cross-task matrix proves behavioural difference; measured difficulty |
+
+## 8. Administrative rules and security scope
+
+* **Team:** four members (the guide allows 1 to 4): Makkena Venkat Praheesh, N. Sanjana Reddy, Namitesh Naidu (team leader), Sai Yashvanth Kanakam.
+* **Security scope:** no task creates or exploits a vulnerability. The grader audit uses adversarial *solutions* only to test our own grader; no shipped task asks for malicious code. Tests need no external network or real credentials.
+* **Models and tools:** all declared in section 5.4.
+
+## 9. Beyond the brief: agent evaluation
 
 | Weakness | What we do | Evidence |
 |---|---|---|
@@ -268,7 +417,7 @@ its instruction reads. Human review of `docs/TASKS.md` remains the real quality 
 | **Missing trajectory analysis** | (1) **Per-requirement diagnostics**: each feature test is mapped to the instruction's requirements (`tests/requirements.json`, checked against the real test functions), so a reward of 0.8 says *which* requirements were missed. (2) `taskfactory agents` runs Harbor's `claude-code` agent and analyses its ATIF trajectory: tool calls by kind, exploration before the first edit, whether it ran the tests and whether the last run passed, repeated commands, errors seen, and edits to test files. | Analyzer tested against Harbor's own ATIF model (`tests/test_factory_units.py`). Agent results appear in the report when the agent run has been done (needs a Claude-plan token, see README). |
 | **Subjectivity and bias** | Ground truth is executable: tests derived from the instruction, fail/pass lists from real runs, and no model judge in grading. Bias towards one implementation is measured: independent blind solutions must pass, and we report how *different* their code is from the reference (implementation distance). The fairness review (generation only) checks every assertion is justified by the instruction. | `implementation_distance` and blind-solve rewards per task in `validation/REPORT.md`. |
 
-### Agent evaluation: trajectory, not just the final diff
+#### Agent evaluation: trajectory, not just the final diff
 
 `taskfactory agents` runs a real agent (Harbor's `claude-code`) on every task, with `--attempts k`,
 and `taskfactory/trajectory.py` evaluates each run from its ATIF trajectory, Harbor's standard
@@ -297,7 +446,7 @@ validated against Harbor's own ATIF model, on one example of each failure mode w
 (`claude setup-token`) or an API key. Until that run has been done, the agent tables in
 `validation/REPORT.md` stay empty, and no agent numbers are claimed here.
 
-### Fair for every model: difficulty ladder, equal conditions, bias checks
+#### Fair for every model: difficulty ladder, equal conditions, bias checks
 
 The goal is that any agent, weak or strong, from any provider, plugged in at any time with no
 special preparation, gets a correct and comparable score. Five mechanisms make that hold:
@@ -356,7 +505,7 @@ special preparation, gets a correct and comparable score. Five mechanisms make t
 The leaderboard also reports each agent's score per difficulty level and flags tasks on which
 every agent scores the same (they carry no ranking information).
 
-### Comparing many agents: the leaderboard
+#### Comparing many agents: the leaderboard
 
 `taskfactory agents` runs every agent listed in `config/agents.toml` through Harbor on every task,
 k attempts each, in parallel. An agent can be a Harbor built-in (claude-code, codex, aider,
@@ -392,7 +541,7 @@ attacker can always try something new. The canaries and the static scan raise th
 cost of cheating a lot and make blanket result-faking detectable, but they aren't
 a sandbox.
 
-## 12. Limitations and assumptions
+## 10. Limitations
 
 * **One repository.** Python-specific pieces (AST analysis, `py_compile`, pytest plugin)
   would need equivalents for zod (TypeScript/vitest) or jsoncpp (C++/ctest). The stage

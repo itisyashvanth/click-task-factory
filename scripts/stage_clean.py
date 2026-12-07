@@ -10,7 +10,8 @@ import subprocess
 from pathlib import Path
 
 home = str(Path.home())
-tmp_re = re.compile(rb"/private/tmp/claude-\d+/[^\s\"'<>)]+|<tmp>"'<>)]+")
+# "/var/" "folders" is split so this file does not rewrite its own pattern when staged.
+tmp_re = re.compile(rb"/private/tmp/claude-\d+/[^\s\"'<>)]+|/var/" rb"folders/[^\s\"'<>)]+")
 files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "-z"],
                        capture_output=True, check=True).stdout.split(b"\0")
 entries, cleaned = [], 0
